@@ -73,7 +73,7 @@ header .ic{font-size:19px;padding:6px}
 .userRow .delUser svg{width:20px;height:20px}
 #userEmpty{color:#667781;font-size:13.5px;padding:8px 2px}
 header{position:relative}
-#menuBtn{display:none}
+#menuBtn{display:block}
 .meta{float:right;font-size:11px;color:#667781;margin:8px 0 0 10px;white-space:nowrap}
 .tick{color:#53bdeb;font-weight:700;letter-spacing:-3px}
 .bubble.media{padding:4px}.bubble.media img,.bubble.media video{max-width:66vw;width:250px;border-radius:6px;display:block}
@@ -315,6 +315,24 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 #viewerSave{background:#00a884;border-radius:999px;padding:9px 16px;font-size:14px}
 #viewerSave svg{width:18px;height:18px}
 #viewerImg{flex:1;min-height:0;width:100%;object-fit:contain}
+
+#wallPanel{position:fixed;inset:0;z-index:96;background:rgba(11,20,26,.5);display:none;align-items:flex-end;justify-content:center}
+#wallPanel.show{display:flex}
+#wallCard{background:#fff;width:min(520px,100%);max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.3)}
+#wallCard h3{font-size:17px;display:flex;align-items:center;gap:9px;margin-bottom:6px}
+#wallCard h3 svg{width:22px;height:22px;color:#008069}
+#wallCard h3 button{margin-left:auto;background:none;border:none;cursor:pointer;color:#54656f;display:flex;padding:4px}
+#wallCard h3 button svg{width:24px;height:24px;color:#54656f}
+#wallCard p{font-size:13px;color:#667781;margin-bottom:14px}
+#wallGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.wallOpt{border:3px solid transparent;border-radius:14px;height:74px;cursor:pointer;padding:0;position:relative;font-family:inherit;overflow:hidden}
+.wallOpt span{position:absolute;left:0;right:0;bottom:0;background:rgba(11,20,26,.55);color:#fff;font-size:11px;font-weight:700;padding:3px 2px}
+.wallOpt.on{border-color:#00a884;box-shadow:0 0 0 2px #fff inset}
+#wallUploadBtn{width:100%;padding:13px;border:none;border-radius:999px;background:#00a884;color:#fff;font-size:15.5px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:9px}
+#wallUploadBtn svg{width:20px;height:20px}
+#wallRemoveBtn{width:100%;padding:12px;border:none;background:none;color:#c62828;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit}
+#wallDimRow{display:none;align-items:center;gap:10px;font-size:14.5px;font-weight:600;padding:12px 2px 2px;cursor:pointer}
+#wallDimRow input{width:20px;height:20px;accent-color:#00a884}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -343,6 +361,7 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11M7 10.5l5 5 5-5"/><path d="M4 19.5h16"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 3.5 3.5L16 13l4.5 4.5"/></symbol>
 <symbol id="i-tick" viewBox="0 0 24 16"><path d="M1.5 9.5L6 13.5 14.5 3M9.5 12.8l1.6 1.4L20 3.5"/></symbol>
 </defs></svg>
 
@@ -363,7 +382,7 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
     <div class="t"><b>Moontalk</b><span id="members">Password protected</span></div>
     <button class="ic" id="videoBtn" type="button" title="Video call"><svg class="icn"><use href="#i-video"/></svg></button><button class="ic" id="voiceBtn" type="button" title="Voice call"><svg class="icn"><use href="#i-phone"/></svg></button>
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
-    <div id="adminMenu"><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button></div>
+    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button></div>
   </header>
   <div id="msgs">
     <div class="day">TODAY</div>
@@ -445,6 +464,15 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 <div class="fld"><label>Tenor API key (API discontinued)</label><div class="in"><input id="gifKeyTenor" placeholder="Tenor key" autocomplete="off"></div></div>
 <button id="saveGifKeysBtn" type="button">Save keys</button>
 </div></div>
+<div id="wallPanel"><div id="wallCard">
+<h3><svg class="icn"><use href="#i-image"/></svg>Wallpaper<button id="wallPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
+<p>Saved for your user — same DP and wallpaper after refresh and login.</p>
+<div id="wallGrid"></div>
+<button id="wallUploadBtn" type="button"><svg class="icn"><use href="#i-camera"/></svg>Set my photo</button>
+<label id="wallDimRow"><input id="wallDim" type="checkbox">Darken photo</label>
+<button id="wallRemoveBtn" type="button">Remove wallpaper</button>
+<input id="wallInput" type="file" accept="image/*" hidden>
+</div></div>
 <div id="sheet"><div id="sheetCard"><div class="grab"></div>
 <button class="sheetBtn" id="sheetSave" type="button"><svg class="icn"><use href="#i-download"/></svg>Save / Download</button>
 <button class="sheetBtn danger" id="sheetDelMe" type="button"><svg class="icn"><use href="#i-trash"/></svg>Delete for me</button>
@@ -468,7 +496,46 @@ var ADMIN_PASS="uvadmin1234";
 var isAdmin=false; /* set only by login: admin password or admin user */
 var $=function(id){return document.getElementById(id)};
 var myName=localStorage.getItem("uvChatName")||localStorage.getItem("uvOpenChatName")||"";
-var myDp=localStorage.getItem("uvChatDp")||"";
+var myDp="",myWall=null,prefsUpdatedAt=0,prefsDocId="",pendingDp=false;
+function userKey(n){return (n||"").trim().toLowerCase()}
+function prefsLocalKey(n){return "moontalkPrefs:"+userKey(n)}
+function loadLocalPrefs(n){
+  try{var raw=localStorage.getItem(prefsLocalKey(n));if(raw)return JSON.parse(raw)}catch(e){}
+  /* migrate old single DP for the last-used name */
+  if(n&&userKey(n)===userKey(myName)){var old="";try{old=localStorage.getItem("uvChatDp")||""}catch(e){}
+    if(old)return {dp:old,wallpaper:null,updatedAt:1}}
+  return null;
+}
+function saveLocalPrefs(){
+  if(!myName)return;
+  try{localStorage.setItem(prefsLocalKey(myName),JSON.stringify({dp:myDp,wallpaper:myWall,updatedAt:prefsUpdatedAt}))}catch(e){}
+}
+async function syncPrefsRemote(){
+  if(!myName)return;
+  try{
+    await ensureDb();
+    var data={kind:"user-prefs",nameLower:userKey(myName),dp:myDp||"",wallpaper:myWall||null,updatedAt:prefsUpdatedAt};
+    if(prefsDocId){await FB.updateDoc(FB.doc(db,"chats","openroom","messages",prefsDocId),data);return}
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-prefs"),FB.where("nameLower","==",userKey(myName))));
+    if(snap.docs.length){prefsDocId=snap.docs[0].id;await FB.updateDoc(FB.doc(db,"chats","openroom","messages",prefsDocId),data)}
+    else{var ref=await postDoc(data);prefsDocId=ref.id}
+  }catch(e){/* local per-user save already done */}
+}
+function persistPrefs(){prefsUpdatedAt=Date.now();saveLocalPrefs();syncPrefsRemote()}
+function applyPrefs(pr){
+  if(!pr)return;
+  myDp=pr.dp||"";myWall=pr.wallpaper||null;prefsUpdatedAt=pr.updatedAt||0;
+  setDpUI();applyWallpaper();saveLocalPrefs();
+}
+async function fetchRemotePrefs(){
+  if(!myName)return;
+  try{
+    await ensureDb();
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-prefs"),FB.where("nameLower","==",userKey(myName))));
+    snap.docs.forEach(function(d){var pr=d.data();prefsDocId=d.id;
+      if((pr.updatedAt||0)>prefsUpdatedAt)applyPrefs(pr)});
+  }catch(e){}
+}
 var myUid=localStorage.getItem("uvChatUid")||"";
 if(!myUid){myUid="u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem("uvChatUid",myUid)}catch(e){}}
 var entered=false,enteredAt=0;
@@ -480,16 +547,65 @@ function nearBottom(){var m=$("msgs");return m.scrollHeight-m.scrollTop-m.client
 function scrollDown(){$("msgs").scrollTop=$("msgs").scrollHeight}
 function dpHtml(dp,name){return dp?'<img src="'+dp+'">':((name||"?").trim().charAt(0).toUpperCase())}
 function setDpUI(){var h=myDp?'<img src="'+myDp+'">':icon("user");$("dpImg").innerHTML=h;$("myDp").innerHTML=h;document.querySelectorAll(".row.me .av").forEach(function(el){el.innerHTML=dpHtml(myDp,myName)})}
+
+var WALL_PRESETS=[
+ {id:"default",label:"Default",css:""},
+ {id:"mint",label:"Mint",css:"linear-gradient(160deg,#d9f2e3,#bfe8d2)"},
+ {id:"sky",label:"Sky",css:"linear-gradient(160deg,#d7ecfb,#b3d9f2)"},
+ {id:"rose",label:"Rose",css:"linear-gradient(160deg,#fbe3e8,#f6c6d3)"},
+ {id:"sand",label:"Sand",css:"linear-gradient(160deg,#f5ecd7,#eadfc0)"},
+ {id:"lavender",label:"Lavender",css:"linear-gradient(160deg,#e7e1f7,#cfc2ee)"},
+ {id:"night",label:"Night",css:"linear-gradient(160deg,#1f2c34,#0b141a)"},
+ {id:"dots",label:"Dots",css:"radial-gradient(rgba(0,128,105,.28) 1.6px,transparent 2px)",size:"22px 22px",color:"#e7f3ee"}
+];
+function applyWallpaper(){
+  var m=$("msgs");if(!m)return;
+  m.style.backgroundImage="";m.style.backgroundColor="";m.style.backgroundSize="";m.style.backgroundPosition="";m.style.backgroundRepeat="";
+  if(myWall&&myWall.type==="css"&&myWall.css){
+    m.style.backgroundImage=myWall.css;
+    m.style.backgroundColor=myWall.color||"#ece5dd";
+    m.style.backgroundSize=myWall.size||"cover";
+    m.style.backgroundRepeat=myWall.size?"repeat":"no-repeat";
+  }else if(myWall&&myWall.type==="image"&&myWall.value){
+    m.style.backgroundImage=(myWall.dim?"linear-gradient(rgba(11,20,26,.45),rgba(11,20,26,.45)),":"")+'url("'+myWall.value+'")';
+    m.style.backgroundSize="cover";m.style.backgroundPosition="center";m.style.backgroundRepeat="no-repeat";
+    m.style.backgroundColor="#0b141a";
+  }
+  document.querySelectorAll(".wallOpt").forEach(function(b){
+    var on=(!myWall&&b.dataset.wall==="default")||(myWall&&myWall.type==="css"&&myWall.id===b.dataset.wall);
+    b.classList.toggle("on",!!on)});
+  var dr=$("wallDimRow");if(dr)dr.style.display=(myWall&&myWall.type==="image")?"flex":"none";
+  var dc=$("wallDim");if(dc)dc.checked=!!(myWall&&myWall.dim);
+}
+function buildWallGrid(){
+  var g=$("wallGrid");if(!g||g.children.length)return;
+  WALL_PRESETS.forEach(function(pr){
+    var b=document.createElement("button");b.type="button";b.className="wallOpt";b.dataset.wall=pr.id;
+    b.title=pr.label;
+    b.style.background=pr.id==="default"?"#ece5dd":(pr.css+(pr.color?" "+pr.color:""));
+    if(pr.size)b.style.backgroundSize=pr.size;
+    b.innerHTML="<span>"+pr.label+"</span>";
+    b.onclick=function(){
+      myWall=pr.id==="default"?null:{type:"css",id:pr.id,css:pr.css,size:pr.size||"",color:pr.color||""};
+      applyWallpaper();persistPrefs();toast("Wallpaper saved for "+myName)};
+    g.appendChild(b)});
+}
 function setAdminUI(){
-  $("menuBtn").style.display=isAdmin?"block":"none";
-  $("adminMenu").style.display=isAdmin?"":"none";
+  $("menuBtn").style.display="block";
+  $("adminMenu").style.display="";
   $("createUserMenuBtn").style.display=isAdmin?"flex":"none";
   $("clearChatBtn").style.display=isAdmin?"flex":"none";
   $("gifKeysMenuBtn").style.display=isAdmin?"flex":"none";
   if(!isAdmin){$("adminMenu").classList.remove("show");$("userPanel").classList.remove("show");$("gifPanel").classList.remove("show")}
 }
 if(myName)$("nameInput").value=myName;
-setDpUI();setAdminUI();
+buildWallGrid();
+if(myName){var _lp=loadLocalPrefs(myName);if(_lp){myDp=_lp.dp||"";myWall=_lp.wallpaper||null;prefsUpdatedAt=_lp.updatedAt||0}}
+setDpUI();applyWallpaper();setAdminUI();
+$("nameInput").addEventListener("change",function(){
+  if(pendingDp)return;
+  var n=$("nameInput").value.trim();if(!n)return;
+  var pr=loadLocalPrefs(n);myDp=pr?(pr.dp||""):"";setDpUI()});
 $("dpWrap").onclick=function(){$("dpInput").click()};
 $("myDp").onclick=function(){$("dpInput").click()};
 $("dpInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if(!f)return;
@@ -497,13 +613,18 @@ $("dpInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if(!
   img.onload=function(){var s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement("canvas");c.width=c.height=160;
     c.getContext("2d").drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,160,160);
     myDp=c.toDataURL("image/jpeg",0.8);URL.revokeObjectURL(url);
-    try{localStorage.setItem("uvChatDp",myDp)}catch(err){}
+    if(entered){persistPrefs()}else{pendingDp=true}
     setDpUI();toast("Profile photo updated")};
   img.src=url};
 $("eye").onclick=function(){var p=$("passInput"),show=p.type==="password";p.type=show?"text":"password";$("eye").innerHTML=icon(show?"eyeoff":"eye")};
 function wrongPass(){$("err").style.display="block";var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
 function enterChat(n,admin){
   myName=n;localStorage.setItem("uvChatName",myName);
+  var pr=loadLocalPrefs(myName);
+  if(pendingDp){myWall=pr?(pr.wallpaper||null):null;pendingDp=false;persistPrefs()}
+  else if(pr){myDp=pr.dp||"";myWall=pr.wallpaper||null;prefsUpdatedAt=pr.updatedAt||0}
+  else{myDp="";myWall=null;prefsUpdatedAt=0}
+  prefsDocId="";setDpUI();applyWallpaper();fetchRemotePrefs();
   isAdmin=!!admin;try{if(isAdmin)localStorage.setItem("uvChatAdmin","1");else localStorage.removeItem("uvChatAdmin")}catch(e){}
   setAdminUI();
   $("err").style.display="none";$("gate").style.display="none";$("app").style.display="flex";
@@ -758,6 +879,7 @@ async function startListening(){
       var m=ch.doc.data();
       if(m.kind==="user-account"){return}
       if(m.kind==="gif-config"){applyGifKeys(m.keys);return}
+      if(m.kind==="user-prefs"){if(myName&&m.nameLower===userKey(myName)){prefsDocId=ch.doc.id;if((m.updatedAt||0)>prefsUpdatedAt)applyPrefs(m)}return}
       if(m.kind==="chat-clear"){applyClear(ch.doc.id);return}
       if(m.kind==="part"){
         if(!mediaParts.has(m.partOf))mediaParts.set(m.partOf,new Map());
@@ -784,8 +906,28 @@ function applyClear(markerId){
   var em=$("emptyMsg");if(!em){em=document.createElement("div");em.id="emptyMsg";$("msgs").appendChild(em)}
   em.textContent="Chat cleared — send a new message!";
 }
-$("menuBtn").onclick=function(e){e.stopPropagation();if(!isAdmin)return;$("adminMenu").classList.toggle("show")};
+$("menuBtn").onclick=function(e){e.stopPropagation();$("adminMenu").classList.toggle("show")};
 document.addEventListener("click",function(e){if(!$("adminMenu").contains(e.target))$("adminMenu").classList.remove("show")});
+$("wallpaperMenuBtn").onclick=function(){$("adminMenu").classList.remove("show");buildWallGrid();applyWallpaper();$("wallPanel").classList.add("show")};
+$("wallPanelClose").onclick=function(){$("wallPanel").classList.remove("show")};
+$("wallPanel").addEventListener("click",function(e){if(e.target===$("wallPanel"))$("wallPanel").classList.remove("show")});
+$("wallUploadBtn").onclick=function(){$("wallInput").click()};
+$("wallRemoveBtn").onclick=function(){myWall=null;applyWallpaper();persistPrefs();toast("Wallpaper removed")};
+$("wallDim").onchange=function(){if(myWall&&myWall.type==="image"){myWall.dim=$("wallDim").checked;applyWallpaper();persistPrefs()}};
+$("wallInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if(!f)return;
+  var url=URL.createObjectURL(f),img=new Image();
+  img.onload=function(){
+    function make(maxDim,q){var sc=Math.min(1,maxDim/Math.max(img.naturalWidth,img.naturalHeight));
+      var c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}
+    var val=make(1000,0.78);
+    if(val.length>650000)val=make(800,0.68);
+    URL.revokeObjectURL(url);
+    myWall={type:"image",value:val,dim:false};
+    applyWallpaper();persistPrefs();toast("Wallpaper saved for "+myName)};
+  img.onerror=function(){URL.revokeObjectURL(url);toast("Could not load that photo")};
+  img.src=url};
+
 $("clearChatBtn").onclick=async function(){
   $("adminMenu").classList.remove("show");
   if(!isAdmin)return;
@@ -796,7 +938,7 @@ $("clearChatBtn").onclick=async function(){
     var marker=await postDoc({kind:"chat-clear"});
     applyClear(marker.id);
     try{
-      var snap=await FB.getDocs(msgsCol),docs=snap.docs.filter(function(d){return d.id!==marker.id&&d.data().kind!=="user-account"&&d.data().kind!=="gif-config"});
+      var snap=await FB.getDocs(msgsCol),docs=snap.docs.filter(function(d){return d.id!==marker.id&&d.data().kind!=="user-account"&&d.data().kind!=="gif-config"&&d.data().kind!=="user-prefs"});
       for(var i=0;i<docs.length;i+=400){
         var batch=FB.writeBatch(db);
         docs.slice(i,i+400).forEach(function(d){batch.delete(d.ref)});
