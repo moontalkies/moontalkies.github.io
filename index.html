@@ -272,9 +272,6 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 #gifSearch{flex:1;min-width:0;border:1px solid #d1d7db;border-radius:999px;padding:10px 14px;font-size:15px;font-family:inherit;outline:none;background:#fff}
 #gifSearch:focus{border-color:#00a884}
 #gifGoBtn{border:none;border-radius:999px;background:#00a884;color:#fff;font-weight:700;font-size:14px;padding:0 18px;cursor:pointer;font-family:inherit;flex:none}
-#gifChips{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
-#gifChips button{border:1px solid #d1d7db;background:#fff;color:#54656f;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
-#gifChips button.on{background:#008069;border-color:#008069;color:#fff}
 #gifStatus{font-size:12.5px;color:#54656f;line-height:1.55;margin:2px 2px 8px}
 #gifStatus b{color:#008069}
 #gridGifResults{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -387,8 +384,6 @@ header .t span{color:#8696a0;opacity:1}
 .sheetBtn.cancel{color:#8696a0;border-top-color:#222d34}
 #sheetCard .grab{background:#2a3942}
 #gifSearch{background:#1f2c34;border-color:#2a3942;color:#e9edef}
-#gifChips button{background:#1f2c34;border-color:#2a3942;color:#aebac1}
-#gifChips button.on{background:#00a884;border-color:#00a884;color:#fff}
 #gifStatus{color:#aebac1}#gifQuickTitle{color:#8696a0}
 .gifRes{background:#1f2c34}
 .waiting{color:#aebac1}
@@ -492,13 +487,7 @@ header .t span{color:#8696a0;opacity:1}
     <div class="grid" id="gridEmoji"></div>
     <div class="grid stick" id="gridSticker" style="display:none"></div>
     <div id="gifBox">
-      <div id="gifSearchRow"><input id="gifSearch" placeholder="Search GIFs — GIPHY · Tenor · KLIPY" autocomplete="off" maxlength="50"><button id="gifGoBtn" type="button">Search</button></div>
-      <div id="gifChips">
-        <button type="button" data-prov="all" class="on">All</button>
-        <button type="button" data-prov="giphy">GIPHY</button>
-        <button type="button" data-prov="tenor">Tenor</button>
-        <button type="button" data-prov="klipy">KLIPY</button>
-      </div>
+      <div id="gifSearchRow"><input id="gifSearch" placeholder="Search GIFs" autocomplete="off" maxlength="50"><button id="gifGoBtn" type="button">Search</button></div>
       <div id="gifStatus"></div>
       <div id="gridGifResults"></div>
       <div id="gifQuickTitle">Quick GIFs</div>
@@ -560,7 +549,7 @@ header .t span{color:#8696a0;opacity:1}
 </div></div>
 <div id="wallPanel"><div id="wallCard">
 <h3><svg class="icn"><use href="#i-image"/></svg>Wallpaper<button id="wallPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
-<p>Saved for your user — same DP and wallpaper after refresh and login.</p>
+<p>Shared for this chat — both of you see the same wallpaper, like Instagram chat themes.</p>
 <div id="wallGrid"></div>
 <button id="wallUploadBtn" type="button"><svg class="icn"><use href="#i-camera"/></svg>Set my photo</button>
 <label id="wallDimRow"><input id="wallDim" type="checkbox">Darken photo</label>
@@ -591,6 +580,8 @@ var isAdmin=false; /* set only by login: admin password or admin user */
 var $=function(id){return document.getElementById(id)};
 var myName=localStorage.getItem("uvChatName")||localStorage.getItem("uvOpenChatName")||"";
 var myDp="",myWall=null,prefsUpdatedAt=0,prefsDocId="",pendingDp=false;
+/* shared per-chat wallpaper: one theme per private room, user + admin both see/set it */
+var roomWallUpdatedAt=0,roomWallDocId="",roomWallKnown=false;
 function userKey(n){return (n||"").trim().toLowerCase()}
 function prefsLocalKey(n){return "moontalkPrefs:"+userKey(n)}
 function loadLocalPrefs(n){
@@ -618,8 +609,10 @@ async function syncPrefsRemote(){
 function persistPrefs(){prefsUpdatedAt=Date.now();saveLocalPrefs();syncPrefsRemote()}
 function applyPrefs(pr){
   if(!pr)return;
-  myDp=pr.dp||"";myWall=pr.wallpaper||null;prefsUpdatedAt=pr.updatedAt||0;
-  setDpUI();applyWallpaper();saveLocalPrefs();
+  myDp=pr.dp||"";prefsUpdatedAt=pr.updatedAt||0;
+  /* wallpaper is shared per chat now — personal prefs only seed it before a room theme exists */
+  if(!roomWallKnown&&pr.wallpaper&&!myWall){myWall=pr.wallpaper;applyWallpaper()}
+  setDpUI();saveLocalPrefs();
 }
 async function fetchRemotePrefs(){
   if(!myName)return;
@@ -629,6 +622,58 @@ async function fetchRemotePrefs(){
     snap.docs.forEach(function(d){var pr=d.data();prefsDocId=d.id;
       if((pr.updatedAt||0)>prefsUpdatedAt)applyPrefs(pr)});
   }catch(e){}
+}
+function roomWallLocalKey(room){return "moontalkRoomWall:"+room}
+function saveLocalRoomWall(){
+  if(!currentRoom)return;
+  try{localStorage.setItem(roomWallLocalKey(currentRoom),JSON.stringify({wallpaper:myWall,updatedAt:roomWallUpdatedAt}))}catch(e){}
+}
+function applyRoomWall(wall,updatedAt,docId){
+  myWall=wall||null;roomWallUpdatedAt=updatedAt||0;roomWallKnown=true;
+  if(docId)roomWallDocId=docId;
+  applyWallpaper();saveLocalRoomWall();
+}
+async function syncRoomWallRemote(){
+  if(!currentRoom)return;
+  var room=currentRoom;
+  try{
+    await ensureDb();
+    var data={kind:"room-wallpaper",room:room,wallpaper:myWall||null,updatedAt:roomWallUpdatedAt,updatedBy:userKey(myName)};
+    if(roomWallDocId){await FB.updateDoc(FB.doc(db,"chats","openroom","messages",roomWallDocId),data);return}
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","room-wallpaper"),FB.where("room","==",room)));
+    if(snap.docs.length){roomWallDocId=snap.docs[0].id;await FB.updateDoc(FB.doc(db,"chats","openroom","messages",roomWallDocId),data)}
+    else{var ref=await postDoc(data);roomWallDocId=ref.id}
+  }catch(e){/* local per-chat save already done */}
+}
+function setWallpaper(wall){
+  myWall=wall||null;roomWallUpdatedAt=Date.now();roomWallKnown=true;
+  applyWallpaper();saveLocalRoomWall();syncRoomWallRemote();
+}
+async function fetchRoomWallRemote(room){
+  try{
+    await ensureDb();
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","room-wallpaper"),FB.where("room","==",room)));
+    snap.docs.forEach(function(d){
+      if(room!==currentRoom)return;
+      var m=d.data();
+      if(!roomWallKnown||(m.updatedAt||0)>=roomWallUpdatedAt)applyRoomWall(m.wallpaper,m.updatedAt,d.id);
+    });
+  }catch(e){}
+}
+function loadRoomWallpaper(ownerName){
+  roomWallKnown=false;roomWallDocId="";roomWallUpdatedAt=0;
+  var cached=null;
+  try{var raw=localStorage.getItem(roomWallLocalKey(currentRoom));if(raw)cached=JSON.parse(raw)}catch(e){}
+  if(cached){myWall=cached.wallpaper||null;roomWallUpdatedAt=cached.updatedAt||0;roomWallKnown=true}
+  else{
+    /* migrate: room owner's old per-user wallpaper becomes the shared chat theme */
+    var pr=prefsByName[userKey(ownerName)];
+    if(pr&&pr.wallpaper)myWall=pr.wallpaper;
+    else if(!isAdmin&&userKey(ownerName)===userKey(myName)){/* myWall already seeded from my prefs */}
+    else myWall=null;
+  }
+  applyWallpaper();
+  fetchRoomWallRemote(currentRoom);
 }
 var myUid=localStorage.getItem("uvChatUid")||"";
 if(!myUid){myUid="u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem("uvChatUid",myUid)}catch(e){}}
@@ -683,8 +728,8 @@ function buildWallGrid(){
     if(pr.size)b.style.backgroundSize=pr.size;
     b.innerHTML="<span>"+pr.label+"</span>";
     b.onclick=function(){
-      myWall=pr.id==="default"?null:{type:"css",id:pr.id,css:pr.css,size:pr.size||"",color:pr.color||""};
-      applyWallpaper();persistPrefs();toast("Wallpaper saved for "+myName)};
+      setWallpaper(pr.id==="default"?null:{type:"css",id:pr.id,css:pr.css,size:pr.size||"",color:pr.color||""});
+      toast("Wallpaper updated for this chat")};
     g.appendChild(b)});
 }
 function setAdminUI(){
@@ -863,13 +908,14 @@ function setChatChrome(inRoom){
 }
 function showChatList(){
   if(!isAdmin)return;
-  currentRoom=null;currentRoomName="";
+  currentRoom=null;currentRoomName="";roomWallKnown=false;roomWallDocId="";myWall=null;applyWallpaper();
   $("chatTitle").textContent="Moontalk";$("members").textContent="Chats";
   setChatChrome(false);loadChatList();
 }
 function openRoom(ownerName,focus){
   noteActivity();
   currentRoom=roomIdFor(ownerName);currentRoomName=ownerName;
+  loadRoomWallpaper(ownerName);
   $("chatTitle").textContent=isAdmin?ownerName:"Moontalk";
   $("members").textContent=isAdmin?lastSeenText(userKey(ownerName)):adminPresenceText();
   setChatChrome(true);
@@ -1249,6 +1295,9 @@ async function startListening(){
         var mm=ch.doc.data();
         if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;refreshPresenceUI();return}
         if(mm.kind==="user-prefs"){if(mm.nameLower)prefsByName[mm.nameLower]=mm;return}
+        if(mm.kind==="room-wallpaper"){
+          if(mm.room&&mm.room===currentRoom&&(!roomWallKnown||(mm.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(mm.wallpaper,mm.updatedAt,ch.doc.id);
+          return}
         if(allMsgs.has(ch.doc.id)){allMsgs.set(ch.doc.id,mm);refreshTick(ch.doc.id,mm)}
         return;
       }
@@ -1259,7 +1308,12 @@ async function startListening(){
       if(m.kind==="user-prefs"){
         if(m.nameLower)prefsByName[m.nameLower]=m;
         if(myName&&m.nameLower===userKey(myName)){prefsDocId=ch.doc.id;if((m.updatedAt||0)>prefsUpdatedAt)applyPrefs(m)}
+        /* owner prefs arriving late can seed the shared theme until a room theme exists */
+        if(currentRoom&&!roomWallKnown&&!myWall&&m.nameLower===userKey(currentRoomName)&&m.wallpaper){myWall=m.wallpaper;applyWallpaper()}
         if(isAdmin&&!currentRoom)renderChatList();
+        return}
+      if(m.kind==="room-wallpaper"){
+        if(m.room&&m.room===currentRoom&&(!roomWallKnown||(m.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(m.wallpaper,m.updatedAt,ch.doc.id);
         return}
       if(m.kind==="user-presence"){
         if(m.nameLower)presenceByName[m.nameLower]=m;
@@ -1300,12 +1354,12 @@ function applyClear(markerId){
 }
 $("menuBtn").onclick=function(e){e.stopPropagation();$("adminMenu").classList.toggle("show")};
 document.addEventListener("click",function(e){if(!$("adminMenu").contains(e.target))$("adminMenu").classList.remove("show")});
-$("wallpaperMenuBtn").onclick=function(){$("adminMenu").classList.remove("show");buildWallGrid();applyWallpaper();$("wallPanel").classList.add("show")};
+$("wallpaperMenuBtn").onclick=function(){$("adminMenu").classList.remove("show");if(!currentRoom){toast("Open a chat first");return}buildWallGrid();applyWallpaper();$("wallPanel").classList.add("show")};
 $("wallPanelClose").onclick=function(){$("wallPanel").classList.remove("show")};
 $("wallPanel").addEventListener("click",function(e){if(e.target===$("wallPanel"))$("wallPanel").classList.remove("show")});
 $("wallUploadBtn").onclick=function(){$("wallInput").click()};
-$("wallRemoveBtn").onclick=function(){myWall=null;applyWallpaper();persistPrefs();toast("Wallpaper removed")};
-$("wallDim").onchange=function(){if(myWall&&myWall.type==="image"){myWall.dim=$("wallDim").checked;applyWallpaper();persistPrefs()}};
+$("wallRemoveBtn").onclick=function(){setWallpaper(null);toast("Wallpaper removed for this chat")};
+$("wallDim").onchange=function(){if(myWall&&myWall.type==="image"){var w=Object.assign({},myWall);w.dim=$("wallDim").checked;setWallpaper(w)}};
 $("wallInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if(!f)return;
   var url=URL.createObjectURL(f),img=new Image();
   img.onload=function(){
@@ -1315,8 +1369,8 @@ $("wallInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if
     var val=make(1000,0.78);
     if(val.length>650000)val=make(800,0.68);
     URL.revokeObjectURL(url);
-    myWall={type:"image",value:val,dim:false};
-    applyWallpaper();persistPrefs();toast("Wallpaper saved for "+myName)};
+    setWallpaper({type:"image",value:val,dim:false});
+    toast("Wallpaper updated for this chat")};
   img.onerror=function(){URL.revokeObjectURL(url);toast("Could not load that photo")};
   img.src=url};
 
@@ -1331,7 +1385,7 @@ $("clearChatBtn").onclick=async function(){
     var marker=await postDoc({kind:"chat-clear"});
     applyClear(marker.id);
     try{
-      var snap=await FB.getDocs(msgsCol),docs=snap.docs.filter(function(d){return d.id!==marker.id&&d.data().room===currentRoom});
+      var snap=await FB.getDocs(msgsCol),docs=snap.docs.filter(function(d){return d.id!==marker.id&&d.data().room===currentRoom&&d.data().kind!=="room-wallpaper"});
       for(var i=0;i<docs.length;i+=400){
         var batch=FB.writeBatch(db);
         docs.slice(i,i+400).forEach(function(d){batch.delete(d.ref)});
@@ -1421,7 +1475,7 @@ document.querySelectorAll("#panel .tabs button").forEach(function(btn){btn.oncli
 /* ---------- GIF providers: GIPHY + Tenor + KLIPY, one search ---------- */
 var gifKeys={giphy:"",tenor:"",klipy:""};
 try{var _gk=JSON.parse(localStorage.getItem("uvChatGifKeys")||"{}");if(_gk)gifKeys={giphy:_gk.giphy||"",tenor:_gk.tenor||"",klipy:_gk.klipy||""}}catch(e){}
-var gifProvFilter="all",gifResults=[],gifSearched=false,gifSearching=false;
+var gifResults=[],gifSearched=false,gifSearching=false;
 function applyGifKeys(keys){
   if(!keys)return;
   gifKeys={giphy:keys.giphy||"",tenor:keys.tenor||"",klipy:keys.klipy||""};
@@ -1484,7 +1538,7 @@ async function searchTenor(q){
 }
 function renderGifResults(){
   var grid=$("gridGifResults");grid.innerHTML="";
-  var list=gifResults.filter(function(g){return gifProvFilter==="all"||g.provider.toLowerCase()===gifProvFilter});
+  var list=gifResults;
   list.forEach(function(g){
     var b=document.createElement("button");b.type="button";b.className="gifRes";b.title=g.title||g.provider;
     var img=document.createElement("img");img.loading="lazy";img.alt=g.title||"GIF";img.src=g.preview;
@@ -1494,7 +1548,7 @@ function renderGifResults(){
     grid.appendChild(b);
   });
   if(gifSearched&&!list.length&&!gifSearching)
-    gifStatus("No GIFs found"+(gifProvFilter!=="all"?" on this provider":"")+" — try another word.");
+    gifStatus("No GIFs found — try another word.");
 }
 async function searchGifs(q){
   q=(q||"").trim();
@@ -1535,10 +1589,6 @@ $("gifSearch").addEventListener("input",function(){
 });
 $("gifSearch").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();clearTimeout(gifDebounce);searchGifs(this.value)}});
 $("gifGoBtn").onclick=function(){clearTimeout(gifDebounce);searchGifs($("gifSearch").value)};
-document.querySelectorAll("#gifChips button").forEach(function(btn){btn.onclick=function(){
-  document.querySelectorAll("#gifChips button").forEach(function(x){x.classList.remove("on")});
-  btn.classList.add("on");gifProvFilter=btn.dataset.prov;renderGifResults();
-}});
 $("gifKeysMenuBtn").onclick=function(){
   $("adminMenu").classList.remove("show");
   if(!isAdmin)return;
