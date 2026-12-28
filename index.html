@@ -848,7 +848,7 @@ $("logOffBtn").onclick=logOff;
 window.addEventListener("pagehide",function(){if(entered)sendPresence(false)});
 document.addEventListener("visibilitychange",function(){
   if(!entered)return;
-  if(document.visibilityState==="visible"){sendPresence(true);refreshPresenceUI();markRoomRead()}
+  if(document.visibilityState==="visible"){noteActivity();sendPresence(true);refreshPresenceUI();markRoomRead()}
 });
 /* ---------- private rooms: one chat per user, admin sees the list ---------- */
 function setChatChrome(inRoom){
@@ -868,6 +868,7 @@ function showChatList(){
   setChatChrome(false);loadChatList();
 }
 function openRoom(ownerName,focus){
+  noteActivity();
   currentRoom=roomIdFor(ownerName);currentRoomName=ownerName;
   $("chatTitle").textContent=isAdmin?ownerName:"Moontalk";
   $("members").textContent=isAdmin?lastSeenText(userKey(ownerName)):adminPresenceText();
@@ -1131,29 +1132,34 @@ function isReceiverOf(m){
   return false;
 }
 function tickHtml(m){
+  /* user active-a paatha mattum blue read tick; illana single tick dhaan */
   if(m.readAt||m.readBy)return '<span class="tick read" title="Read">'+icon("tick")+"</span>";
-  if(m.deliveredAt||m.deliveredBy)return '<span class="tick" title="Delivered">'+icon("tick")+"</span>";
   return '<span class="tick" title="Sent">'+icon("tick1")+"</span>";
 }
+var lastActivityAt=Date.now();
+function noteActivity(){lastActivityAt=Date.now()}
+function isActiveViewing(){
+  return !!(entered&&currentRoom&&document.visibilityState==="visible"&&Date.now()-lastActivityAt<120000);
+}
+["pointerdown","touchstart","keydown"].forEach(function(ev){
+  document.addEventListener(ev,function(){noteActivity();markRoomRead()},{passive:true});
+});
+document.addEventListener("scroll",function(){noteActivity()},{passive:true,capture:true});
+window.addEventListener("focus",function(){noteActivity();markRoomRead()});
 function refreshTick(id,m){
   var row=document.querySelector('[data-mid="'+id+'"] .meta .tickWrap');
   if(row)row.innerHTML=tickHtml(m);
 }
 var receiptBusy=false,receiptQueued=false;
-async function markReceipts(read){
+async function markReceipts(){
   if(!entered||receiptBusy){receiptQueued=true;return}
-  if(read&&(!currentRoom||document.visibilityState!=="visible"))return;
+  if(!isActiveViewing())return; /* active-a indha chat paatha mattum read */
   var targets=[];
   allMsgs.forEach(function(m,id){
+    if(m.room!==currentRoom)return;
     if(!isReceiverOf(m))return;
-    if(read){
-      if(m.room!==currentRoom)return; /* indha chat open panni paatha mattum read */
-      if(m.readAt||m.readBy)return;
-      targets.push(id);
-    }else{
-      if(m.deliveredAt||m.deliveredBy||m.readAt||m.readBy)return;
-      targets.push(id);
-    }
+    if(m.readAt||m.readBy)return;
+    targets.push(id);
   });
   if(!targets.length)return;
   receiptBusy=true;
@@ -1162,20 +1168,17 @@ async function markReceipts(read){
     for(var i=0;i<targets.length;i+=400){
       var batch=FB.writeBatch(db);
       targets.slice(i,i+400).forEach(function(id){
-        var upd=read?{readBy:userKey(myName),readByName:myName,readAt:FB.serverTimestamp()}
-                    :{deliveredBy:userKey(myName),deliveredAt:FB.serverTimestamp()};
-        batch.update(FB.doc(msgsCol,id),upd);
+        batch.update(FB.doc(msgsCol,id),{readBy:userKey(myName),readByName:myName,readAt:FB.serverTimestamp()});
         var m=allMsgs.get(id);
-        if(m){if(read){m.readBy=userKey(myName);m.readAt=Date.now()}else{m.deliveredBy=userKey(myName);m.deliveredAt=Date.now()}}
+        if(m){m.readBy=userKey(myName);m.readAt=Date.now()}
       });
       await batch.commit();
     }
-  }catch(e){/* receipt update fail-na tick pazhaya state-laye irukum */}
+  }catch(e){/* receipt update fail-na single tick-laye irukum */}
   receiptBusy=false;
-  if(receiptQueued){receiptQueued=false;markReceipts(!!currentRoom&&document.visibilityState==="visible")}
+  if(receiptQueued){receiptQueued=false;markReceipts()}
 }
-function markRoomRead(){markReceipts(true)}
-function markDelivered(){markReceipts(false)}
+function markRoomRead(){markReceipts()}
 function renderMessage(id,m){
   if(deletedForMe.has(id))return;
   if(rendered.has(id))return;rendered.add(id);
@@ -1275,11 +1278,8 @@ async function startListening(){
       }else{
         if(m.room===currentRoom)renderMessage(ch.doc.id,m);
         if(isAdmin&&!currentRoom)renderChatList();
-        /* receiver device-ku vandha delivered; adhe chat open-la visible-na read */
-        if(isReceiverOf(m)){
-          if(m.room===currentRoom&&document.visibilityState==="visible")markRoomRead();
-          else markDelivered();
-        }
+        /* receiver active-a adhe chat paathutu irundha mattum read; illana single tick */
+        if(isReceiverOf(m)&&m.room===currentRoom)markRoomRead();
       }
     });
     var empty=$("emptyMsg");
