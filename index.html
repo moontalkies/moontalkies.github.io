@@ -1490,7 +1490,7 @@ function emojiPick(e){
     var zwj=e.indexOf("\u200d");
     out=zwj>0?e.slice(0,zwj)+emojiTone+e.slice(zwj):e+emojiTone;
   }
-  $("textBox").value+=out;$("textBox").focus();
+  $("textBox").value+=out;panelKeepOpen=true;$("textBox").focus();setTimeout(function(){panelKeepOpen=false},50);
   $("textBox").dispatchEvent(new Event("input"));
   var r=emojiRecent().filter(function(x){return x!==out});r.unshift(out);r=r.slice(0,48);
   try{localStorage.setItem("moontalkRecentEmoji",JSON.stringify(r))}catch(err){}
@@ -1545,6 +1545,10 @@ STICK.forEach(function(e){var b=document.createElement("button");b.type="button"
 GIFS.forEach(function(g){var d=document.createElement("button");d.type="button";d.className="gifCard";d.innerHTML='<span class="g">'+g[0]+'</span><span>GIF · '+g[1]+'</span>';
   d.onclick=function(){sendTextMsg(g[0],{gif:true,label:g[1]}).catch(function(){})};$("gridGif").appendChild(d)});
 $("emojiBtn").onclick=function(){var p=$("panel");p.style.display=p.style.display==="block"?"none":"block";scrollDown()};
+var panelKeepOpen=false;
+function closePanelOnType(){if(!panelKeepOpen)$("panel").style.display="none"}
+$("textBox").addEventListener("focus",closePanelOnType);
+$("textBox").addEventListener("click",closePanelOnType);
 document.querySelectorAll("#panel .tabs button").forEach(function(btn){btn.onclick=function(){
   document.querySelectorAll("#panel .tabs button").forEach(function(x){x.classList.remove("on")});btn.classList.add("on");
   $("emojiBox").style.display=btn.dataset.tab==="emoji"?"block":"none";
