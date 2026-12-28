@@ -415,6 +415,11 @@ header .t span{color:#8696a0;opacity:1}
 #savedName .snLbl{font-size:11.5px;color:#8696a0;font-weight:700;letter-spacing:.5px}
 #savedName .snName{font-size:17px;font-weight:700;color:#e9edef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #changeNameBtn{border:none;background:none;color:#00a884;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;padding:6px 2px;flex:none}
+.chatRow .cav{position:relative}
+.chatRow .odot{position:absolute;right:1px;bottom:1px;width:13px;height:13px;border-radius:50%;background:#25d366;border:2.5px solid #111b21;display:none}
+.chatRow.online .odot{display:block}
+.chatRow.online .ctime{color:#25d366;font-weight:700}
+#adminMenu #logOffBtn{color:#f15c6d}#adminMenu #logOffBtn svg{color:#f15c6d}
 #chatListEmpty{color:#8696a0;font-size:14px;text-align:center;padding:36px 24px;line-height:1.7}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -445,6 +450,7 @@ header .t span{color:#8696a0;opacity:1}
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
 <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 3.5 3.5L16 13l4.5 4.5"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></symbol>
 <symbol id="i-tick" viewBox="0 0 24 16"><path d="M1.5 9.5L6 13.5 14.5 3M9.5 12.8l1.6 1.4L20 3.5"/></symbol>
 </defs></svg>
@@ -468,7 +474,7 @@ header .t span{color:#8696a0;opacity:1}
     <div class="t"><b id="chatTitle">Moontalk</b><span id="members">Password protected</span></div>
     <button class="ic" id="videoBtn" type="button" title="Video call"><svg class="icn"><use href="#i-video"/></svg></button><button class="ic" id="voiceBtn" type="button" title="Voice call"><svg class="icn"><use href="#i-phone"/></svg></button>
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
-    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button></div>
+    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
   </header>
   <div id="chatList"><div id="chatListHead">CHATS</div><div id="chatRows"></div></div>
   <div id="msgs">
@@ -627,6 +633,7 @@ var myUid=localStorage.getItem("uvChatUid")||"";
 if(!myUid){myUid="u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem("uvChatUid",myUid)}catch(e){}}
 var entered=false,enteredAt=0;
 var currentRoom=null,currentRoomName="",allMsgs=new Map(),prefsByName={},knownUsers=[];
+var presenceByName={},presenceTimer=null,presenceUiTimer=null;
 function roomIdFor(name){return "user:"+userKey(name)}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
 function icon(n){return '<svg class="icn"><use href="#i-'+n+'"/></svg>'}
@@ -731,6 +738,7 @@ function enterChat(n,admin){
   setAdminUI();
   $("err").style.display="none";$("gate").style.display="none";$("app").style.display="flex";
   entered=true;enteredAt=Date.now();startListening();
+  startPresence();
   if(isAdmin){showChatList()}else{openRoom(myName,false)}
 }
 async function hashPass(nameLower,pass){
@@ -766,6 +774,81 @@ $("joinBtn").onclick=join;
 $("passInput").addEventListener("keydown",function(e){if(e.key==="Enter")join()});
 $("nameInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("passInput").focus()});
 
+
+/* ---------- online / offline presence + log off ---------- */
+function presenceDocId(){return "presence-"+userKey(myName).replace(/[^a-z0-9]+/g,"-")}
+async function sendPresence(online){
+  if(!myName)return;
+  try{
+    await ensureDb();
+    await FB.setDoc(FB.doc(msgsCol,presenceDocId()),{
+      kind:"user-presence",nameLower:userKey(myName),userName:myName,uid:myUid,
+      isAdmin:!!isAdmin,online:!!online,lastSeen:Date.now(),ts:FB.serverTimestamp()
+    },{merge:true});
+  }catch(e){}
+}
+function startPresence(){
+  stopPresenceTimers();
+  sendPresence(true);
+  presenceTimer=setInterval(function(){if(entered)sendPresence(true)},20000);
+  presenceUiTimer=setInterval(function(){if(entered)refreshPresenceUI()},15000);
+}
+function stopPresenceTimers(){
+  if(presenceTimer)clearInterval(presenceTimer);
+  if(presenceUiTimer)clearInterval(presenceUiTimer);
+  presenceTimer=presenceUiTimer=null;
+}
+function isOnlineName(nameLower){
+  var pr=presenceByName[nameLower];
+  return !!(pr&&pr.online!==false&&pr.lastSeen&&(Date.now()-pr.lastSeen<45000));
+}
+function lastSeenText(nameLower){
+  var pr=presenceByName[nameLower];
+  if(!pr||!pr.lastSeen)return "Password protected";
+  if(isOnlineName(nameLower))return "Online";
+  var d=new Date(pr.lastSeen),today=new Date();
+  var time=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  if(d.toDateString()===today.toDateString())return "Last seen today at "+time;
+  return "Last seen "+d.toLocaleDateString([],{day:"numeric",month:"short"})+" at "+time;
+}
+function adminPresenceText(){
+  var best=null;
+  Object.keys(presenceByName).forEach(function(k){
+    var pr=presenceByName[k];
+    if(pr.isAdmin&&pr.uid!==myUid&&(!best||(pr.lastSeen||0)>(best.lastSeen||0)))best=pr;
+  });
+  if(!best)return "Password protected";
+  if(best.online!==false&&best.lastSeen&&Date.now()-best.lastSeen<45000)return "Online";
+  return lastSeenText(best.nameLower);
+}
+function refreshPresenceUI(){
+  if(!entered)return;
+  if(isAdmin&&!currentRoom){renderChatList();return}
+  if(currentRoom){
+    $("members").textContent=isAdmin?lastSeenText(userKey(currentRoomName)):adminPresenceText();
+  }
+}
+function logOff(){
+  $("adminMenu").classList.remove("show");
+  if(!entered)return;
+  sendPresence(false);
+  stopPresenceTimers();
+  entered=false;currentRoom=null;currentRoomName="";
+  if(callId)endCall(true);
+  $("panel").style.display="none";
+  $("app").style.display="none";
+  $("gate").style.display="flex";
+  $("passInput").value="";
+  refreshGateName();
+  setTimeout(function(){$("passInput").focus()},150);
+  toast("Logged off");
+}
+$("logOffBtn").onclick=logOff;
+window.addEventListener("pagehide",function(){if(entered)sendPresence(false)});
+document.addEventListener("visibilitychange",function(){
+  if(!entered)return;
+  if(document.visibilityState==="visible"){sendPresence(true);refreshPresenceUI()}
+});
 /* ---------- private rooms: one chat per user, admin sees the list ---------- */
 function setChatChrome(inRoom){
   $("chatList").style.display=inRoom?"none":"block";
@@ -786,7 +869,7 @@ function showChatList(){
 function openRoom(ownerName,focus){
   currentRoom=roomIdFor(ownerName);currentRoomName=ownerName;
   $("chatTitle").textContent=isAdmin?ownerName:"Moontalk";
-  $("members").textContent="Password protected";
+  $("members").textContent=isAdmin?lastSeenText(userKey(ownerName)):adminPresenceText();
   setChatChrome(true);
   renderRoomMessages();
   if(focus!==false&&window.innerWidth>768)$("textBox").focus();
@@ -858,14 +941,15 @@ function renderChatList(){
     var row=document.createElement("button");row.type="button";row.className="chatRow";
     var av=document.createElement("div");av.className="cav";
     var pr=prefsByName[u.nameLower];
-    av.innerHTML=dpHtml(pr?pr.dp:"",u.name);
+    av.innerHTML=dpHtml(pr?pr.dp:"",u.name)+'<span class="odot"></span>';
+    if(isOnlineName(u.nameLower))row.classList.add("online");
     var mid=document.createElement("div");mid.className="cmid";
     var nm=document.createElement("div");nm.className="cname";
     var nmTxt=document.createElement("span");nmTxt.textContent=u.name;nm.appendChild(nmTxt);
     if(u.isAdmin){var badge=document.createElement("span");badge.className="adminBadge";badge.textContent="ADMIN";nm.appendChild(badge)}
     var last=document.createElement("div");last.className="clast";last.textContent=previewText(u.last);
     mid.appendChild(nm);mid.appendChild(last);
-    var tm=document.createElement("div");tm.className="ctime";tm.textContent=u.last?fmtTime(u.last.ts):"";
+    var tm=document.createElement("div");tm.className="ctime";tm.textContent=isOnlineName(u.nameLower)?"Online":(u.last?fmtTime(u.last.ts):"");
     row.appendChild(av);row.appendChild(mid);row.appendChild(tm);
     row.onclick=function(){openRoom(u.name)};
     rows.appendChild(row);
@@ -1093,6 +1177,10 @@ async function startListening(){
         if(m.nameLower)prefsByName[m.nameLower]=m;
         if(myName&&m.nameLower===userKey(myName)){prefsDocId=ch.doc.id;if((m.updatedAt||0)>prefsUpdatedAt)applyPrefs(m)}
         if(isAdmin&&!currentRoom)renderChatList();
+        return}
+      if(m.kind==="user-presence"){
+        if(m.nameLower)presenceByName[m.nameLower]=m;
+        refreshPresenceUI();
         return}
       if(!m.room)return; /* old group messages stay hidden — private rooms only */
       allMsgs.set(ch.doc.id,m);
