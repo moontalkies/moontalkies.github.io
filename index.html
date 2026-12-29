@@ -803,6 +803,20 @@ body.userListMode .alChips{display:none}
 #clarityRow{display:flex;align-items:center;gap:10px;color:#fff;font-size:13px;margin-top:9px}
 #clarityRow input{flex:1;accent-color:#ec4899}
 .callBtn.on{background:linear-gradient(135deg,#f97316,#ec4899)!important;color:#fff}
+/* v28 caller preview freeze fix + tap mini/full swap */
+#callAvatar{pointer-events:none;z-index:2}
+#remoteGrid{z-index:1;transition:width .25s ease,height .25s ease,top .25s ease,right .25s ease,border-radius .25s ease}
+#localWrap{position:absolute;right:14px;top:14px;width:clamp(84px,26vw,120px);aspect-ratio:3/4.2;z-index:4;overflow:hidden;border-radius:14px;border:2px solid rgba(255,255,255,.75);background:#000;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;transition:width .25s ease,height .25s ease,top .25s ease,right .25s ease,border-radius .25s ease}
+#remoteWrap #localVideo{position:static;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border:none;border-radius:0;box-shadow:none;display:block;background:#000}
+#localLbl{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;pointer-events:none}
+#remoteWrap.swapped #localWrap{right:0;top:0;width:100%;height:100%;aspect-ratio:auto;border:none;border-radius:0;box-shadow:none;z-index:1;cursor:default}
+#remoteWrap.swapped #remoteGrid{left:auto;right:14px;top:14px;width:clamp(84px,26vw,120px);height:auto;aspect-ratio:3/4.2;z-index:4;padding:0;grid-template-columns:1fr;overflow:hidden;border-radius:14px;border:2px solid rgba(255,255,255,.75);box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;background:#000}
+#remoteWrap.swapped .tile{border-radius:0}
+#remoteWrap.swapped #callAvatar{justify-content:flex-start;padding-top:16px}
+#remoteWrap.swapped #callAvatar .big,#remoteWrap.swapped #callAvatar b{display:none}
+#remoteWrap.swapped #callStatus{background:rgba(0,0,0,.55);padding:5px 12px;border-radius:999px}
+@media (max-height:500px){#localWrap{width:76px}#remoteWrap.swapped #remoteGrid{width:76px}}
+#procVideoHidden{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -959,7 +973,7 @@ body.userListMode .alChips{display:none}
   <div id="remoteWrap">
     <div id="remoteGrid"></div>
     <div id="callAvatar"><div class="big"><svg class="icn"><use href="#i-video"/></svg></div><b>Moontalk</b><div id="callStatus">Calling…</div></div>
-    <video id="localVideo" autoplay playsinline muted></video>
+    <div id="localWrap" title="Tap to swap view"><video id="localVideo" autoplay playsinline muted></video><div id="localLbl">You</div></div>
     <div id="filterPanel"><div class="ft">Video filter</div><div id="filterChips"></div>
     <div id="clarityRow"><span>Clarity</span><input id="clarityRange" type="range" min="0" max="100" value="35"><span id="clarityVal">35%</span></div></div>
   </div>
@@ -2970,23 +2984,31 @@ function prepareIce(){
   return iceReady;
 }
 var callStream=null,rawStream=null,callTimer=null,callSecs=0,callIsVideo=true,facing="user";
-var mirrorOn=true,curFilter="none",clarityVal=35,procCanvas=null,procCtx=null,procVideo=null,procRaf=null;
+var mirrorOn=true,curFilter="none",clarityVal=35,procCanvas=null,procCtx=null,procVideo=null,procRaf=null,procWatch=null,callSwapped=false;
 var FILTERS={none:"none",beauty:"brightness(1.12) contrast(1.02) saturate(1.15)",bright:"brightness(1.28) contrast(1.05)",vivid:"saturate(1.55) contrast(1.12)",warm:"sepia(.35) saturate(1.3) brightness(1.05)",cool:"hue-rotate(18deg) saturate(1.2) brightness(1.05)",bw:"grayscale(1) contrast(1.12)"};
 var FILTER_NAMES={none:"None",beauty:"Beauty",bright:"Bright",vivid:"Vivid",warm:"Warm",cool:"Cool",bw:"B&W"};
 function filterCss(){var base=FILTERS[curFilter]||"none";var c=clarityVal/100;var extra="contrast("+(1+c*0.28).toFixed(3)+") saturate("+(1+c*0.18).toFixed(3)+") brightness("+(1+c*0.05).toFixed(3)+")";return (base==="none"?"":base+" ")+extra}
-function stopProc(){if(procRaf)cancelAnimationFrame(procRaf);procRaf=null;if(procVideo){procVideo.srcObject=null}}
+function applyLocalPreviewStyle(){var v=$("localVideo");if(!v)return;v.style.filter=filterCss();v.style.setProperty("transform",mirrorOn?"scaleX(-1)":"none","important")}
+function setCallSwapped(on){callSwapped=!!on;var w=$("remoteWrap");if(w)w.classList.toggle("swapped",callSwapped);var lw=$("localWrap");if(lw)lw.title=callSwapped?"":"Tap to swap view";var rg=$("remoteGrid");if(rg)rg.title=callSwapped?"Tap to swap view":""}
+function playLocalPreview(){var v=$("localVideo");if(!v||!callIsVideo)return;v.muted=true;var p;try{p=v.play()}catch(e){}if(p&&p.catch)p.catch(function(){})}
+function stopProc(){if(procRaf)cancelAnimationFrame(procRaf);procRaf=null;if(procWatch){clearInterval(procWatch);procWatch=null}if(procVideo){try{procVideo.pause()}catch(e){}procVideo.srcObject=null;if(procVideo.parentNode)procVideo.parentNode.removeChild(procVideo);procVideo=null}}
 function makeProcessedStream(raw,isVideo){
   stopProc();
   if(!isVideo||!raw.getVideoTracks().length||typeof HTMLCanvasElement==="undefined"||!document.createElement("canvas").captureStream)return raw;
   try{
-    procVideo=document.createElement("video");procVideo.muted=true;procVideo.playsInline=true;procVideo.srcObject=new MediaStream(raw.getVideoTracks());
-    var pp=procVideo.play();if(pp&&pp.catch)pp.catch(function(){});
-    procCanvas=document.createElement("canvas");procCanvas.width=1280;procCanvas.height=720;procCtx=procCanvas.getContext("2d");
-    var draw=function(){
-      if(!procVideo||!callId&&!rawStream)return;
+    procVideo=document.createElement("video");procVideo.id="procVideoHidden";procVideo.muted=true;procVideo.autoplay=true;procVideo.playsInline=true;procVideo.setAttribute("playsinline","");procVideo.srcObject=new MediaStream(raw.getVideoTracks());
+    document.body.appendChild(procVideo); /* DOM-la illana Android detached video decode-a pause panni preview freeze aagum */
+    var playProc=function(){if(!procVideo)return;var pp;try{pp=procVideo.play()}catch(e){}if(pp&&pp.catch)pp.catch(function(){})};
+    procVideo.onloadedmetadata=playProc;procVideo.oncanplay=playProc;playProc();
+    procCanvas=document.createElement("canvas");procCanvas.width=960;procCanvas.height=540;procCtx=procCanvas.getContext("2d");
+    var lastT=-1,lastDraw=0;
+    var draw=function(now){
+      if(!procVideo)return;
+      if(!callId&&!rawStream)return;
       var vw=procVideo.videoWidth,vh=procVideo.videoHeight;
-      if(vw&&vh){
-        var scale=Math.min(1280/vw,720/vh,1);var w=Math.round(vw*scale),h=Math.round(vh*scale);
+      if(vw&&vh&&procVideo.readyState>=2&&procVideo.currentTime!==lastT&&(!now||now-lastDraw>=30)){
+        lastT=procVideo.currentTime;lastDraw=now||0;
+        var scale=Math.min(960/vw,540/vh,1);var w=Math.round(vw*scale),h=Math.round(vh*scale);
         if(procCanvas.width!==w||procCanvas.height!==h){procCanvas.width=w;procCanvas.height=h}
         procCtx.save();procCtx.filter=filterCss();
         if(mirrorOn){procCtx.translate(w,0);procCtx.scale(-1,1)}
@@ -2995,6 +3017,16 @@ function makeProcessedStream(raw,isVideo){
       procRaf=requestAnimationFrame(draw);
     };
     procRaf=requestAnimationFrame(draw);
+    var frozenChecks=0,watchT=-1;
+    procWatch=setInterval(function(){
+      if(!procVideo||!callId)return;
+      if(procVideo.paused)playProc();
+      playLocalPreview();
+      if(procVideo.readyState>=2){
+        if(procVideo.currentTime===watchT){frozenChecks++;if(frozenChecks>=2){playProc();frozenChecks=0}}
+        else{frozenChecks=0;watchT=procVideo.currentTime}
+      }
+    },1000);
     var out=new MediaStream();
     raw.getAudioTracks().forEach(function(t){out.addTrack(t)});
     var vt=procCanvas.captureStream(30).getVideoTracks()[0];
@@ -3341,7 +3373,7 @@ async function openCallUI(isVideo){
   $("call").classList.add("show");
   $("callAvatar").style.display="flex";
   $("callStatus").textContent=isVideo?"Video calling…":"Voice calling…";
-  $("localVideo").style.display=isVideo?"block":"none";
+  $("localWrap").style.display=isVideo?"block":"none";setCallSwapped(false);
   $("vidToggleBtn").style.opacity=isVideo?"1":".35";
   $("muteBtn").classList.remove("off");$("muteBtn").innerHTML=icon("mic");
   $("vidToggleBtn").classList.remove("off");showSoundBtn(false);
@@ -3353,7 +3385,7 @@ async function openCallUI(isVideo){
     /* Desktop-la camera illa / vera app use pandra — voice mattumachu connect aaganum */
     rawStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
     callIsVideo=false;
-    $("localVideo").style.display="none";
+    $("localWrap").style.display="none";setCallSwapped(false);
     $("vidToggleBtn").style.opacity=".35";
     toast("Camera not available — connecting as a voice call");
   }
@@ -3363,8 +3395,8 @@ async function openCallUI(isVideo){
   $("filterPanel").classList.remove("show");
   if(callIsVideo){
     $("localVideo").muted=true;
-    $("localVideo").srcObject=callStream;
-    var p=$("localVideo").play();if(p&&p.catch)p.catch(function(){});
+    $("localVideo").srcObject=rawStream; /* preview raw camera — canvas capture freeze aanaalum preview move aagum; filter/mirror CSS-la match aagum */
+    applyLocalPreviewStyle();playLocalPreview();
   }
 }
 async function startCall(isVideo){
@@ -3420,10 +3452,12 @@ function endCall(silent,fromRemote){
   if(rawStream)rawStream.getTracks().forEach(function(t){t.stop()});rawStream=null;
   $("filterPanel").classList.remove("show");
   showSoundBtn(false);
-  $("localVideo").srcObject=null;$("call").classList.remove("show");
+  setCallSwapped(false);$("localVideo").srcObject=null;$("call").classList.remove("show");
   callId=null;callSecs=0;
   if(had&&!silent)sysMsg((wasVideo?"Video call":"Voice call")+(was>0?" · "+fmtT(was):" ended"),wasVideo?"video":"phone");
 }
+$("localWrap").addEventListener("click",function(e){if(callId&&callIsVideo&&!callSwapped){e.stopPropagation();setCallSwapped(true);playLocalPreview();resumeRemoteMedia()}});
+$("remoteGrid").addEventListener("click",function(e){if(callId&&callIsVideo&&callSwapped){e.stopPropagation();setCallSwapped(false);playLocalPreview();resumeRemoteMedia()}});
 $("soundBtn").onclick=function(){resumeRemoteMedia();toast("Sound turned on")};
 $("call").addEventListener("click",function(){if(callId)resumeRemoteMedia()});
 $("videoBtn").onclick=function(){startCall(true)};
@@ -3437,16 +3471,16 @@ $("endBtn").onclick=function(){endCall(false)};
 $("muteBtn").onclick=function(){if(!callStream)return;var t=callStream.getAudioTracks()[0];if(!t)return;
   t.enabled=!t.enabled;this.classList.toggle("off",!t.enabled);this.innerHTML=icon(t.enabled?"mic":"micoff")};
 $("vidToggleBtn").onclick=function(){if(!callStream||!callIsVideo)return;var t=callStream.getVideoTracks()[0];if(!t)return;
-  t.enabled=!t.enabled;this.classList.toggle("off",!t.enabled);$("localVideo").style.display=t.enabled?"block":"none"};
+  t.enabled=!t.enabled;this.classList.toggle("off",!t.enabled);$("localWrap").style.display=t.enabled?"block":"none";if(!t.enabled)setCallSwapped(false);else playLocalPreview()};
 $("flipBtn").onclick=function(){if(!rawStream||!callIsVideo)return;
   facing=facing==="user"?"environment":"user";
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}}).then(function(st){
     var nt=st.getVideoTracks()[0],ot=rawStream.getVideoTracks()[0];
     if(ot){rawStream.removeTrack(ot);ot.stop()}rawStream.addTrack(nt);
-    if(procVideo)procVideo.srcObject=new MediaStream([nt]);
+    $("localVideo").srcObject=rawStream;applyLocalPreviewStyle();playLocalPreview();
+    if(procVideo){procVideo.srcObject=new MediaStream([nt]);var fp;try{fp=procVideo.play()}catch(e){}if(fp&&fp.catch)fp.catch(function(){})}
     else{ /* no canvas pipeline: swap sender track directly */
       var old=callStream.getVideoTracks()[0];if(old)callStream.removeTrack(old);callStream.addTrack(nt);
-      $("localVideo").srcObject=callStream;
       Object.keys(peers).forEach(function(uid){
         var sender=peers[uid].getSenders().find(function(s){return s.track&&s.track.kind==="video"});
         if(sender)sender.replaceTrack(nt);
@@ -3458,12 +3492,12 @@ $("flipBtn").onclick=function(){if(!rawStream||!callIsVideo)return;
   var chips=$("filterChips");
   Object.keys(FILTERS).forEach(function(k){
     var b=document.createElement("button");b.type="button";b.className="fchip"+(k===curFilter?" on":"");b.textContent=FILTER_NAMES[k];b.dataset.f=k;
-    b.onclick=function(){curFilter=k;chips.querySelectorAll(".fchip").forEach(function(x){x.classList.toggle("on",x.dataset.f===k)});toast("Filter: "+FILTER_NAMES[k])};
+    b.onclick=function(){curFilter=k;chips.querySelectorAll(".fchip").forEach(function(x){x.classList.toggle("on",x.dataset.f===k)});applyLocalPreviewStyle();toast("Filter: "+FILTER_NAMES[k])};
     chips.appendChild(b);
   });
   $("filterBtn").onclick=function(){if(!callIsVideo){toast("Filter is for video calls");return}$("filterPanel").classList.toggle("show")};
-  $("mirrorBtn").onclick=function(){mirrorOn=!mirrorOn;this.classList.toggle("on",mirrorOn);toast(mirrorOn?"Mirror on":"Mirror off")};
-  $("clarityRange").oninput=function(){clarityVal=+this.value;$("clarityVal").textContent=clarityVal+"%"};
+  $("mirrorBtn").onclick=function(){mirrorOn=!mirrorOn;this.classList.toggle("on",mirrorOn);applyLocalPreviewStyle();toast(mirrorOn?"Mirror on":"Mirror off")};
+  $("clarityRange").oninput=function(){clarityVal=+this.value;$("clarityVal").textContent=clarityVal+"%";applyLocalPreviewStyle()};
 })();
 window.addEventListener("beforeunload",function(){if(callId)signal("all","leave",{})});
 document.addEventListener("visibilitychange",function(){
