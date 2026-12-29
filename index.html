@@ -849,6 +849,13 @@ var myDp="",myWall=null,prefsUpdatedAt=0,prefsDocId="",pendingDp=false;
 /* shared per-chat wallpaper: one theme per private room, user + admin both see/set it */
 var roomWallUpdatedAt=0,roomWallDocId="",roomWallKnown=false;
 function userKey(n){return (n||"").trim().toLowerCase()}
+function clearAdminRemembered(){try{localStorage.removeItem("uvChatName");localStorage.removeItem("uvOpenChatName");localStorage.removeItem("uvChatAdmin")}catch(e){}}
+/* admin is never a remembered user: the user gate (Welcome back) is for
+   users only, admin enters only via the top-right Admin tab (password only).
+   A remembered admin save is cleared and the user login page is shown. */
+var rememberedAdmin=false;
+try{rememberedAdmin=!!(userKey(myName)==="admin"||localStorage.getItem("uvChatAdmin")==="1")}catch(e){}
+if(rememberedAdmin){clearAdminRemembered();myName=""}
 function prefsLocalKey(n){return "moontalkPrefs:"+userKey(n)}
 function dpLocalKey(n){return "moontalkDp:"+userKey(n)}
 function loadSavedDp(n){
@@ -1055,11 +1062,12 @@ $("changeNameBtn").onclick=function(){
 };
 /* signup / login / admin gate: link opens create account, remembered
    name+DP asks password only, top-right Admin tab asks password only */
-var gateMode=myName?"login":"signup";
+var gateMode=(myName||rememberedAdmin)?"login":"signup";
 function gateFail(msg){var e=$("err");e.textContent=msg;e.style.display="block";var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
 function applyGateMode(){
   var m=gateMode;
-  $("topSub").textContent=m==="admin"?"Admin only":(m==="login"?"Welcome back":"Create your account");
+  if(m!=="admin"&&userKey(myName)==="admin"){clearAdminRemembered();myName="";myDp="";$("nameInput").value=""}
+  $("topSub").textContent=m==="admin"?"Admin only":(m==="login"?(myName?"Welcome back":"Log in"):"Create your account");
   $("adminTab").classList.toggle("on",m==="admin");
   $("dpWrap").style.display=m==="admin"?"none":"block";
   $("adminHead").style.display=m==="admin"?"block":"none";
@@ -1122,6 +1130,7 @@ $("createBtn").onclick=async function(){
 };
 refreshGateName();applyGateMode();
 if(myName)setTimeout(function(){$("passInput").focus()},150);
+else if(rememberedAdmin)setTimeout(function(){$("nameInput").focus()},150);
 buildWallGrid();
 if(myName){var _lp=loadLocalPrefs(myName);if(_lp){myDp=_lp.dp||"";myWall=_lp.wallpaper||null;prefsUpdatedAt=_lp.updatedAt||0}}
 setDpUI();applyWallpaper();setAdminUI();
@@ -1151,7 +1160,7 @@ $("dpInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if(!
 $("eye").onclick=function(){var p=$("passInput"),show=p.type==="password";p.type=show?"text":"password";$("confirmInput").type=p.type;$("eye").innerHTML=icon(show?"eyeoff":"eye")};
 function wrongPass(){$("err").style.display="block";var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
 function enterChat(n,admin){
-  myName=n;localStorage.setItem("uvChatName",myName);
+  myName=n;try{if(admin)clearAdminRemembered();else localStorage.setItem("uvChatName",myName)}catch(e){}
   var pr=loadLocalPrefs(myName);
   if(pendingDp){myWall=pr?(pr.wallpaper||null):null;pendingDp=false;persistPrefs()}
   else if(pr){myDp=pr.dp||"";myWall=pr.wallpaper||null;prefsUpdatedAt=pr.updatedAt||0}
@@ -1186,7 +1195,7 @@ function blockedMsg(){
 async function join(){
   var n=$("nameInput").value.trim(),p=$("passInput").value;
   if(!n){$("savedName").style.display="none";$("nameFld").style.display="block";toast("Please enter your name");$("nameInput").focus();return}
-  if(p===ADMIN_PASS){try{localStorage.setItem("moontalkAdminName",n)}catch(e){}enterChat(n,true);return}
+  if(userKey(n)==="admin"||p===ADMIN_PASS){$("err").textContent="Please use the Admin tab";wrongPass();return}
   var btn=$("joinBtn");btn.disabled=true;
   try{
     var users=await fetchUsers(),nl=n.toLowerCase();
@@ -1266,13 +1275,15 @@ function logOff(){
   sendPresence(false);
   stopPresenceTimers();
   entered=false;currentRoom=null;currentRoomName="";
+  var wasAdmin=isAdmin;isAdmin=false;
+  if(wasAdmin){clearAdminRemembered();myName="";myDp="";$("nameInput").value="";setAdminUI()}
   if(callId)endCall(true);
   $("panel").style.display="none";
   $("app").style.display="none";
   $("gate").style.display="flex";
   $("passInput").value="";$("adminPassInput").value="";
   refreshGateName();if(typeof showGate==="function")showGate("login");setDpUI();
-  setTimeout(function(){$("passInput").focus()},150);
+  setTimeout(function(){$(myName?"passInput":"nameInput").focus()},150);
   toast("Logged off");
 }
 $("logOffBtn").onclick=logOff;
