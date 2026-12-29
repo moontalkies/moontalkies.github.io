@@ -690,11 +690,11 @@ header .t span{color:rgba(204,251,241,.75)}
 #emptyMsg{color:rgba(255,255,255,.65)}
 .av{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff}
 .bubble{color:#fff;border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
-.row.other .bubble{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-top-left-radius:4px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.row.me .bubble{background:linear-gradient(135deg,#f97316,#ec4899);border-top-right-radius:4px}
+.row.other .bubble{background:linear-gradient(135deg,rgba(8,32,48,.84),rgba(24,10,38,.84));border:1px solid rgba(255,255,255,.18);border-top-left-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.row.me .bubble{background:linear-gradient(135deg,rgba(234,88,12,.9),rgba(219,39,119,.9));border:1px solid rgba(255,255,255,.2);border-top-right-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
 .bubble.sticker{background:none!important;border:none;box-shadow:none;backdrop-filter:none}
-.bubble.sticker .nmRow{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22)}
-.meta{color:rgba(255,255,255,.72)}
+.bubble.sticker .nmRow{background:rgba(10,24,38,.84);border:1px solid rgba(255,255,255,.18)}
+.meta{color:rgba(255,255,255,.88)}
 .tick{color:rgba(255,255,255,.65)}.tick.read{color:#a5f3fc}
 .quoteBox{border-left-color:#fdba74}
 .quoteBox b{color:#fdba74}
@@ -4692,7 +4692,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=47").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=48").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
