@@ -840,6 +840,19 @@ body.userListMode .alChips{display:none}
 .dpCropBtns button{flex:1;border:none;border-radius:999px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
 #dpCropCancel{background:rgba(255,255,255,.14);color:#fff}
 #dpCropSave{background:linear-gradient(135deg,#14b8a6,#f97316);color:#fff}
+/* v36 Master Privacy + per-user Privacy (admin only) */
+#privacyPanel{position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#privacyPanel.show{display:flex}
+#privacyCard{background:rgba(6,32,48,.96);border:1px solid rgba(255,255,255,.2);border-bottom:none;color:#fff;width:min(520px,100%);max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.5)}
+#privacyCard h3{font-size:17px;display:flex;align-items:center;gap:9px;margin-bottom:6px}
+#privacyCard h3 svg{width:22px;height:22px;color:#5eead4}
+#privacyCard h3 button{margin-left:auto;background:none;border:none;cursor:pointer;color:#aebac1;display:flex;padding:4px}
+#privSub{font-size:13.5px;color:rgba(255,255,255,.72);line-height:1.5;margin-bottom:8px}
+#privacyCard .setRow{border-top:1px solid rgba(255,255,255,.14)}
+#privacyCard .setRow span{color:rgba(255,255,255,.6)}
+#privacyCard .setRow.disabled{opacity:.45}
+#privacyCard .switch input:checked+i{background:linear-gradient(90deg,#14b8a6,#f97316)}
+#privStatus{font-size:13.5px;color:#5eead4;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:11px 13px;margin-top:14px;line-height:1.45}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -878,6 +891,7 @@ body.userListMode .alChips{display:none}
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
 <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></symbol>
 <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 2.6v5.2c0 4.6-3 8.4-7 10.2-4-1.8-7-5.6-7-10.2V5.6Z"/><path d="m9 11.6 2.2 2.2L15.4 9.6"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.5 11.5 8-8M17 6l3 3M14.5 8.5l2.5 2.5"/></symbol>
 <symbol id="i-tick" viewBox="0 0 24 16"><path d="M1.5 9.5L6 13.5 14.5 3M9.5 12.8l1.6 1.4L20 3.5"/></symbol>
 <symbol id="i-tick1" viewBox="0 0 24 16"><path d="M4 9.5L9.5 13.5 19 3"/></symbol>
@@ -914,7 +928,7 @@ body.userListMode .alChips{display:none}
     <button class="ic" id="chatSearchBtn" type="button" title="Search in chat"><svg class="icn"><use href="#i-search"/></svg></button>
     <button class="ic" id="videoBtn" type="button" title="Video call"><svg class="icn"><use href="#i-video"/></svg></button><button class="ic" id="voiceBtn" type="button" title="Voice call"><svg class="icn"><use href="#i-phone"/></svg></button>
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
-    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="changePassMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-key"/></svg>Change password</button><button id="onlineToggleBtn" type="button" style="display:none"><span class="onlineDotLbl" id="onlineDotLbl"></span><span id="onlineToggleLbl">Online: On</span></button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notifications</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
+    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="changePassMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-key"/></svg>Change password</button><button id="privacyMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-shield"/></svg><span id="privacyMenuLbl">Privacy</span></button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notifications</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
   </header>
   <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Search in this chat" autocomplete="off" maxlength="60"><span id="chatSearchCount"></span><button class="csBtn" id="chatSearchPrev" type="button" title="Previous">↑</button><button class="csBtn" id="chatSearchNext" type="button" title="Next">↓</button><button class="csBtn" id="chatSearchClose" type="button" title="Close search">✕</button></div>
   <div id="chatList">
@@ -933,10 +947,11 @@ body.userListMode .alChips{display:none}
       <div class="alDHead"><div id="alDrawerDp">A</div><b id="alDrawerName">Admin</b><span id="alDrawerSub">Moontalk Admin</span></div>
       <button class="alItem" id="alWallBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>Wallpaper</button>
       <button class="alItem" id="alChangePassBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.5 11.5 8-8M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>Change password</button>
+      <button class="alItem" id="alMasterPrivacyBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3l7 2.6v5.2c0 4.6-3 8.4-7 10.2-4-1.8-7-5.6-7-10.2V5.6Z"/><path d="m9 11.6 2.2 2.2L15.4 9.6"/></svg>Master Privacy</button>
       <button class="alItem" id="alSetBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>Settings<svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="alSub2" id="alSetSub">
         <button class="alItem" id="alCreateBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M18.5 5v6M15.5 8h6"/></svg>Create user</button>
-        <button class="alItem" id="alOnlineBtn" type="button" style="display:none"><span class="onlineDotLbl" id="alOnlineDot"></span><span id="alOnlineLbl">Online: On</span></button><button class="alItem" id="alNotifyBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Notifications</button><button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install app</button><button class="alItem" id="alUsersBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></svg>Users</button><button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
+        <button class="alItem" id="alNotifyBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Notifications</button><button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install app</button><button class="alItem" id="alUsersBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></svg>Users</button><button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
       </div>
       <button class="alItem alDanger" id="alLogOffBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log off</button>
       <div class="alFoot" id="alFoot">Admin options only — users will not see this menu.</div>
@@ -1091,6 +1106,14 @@ body.userListMode .alChips{display:none}
 <div class="fld"><label>Confirm new password</label><div class="in"><input id="cpConfirm" type="text" class="pwMask" name="mt-cpConfirm" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="New password again" autocomplete="off"></div></div>
 <div id="cpErr"></div>
 <button class="bigBtn" id="cpSaveBtn" type="button">Change password</button>
+</div></div>
+<div id="privacyPanel"><div id="privacyCard">
+<h3><svg class="icn"><use href="#i-shield"/></svg><span id="privTitle">Master Privacy</span><button id="privacyPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
+<p id="privSub"></p>
+<label class="setRow" id="privCustomRow" style="display:none"><span class="srMid"><b id="privCustomLbl">Custom privacy</b><span>Off = this user follows Master Privacy</span></span><span class="switch"><input type="checkbox" id="privCustom"><i></i></span></label>
+<label class="setRow" id="privOnlineRow"><span class="srMid"><b>Show online status</b><span>Off = you appear offline</span></span><span class="switch"><input type="checkbox" id="privOnline"><i></i></span></label>
+<label class="setRow" id="privLastSeenRow"><span class="srMid"><b>Show last seen</b><span>Off = last seen time stays frozen</span></span><span class="switch"><input type="checkbox" id="privLastSeen"><i></i></span></label>
+<div id="privStatus"></div>
 </div></div>
 <div id="installBar"><img src="icon-192.png" alt=""><div class="ibMid"><b>Install Moontalk</b><span id="installText">Opens like an app</span></div><button id="installBtn" type="button">Install</button><button id="installClose" type="button" title="Close">✕</button></div>
 <div id="dpCrop"><div id="dpCropCard"><h3>Adjust profile photo</h3><p>Drag to move · slide or pinch to zoom</p><div id="dpCropStage"><img id="dpCropImg" alt=""></div><input id="dpCropZoom" type="range" min="1" max="3" step="0.01" value="1"><div class="dpCropBtns"><button id="dpCropCancel" type="button">Cancel</button><button id="dpCropSave" type="button">Save DP</button></div></div></div>
@@ -1363,10 +1386,10 @@ function setAdminUI(){
   $("gifKeysMenuBtn").style.display="none";
   $("changePassMenuBtn").style.display=(!isAdmin&&myAccountId)?"flex":"none";
   if(isAdmin)$("installMenuBtn").style.display="none";
-  var _ot=$("onlineToggleBtn");if(_ot)_ot.style.display=isAdmin?"flex":"none";
-  var _ao=$("alOnlineBtn");if(_ao)_ao.style.display=isAdmin?"flex":"none";
+  var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&currentRoom)?"flex":"none";
+  var _ao=$("alMasterPrivacyBtn");if(_ao)_ao.style.display=isAdmin?"flex":"none";
   if(typeof paintOnlineToggle==="function")paintOnlineToggle();
-  if(!isAdmin){$("adminMenu").classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
+  if(!isAdmin){$("adminMenu").classList.remove("show");$("privacyPanel").classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
   if(isAdmin&&!myAccountId)$("changePassPanel").classList.remove("show");
   var tb=$("turnAdminBox");if(tb)tb.style.display=isAdmin?"block":"none";var pb=$("pushAdminBox");if(pb)pb.style.display=isAdmin?"block":"none";var pi=$("pushRelayUrl");if(pi)pi.value=pushRelayUrl;
 }
@@ -1545,7 +1568,7 @@ function enterChat(n,admin){
   isAdmin=!!admin;try{if(isAdmin)localStorage.setItem("uvChatAdmin","1");else localStorage.removeItem("uvChatAdmin")}catch(e){}
   setAdminUI();
   $("err").style.display="none";$("gate").style.display="none";$("app").style.display="flex";
-  entered=true;enteredAt=Date.now();startListening();setTimeout(function(){subscribePush()},1500);
+  entered=true;enteredAt=Date.now();startListening();if(typeof fetchPrivacy==="function")fetchPrivacy();setTimeout(function(){subscribePush()},1500);
   startPresence();
   showChatList()
 }
@@ -1593,41 +1616,230 @@ $("nameInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("pass
 
 /* ---------- online / offline presence + log off ---------- */
 function presenceDocId(){return "presence-"+userKey(myName).replace(/[^a-z0-9]+/g,"-")}
+/* v36 Master Privacy + per-user Privacy (admin only).
+   Master applies to every user. A per-user custom setting applies only to
+   that user; everyone else keeps seeing the Master setting.
+   Last seen OFF freezes the time at the moment it was disabled;
+   turning it back ON resets it to the correct current time. */
 var adminOnlinePref=true,adminOfflineAt=0,lastPresenceOnline=null;
 try{adminOnlinePref=localStorage.getItem("moontalkAdminOnline")!=="0";adminOfflineAt=+localStorage.getItem("moontalkAdminOfflineAt")||0}catch(e){}
-function adminHidden(){return !!(isAdmin&&!adminOnlinePref)}
-function paintOnlineToggle(){
-  var lbl=adminOnlinePref===false?"Online: Off":"Online: On";
-  var a=$("onlineToggleLbl");if(a)a.textContent=lbl;
-  var b=$("alOnlineLbl");if(b)b.textContent=lbl;
-  var d1=$("onlineDotLbl");if(d1)d1.classList.toggle("off",adminOnlinePref===false);
-  var d2=$("alOnlineDot");if(d2)d2.classList.toggle("off",adminOnlinePref===false);
-  var dot=document.querySelector(".alDpWrap .alDot");if(dot)dot.style.display=(isAdmin&&!adminOnlinePref)?"none":"";
+var privacyMaster=null,privacyUsers={},privacyUpdatedAt=0,privacyLoaded=false;
+var privScope="master",privTargetName="",privTargetKey="";
+function defaultPrivacy(){return {online:adminOnlinePref!==false,lastSeenEnabled:true,frozenLastSeen:0,onlineOffAt:adminOnlinePref===false?(adminOfflineAt||Date.now()):0,lastSeenResetAt:0,updatedAt:0}}
+function normPrivacy(p){
+  if(!p||typeof p!=="object")return null;
+  return {online:p.online!==false,lastSeenEnabled:p.lastSeenEnabled!==false,
+    frozenLastSeen:+p.frozenLastSeen||0,onlineOffAt:+p.onlineOffAt||0,
+    lastSeenResetAt:+p.lastSeenResetAt||0,updatedAt:+p.updatedAt||0};
 }
-async function sendPresence(online,force){
-  if(!myName)return;
-  var eff=!!online&&!adminHidden();
-  if(adminHidden()&&online&&!force&&lastPresenceOnline===false)return;
-  lastPresenceOnline=eff;
+function masterPrivacy(){return privacyMaster||defaultPrivacy()}
+function privacyForViewer(viewerKey){
+  var u=viewerKey?privacyUsers[viewerKey]:null;
+  return u||masterPrivacy();
+}
+function privacyDocIdFor(scope,key){
+  if(scope==="master")return "admin-privacy-master";
+  var hex="";key=key||"";
+  for(var i=0;i<key.length;i++)hex+=("000"+key.charCodeAt(i).toString(16)).slice(-4);
+  return "admin-privacy-user-"+hex;
+}
+function syncAdminPrefFromMaster(){
+  var m=masterPrivacy();
+  adminOnlinePref=m.online!==false;
+  adminOfflineAt=m.onlineOffAt||0;
+  try{localStorage.setItem("moontalkAdminOnline",adminOnlinePref?"1":"0");
+      localStorage.setItem("moontalkAdminOfflineAt",String(adminOfflineAt))}catch(e){}
+}
+function applyPrivacyState(master,users,updatedAt){
+  if(updatedAt&&updatedAt<privacyUpdatedAt)return;
+  if(master){var nm=normPrivacy(master);if(nm)privacyMaster=nm}
+  if(users){
+    var next={};
+    if(Array.isArray(users))users.forEach(function(u){if(u&&u.nameLower){var nu=normPrivacy(u);if(nu)next[u.nameLower]=nu}});
+    else Object.keys(users).forEach(function(k){var nu=normPrivacy(users[k]);if(nu)next[k]=nu});
+    privacyUsers=next;
+  }
+  if(updatedAt)privacyUpdatedAt=Math.max(privacyUpdatedAt,updatedAt);
+  syncAdminPrefFromMaster();paintOnlineToggle();
+  if(typeof refreshAdminProfile==="function")refreshAdminProfile();
+  refreshPresenceUI();
+  if($("privacyPanel")&&$("privacyPanel").classList.contains("show"))paintPrivacyPanel();
+}
+function applyPrivacyDoc(m){
+  if(!m)return;
+  var upd=+m.updatedAt||0;
+  if(upd&&upd<privacyUpdatedAt&&m.scope==="master")return;
+  if(m.scope==="master"){var nm=normPrivacy(m);if(nm)privacyMaster=nm}
+  else if(m.scope==="user"&&m.nameLower){
+    if(m.custom===false)delete privacyUsers[m.nameLower];
+    else{var nu=normPrivacy(m);if(nu)privacyUsers[m.nameLower]=nu}
+  }else return;
+  if(upd)privacyUpdatedAt=Math.max(privacyUpdatedAt,upd);
+  syncAdminPrefFromMaster();paintOnlineToggle();
+  if(typeof refreshAdminProfile==="function")refreshAdminProfile();
+  refreshPresenceUI();
+  if($("privacyPanel")&&$("privacyPanel").classList.contains("show"))paintPrivacyPanel();
+}
+async function fetchPrivacy(){
   try{
     await ensureDb();
-    await FB.setDoc(FB.doc(msgsCol,presenceDocId()),{
-      kind:"user-presence",nameLower:userKey(myName),userName:myName,uid:myUid,
-      isAdmin:!!isAdmin,online:eff,lastSeen:adminHidden()?(adminOfflineAt||Date.now()):Date.now(),typingRoom:(eff&&typingState)?currentRoom:"",typingAt:(eff&&typingState)?Date.now():0,ts:FB.serverTimestamp()
-    },{merge:true});
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","admin-privacy")));
+    snap.docs.forEach(function(d){applyPrivacyDoc(d.data())});
+    privacyLoaded=true;
+    /* first time: save the old Online on/off choice as Master Privacy */
+    if(isAdmin&&!privacyMaster)savePrivacy("master","","",defaultPrivacy(),true);
   }catch(e){}
 }
-function toggleAdminOnline(){
-  if(!isAdmin)return;
-  adminOnlinePref=!adminOnlinePref;
-  adminOfflineAt=adminOnlinePref?0:Date.now();
-  try{localStorage.setItem("moontalkAdminOnline",adminOnlinePref?"1":"0");localStorage.setItem("moontalkAdminOfflineAt",String(adminOfflineAt))}catch(e){}
-  paintOnlineToggle();refreshAdminProfile();refreshPresenceUI();
-  sendPresence(adminOnlinePref,true);
-  toast(adminOnlinePref?"You are online now":"You appear offline now");
+async function savePrivacy(scope,key,name,priv,custom){
+  priv=normPrivacy(priv)||defaultPrivacy();
+  priv.updatedAt=Date.now();
+  privacyUpdatedAt=Math.max(privacyUpdatedAt,priv.updatedAt);
+  if(scope==="master")privacyMaster=priv;
+  else if(custom===false)delete privacyUsers[key];
+  else privacyUsers[key]=priv;
+  syncAdminPrefFromMaster();paintOnlineToggle();
+  if(typeof refreshAdminProfile==="function")refreshAdminProfile();
+  refreshPresenceUI();paintPrivacyPanel();
+  try{
+    await ensureDb();
+    await FB.setDoc(FB.doc(msgsCol,privacyDocIdFor(scope,key)),{
+      kind:"admin-privacy",scope:scope,nameLower:key||"",userName:name||"",
+      custom:custom!==false,online:priv.online,lastSeenEnabled:priv.lastSeenEnabled,
+      frozenLastSeen:priv.frozenLastSeen,onlineOffAt:priv.onlineOffAt,
+      lastSeenResetAt:priv.lastSeenResetAt,updatedAt:priv.updatedAt,ts:FB.serverTimestamp()
+    },{merge:true});
+  }catch(e){toast("Privacy saved on this phone — check internet to sync")}
+  sendPresence(true,true); /* broadcast the new setting to every user now */
 }
-$("onlineToggleBtn").onclick=function(){$("adminMenu").classList.remove("show");toggleAdminOnline()};
-$("alOnlineBtn").onclick=function(){closeAlDrawer();toggleAdminOnline()};
+function paintOnlineToggle(){
+  var dot=document.querySelector(".alDpWrap .alDot");
+  if(dot)dot.style.display=(isAdmin&&masterPrivacy().online===false)?"none":"";
+  var lbl=$("privacyMenuLbl");
+  if(lbl)lbl.textContent=(isAdmin&&currentRoomName)?("Privacy — "+currentRoomName):"Privacy";
+}
+function adminHidden(){return !!(isAdmin&&masterPrivacy().online===false)}
+async function sendPresence(online,force){
+  if(!myName)return;
+  lastPresenceOnline=!!online;
+  try{
+    await ensureDb();
+    var doc={
+      kind:"user-presence",nameLower:userKey(myName),userName:myName,uid:myUid,
+      isAdmin:!!isAdmin,online:!!online,lastSeen:Date.now(),
+      typingRoom:(online&&typingState)?currentRoom:"",typingAt:(online&&typingState)?Date.now():0,
+      ts:FB.serverTimestamp()
+    };
+    if(isAdmin){
+      /* actual presence is always sent; each viewer's phone applies the
+         Master / per-user privacy setting for that viewer */
+      doc.privacyMaster=masterPrivacy();
+      doc.privacyUsers=Object.keys(privacyUsers).map(function(k){
+        var u=Object.assign({},privacyUsers[k]);u.nameLower=k;return u});
+      doc.privacyUpdatedAt=privacyUpdatedAt;
+    }else{doc.privacyMaster=null;doc.privacyUsers=null;doc.privacyUpdatedAt=0}
+    await FB.setDoc(FB.doc(msgsCol,presenceDocId()),doc,{merge:true});
+  }catch(e){}
+}
+function bestAdminPresence(){
+  var best=null;
+  Object.keys(presenceByName).forEach(function(k){
+    var pr=presenceByName[k];
+    if(pr.isAdmin&&pr.uid!==myUid&&(!best||(pr.lastSeen||0)>(best.lastSeen||0)))best=pr;
+  });
+  return best;
+}
+/* what one viewer is allowed to see of the admin */
+function adminViewFor(viewerKey,assumeActive){
+  var best=bestAdminPresence(),priv=privacyForViewer(viewerKey);
+  var actualOnline=!!assumeActive||!!(best&&best.online!==false&&best.lastSeen&&(Date.now()-best.lastSeen<45000));
+  var showOnline=actualOnline&&priv.online!==false;
+  var ls;
+  if(priv.lastSeenEnabled===false)ls=priv.frozenLastSeen||(best?best.lastSeen:0)||0;
+  else if(priv.online===false)ls=Math.max(priv.onlineOffAt||0,priv.lastSeenResetAt||0)||(best?best.lastSeen:0)||0;
+  else ls=(best?best.lastSeen:0)||0;
+  return {best:best,priv:priv,online:showOnline,lastSeen:ls};
+}
+function fmtLastSeen(ts){
+  if(!ts)return "Password protected";
+  var d=new Date(ts),today=new Date();
+  var time=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true});
+  if(d.toDateString()===today.toDateString())return "Last seen today at "+time;
+  return "Last seen "+d.toLocaleDateString([],{day:"numeric",month:"short"})+" at "+time;
+}
+/* ----- privacy panel ----- */
+function privEffective(){
+  if(privScope==="master")return masterPrivacy();
+  return privacyUsers[privTargetKey]||masterPrivacy();
+}
+function paintPrivacyPanel(){
+  var panel=$("privacyPanel");if(!panel)return;
+  var isUser=privScope==="user";
+  var custom=isUser&&!!privacyUsers[privTargetKey];
+  var priv=privEffective();
+  $("privTitle").textContent=isUser?("Privacy — "+privTargetName):"Master Privacy";
+  $("privSub").textContent=isUser
+    ?("Only for "+privTargetName+". Other users keep seeing your Master Privacy setting.")
+    :"Applies to all users. A user with custom privacy keeps their own setting.";
+  $("privCustomRow").style.display=isUser?"flex":"none";
+  if(isUser)$("privCustomLbl").textContent="Custom privacy for "+privTargetName;
+  $("privCustom").checked=custom;
+  $("privOnline").checked=priv.online!==false;
+  $("privLastSeen").checked=priv.lastSeenEnabled!==false;
+  var lock=isUser&&!custom;
+  $("privOnline").disabled=lock;$("privLastSeen").disabled=lock;
+  $("privOnlineRow").classList.toggle("disabled",lock);
+  $("privLastSeenRow").classList.toggle("disabled",lock);
+  var view=adminViewFor(isUser?privTargetKey:"",true);
+  var who=isUser?privTargetName:"All users";
+  var seen=view.online?"Online":fmtLastSeen(view.lastSeen);
+  var extra="";
+  if(priv.lastSeenEnabled===false&&!view.online)extra=" (frozen — it will not move until you turn Show last seen on)";
+  else if(priv.online===false)extra=" (you appear offline)";
+  if(lock)extra+=" Custom privacy is off, so Master Privacy applies.";
+  $("privStatus").textContent=who+(isUser?" sees: ":" see: ")+seen+extra;
+}
+function openPrivacy(scope){
+  if(!isAdmin)return;
+  privScope=scope;
+  if(scope==="user"){
+    if(!currentRoom||!currentRoomName){toast("Open a user chat first");return}
+    privTargetName=currentRoomName;privTargetKey=userKey(currentRoomName);
+  }else{privTargetName="";privTargetKey=""}
+  paintPrivacyPanel();
+  $("privacyPanel").classList.add("show");
+}
+$("privacyMenuBtn").onclick=function(){$("adminMenu").classList.remove("show");openPrivacy("user")};
+$("alMasterPrivacyBtn").onclick=function(){closeAlDrawer();openPrivacy("master")};
+$("privacyPanelClose").onclick=function(){$("privacyPanel").classList.remove("show")};
+$("privacyPanel").addEventListener("click",function(e){if(e.target===$("privacyPanel"))$("privacyPanel").classList.remove("show")});
+$("privCustom").onchange=function(){
+  if(!isAdmin||privScope!=="user")return;
+  if(this.checked){
+    savePrivacy("user",privTargetKey,privTargetName,Object.assign({},masterPrivacy()),true);
+    toast("Custom privacy on for "+privTargetName);
+  }else{
+    savePrivacy("user",privTargetKey,privTargetName,Object.assign({},masterPrivacy()),false);
+    toast(privTargetName+" now follows Master Privacy");
+  }
+};
+$("privOnline").onchange=function(){
+  if(!isAdmin)return;
+  var priv=Object.assign({},privEffective());
+  priv.online=this.checked;
+  priv.onlineOffAt=this.checked?0:Date.now();
+  savePrivacy(privScope,privTargetKey,privTargetName,priv,true);
+  toast(this.checked?"Online status shown":"You appear offline"+(privScope==="user"?(" to "+privTargetName):""));
+};
+$("privLastSeen").onchange=function(){
+  if(!isAdmin)return;
+  var priv=Object.assign({},privEffective());
+  priv.lastSeenEnabled=this.checked;
+  if(this.checked){priv.frozenLastSeen=0;priv.lastSeenResetAt=Date.now()}
+  else{priv.frozenLastSeen=Date.now();priv.lastSeenResetAt=0}
+  savePrivacy(privScope,privTargetKey,privTargetName,priv,true);
+  toast(this.checked?"Last seen reset to current time"
+    :("Last seen frozen at "+new Date(priv.frozenLastSeen).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true})));
+};
 function startPresence(){
   stopPresenceTimers();
   sendPresence(true);
@@ -1653,14 +1865,10 @@ function lastSeenText(nameLower){
   return "Last seen "+d.toLocaleDateString([],{day:"numeric",month:"short"})+" at "+time;
 }
 function adminPresenceText(){
-  var best=null;
-  Object.keys(presenceByName).forEach(function(k){
-    var pr=presenceByName[k];
-    if(pr.isAdmin&&pr.uid!==myUid&&(!best||(pr.lastSeen||0)>(best.lastSeen||0)))best=pr;
-  });
-  if(!best)return "Password protected";
-  if(best.online!==false&&best.lastSeen&&Date.now()-best.lastSeen<45000)return "Online";
-  return lastSeenText(best.nameLower);
+  var view=adminViewFor(userKey(myName));
+  if(view.online)return "Online";
+  if(!view.lastSeen)return "Password protected";
+  return fmtLastSeen(view.lastSeen);
 }
 function refreshPresenceUI(){
   if(!entered)return;
@@ -1676,7 +1884,7 @@ function logOff(){
   if(!entered)return;
   sendPresence(false);
   stopPresenceTimers();
-  entered=false;currentRoom=null;currentRoomName="";myAccountId="";$("changePassPanel").classList.remove("show");
+  entered=false;currentRoom=null;currentRoomName="";myAccountId="";$("changePassPanel").classList.remove("show");$("privacyPanel").classList.remove("show");
   var wasAdmin=isAdmin;isAdmin=false;
   if(wasAdmin){clearAdminRemembered();myName=savedUserName||"";
     var _pr=myName?loadLocalPrefs(myName):null;myDp=_pr?(_pr.dp||""):"";
@@ -1712,6 +1920,8 @@ function setChatChrome(inRoom){
   $("voiceBtn").style.display=inRoom?"flex":"none";
   $("backBtn").style.display=inRoom?"block":"none";
   $("clearChatBtn").style.display=(isAdmin&&inRoom)?"flex":"none";
+  var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&inRoom)?"flex":"none";
+  if(typeof paintOnlineToggle==="function")paintOnlineToggle();
 }
 function showChatList(){
   currentRoom=null;currentRoomName="";roomWallKnown=false;roomWallDocId="";myWall=null;applyWallpaper();
@@ -1789,19 +1999,19 @@ function refreshAdminProfile(chatCount){
   $("alDrawerName").textContent=myName||"Admin";if(isAdmin)$("alDrawerName").insertAdjacentHTML("beforeend",verifiedTick());
   if(isAdmin){
     var c=(typeof chatCount==="number")?chatCount:null;
-    $("alAdminSub").innerHTML="<b>"+(adminOnlinePref?"Online":"Offline")+"</b> · Moontalk Admin"+(c===null?"":" · "+c+(c===1?" chat":" chats"));
+    $("alAdminSub").innerHTML="<b>"+(masterPrivacy().online===false?"Offline":"Online")+"</b> · Moontalk Admin"+(c===null?"":" · "+c+(c===1?" chat":" chats"));
     paintOnlineToggle();
     $("alDrawerSub").textContent="Moontalk Admin";
     $("alFoot").textContent="Admin options only — users will not see this menu.";
     $("chatListHead").textContent="PRIVATE CHATS";
-    $("alCreateBtn").style.display="";$("alUsersBtn").style.display="";$("alGifBtn").style.display="";$("alOnlineBtn").style.display="flex";
+    $("alCreateBtn").style.display="";$("alUsersBtn").style.display="";$("alGifBtn").style.display="";$("alMasterPrivacyBtn").style.display="flex";
     $("alChangePassBtn").style.display="none";
   }else{
     $("alAdminSub").innerHTML="<b>Online</b> · Moontalk";
     $("alDrawerSub").textContent="Moontalk";
     $("alFoot").textContent="Only Admin is shown here. No other users are visible.";
     $("chatListHead").textContent="PRIVATE CHAT";
-    $("alCreateBtn").style.display="none";$("alUsersBtn").style.display="none";$("alGifBtn").style.display="none";$("alOnlineBtn").style.display="none";
+    $("alCreateBtn").style.display="none";$("alUsersBtn").style.display="none";$("alGifBtn").style.display="none";$("alMasterPrivacyBtn").style.display="none";
     $("alChangePassBtn").style.display="";
   }
 }
@@ -1814,7 +2024,7 @@ function adminInfo(){
   var key=best?(best.nameLower||"admin"):"admin";
   var pr=prefsByName[key]||prefsByName["admin"],dp=pr?(pr.dp||""):"";
   if(!dp){var found="",ft=-1;allMsgs.forEach(function(m){if(m&&m.fromAdmin&&m.dp&&tsMs(m.ts)>=ft){ft=tsMs(m.ts);found=m.dp}});dp=found}
-  return {name:"Admin",key:key,dp:dp,online:!!(best&&best.online!==false&&best.lastSeen&&Date.now()-best.lastSeen<45000)};
+  return {name:"Admin",key:key,dp:dp,online:adminViewFor(userKey(myName)).online};
 }
 function unreadForUser(){
   var n=0,room=roomIdFor(myName),me=userKey(myName);
@@ -2368,7 +2578,8 @@ async function startListening(){
       if(ch.type==="removed"){allMsgs.delete(ch.doc.id);removeRow(ch.doc.id);if(entered&&!currentRoom)renderChatList();return}
       if(ch.type==="modified"){
         var mm=ch.doc.data();
-        if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;refreshPresenceUI();return}
+        if(mm.kind==="admin-privacy"){applyPrivacyDoc(mm);return}
+        if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;if(mm.isAdmin&&mm.privacyMaster)applyPrivacyState(mm.privacyMaster,mm.privacyUsers,mm.privacyUpdatedAt||0);refreshPresenceUI();return}
         if(mm.kind==="user-account"){onAccountDoc(mm);if(isAdmin&&!currentRoom)loadChatList();return}
         if(mm.kind==="turn-config"){applyTurnConfig(mm);return}
         if(mm.kind==="push-config"){applyPushConfig(mm);return}
@@ -2398,8 +2609,10 @@ async function startListening(){
       if(m.kind==="room-wallpaper"){
         if(m.room&&m.room===currentRoom&&(!roomWallKnown||(m.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(m.wallpaper,m.updatedAt,ch.doc.id);
         return}
+      if(m.kind==="admin-privacy"){applyPrivacyDoc(m);return}
       if(m.kind==="user-presence"){
         if(m.nameLower)presenceByName[m.nameLower]=m;
+        if(m.isAdmin&&m.privacyMaster)applyPrivacyState(m.privacyMaster,m.privacyUsers,m.privacyUpdatedAt||0);
         refreshPresenceUI();
         return}
       if(!m.room)return; /* old group messages stay hidden — private rooms only */
@@ -3144,7 +3357,7 @@ function otherTyping(){
     if(!pr.typingAt||Date.now()-pr.typingAt>6000)return;
     /* admin sees the room owner typing; user sees an admin typing */
     if(isAdmin){if(k===userKey(currentRoomName))found=true}
-    else if(pr.isAdmin)found=true;
+    else if(pr.isAdmin&&privacyForViewer(userKey(myName)).online!==false)found=true;
   });
   return found;
 }
