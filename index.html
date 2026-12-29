@@ -320,7 +320,7 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 .sheetBtn.danger{color:#c62828}.sheetBtn.danger svg{color:#c62828}
 .sheetBtn.cancel{justify-content:center;color:#54656f;border-top:1px solid #e9edef;margin-top:6px;border-radius:0 0 12px 12px}
 
-/* v41 WhatsApp method: name/DP click -> profile, profile DP click -> full view */
+/* v41 WhatsApp method: chat page name/DP click -> profile, profile DP click -> full view. v46: chat list name/DP click profile open aagadhu, chat dhaan open aagum */
 #profileView{position:fixed;inset:0;z-index:96;background:rgba(4,10,18,.72);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(8px)}
 #profileView.show{display:flex}
 #pvCard{width:min(520px,100%);max-height:92dvh;overflow:auto;border-radius:26px 26px 0 0;padding:14px 20px calc(22px + env(safe-area-inset-bottom));color:#fff;background:linear-gradient(160deg,rgba(13,84,92,.96),rgba(43,25,84,.97) 55%,rgba(90,32,74,.96));border:1px solid rgba(255,255,255,.18);box-shadow:0 -12px 40px rgba(0,0,0,.45);text-align:center;animation:pvUp .25s ease}
@@ -2325,12 +2325,10 @@ function makeChatRow(name,dp,last,unread,online,badge,onclick,prof){
   var row=document.createElement("button");row.type="button";row.className="chatRow"+(online?" online":"");
   var av=document.createElement("div");av.className="cav";
   av.innerHTML=dpHtml(dp,name)+(badge?adminBadge():"")+'<span class="odot"></span>';
-  av.title="View profile";av.onclick=function(e){e.stopPropagation();openUserProfile(prof||{name:name,dp:dp,admin:!!badge})};
   var mid=document.createElement("div");mid.className="cmid";
   var nm=document.createElement("div");nm.className="cname";
   var nmTxt=document.createElement("span");nmTxt.textContent=name;nm.appendChild(nmTxt);
   if(badge)nm.insertAdjacentHTML("beforeend",verifiedTick());
-  nm.title="View profile";nm.onclick=function(e){e.stopPropagation();openUserProfile(prof||{name:name,dp:dp,admin:!!badge})};
   var lst=document.createElement("div");lst.className="clast";lst.textContent=previewText(last);
   mid.appendChild(nm);mid.appendChild(lst);
   var tm=document.createElement("div");tm.className="ctime"+(unread?" hot":"");
@@ -2427,13 +2425,11 @@ function renderChatList(){
     var av=document.createElement("div");av.className="cav";
     var pr=prefsByName[u.nameLower];
     av.innerHTML=dpHtml(pr?pr.dp:"",u.name)+(u.isAdmin?adminBadge():"")+'<span class="odot"></span>';
-    av.title="View profile";av.onclick=function(e){e.stopPropagation();var pp=prefsByName[u.nameLower];openUserProfile({key:u.nameLower,name:u.name,dp:pp?pp.dp:"",userId:u.userId,bio:u.bio})};
     if(isOnlineName(u.nameLower))row.classList.add("online");
     var mid=document.createElement("div");mid.className="cmid";
     var nm=document.createElement("div");nm.className="cname";
     var nmTxt=document.createElement("span");nmTxt.textContent=u.name;nm.appendChild(nmTxt);
     if(u.isAdmin)nm.insertAdjacentHTML("beforeend",verifiedTick());
-    nm.title="View profile";nm.onclick=function(e){e.stopPropagation();var pp2=prefsByName[u.nameLower];openUserProfile({key:u.nameLower,name:u.name,dp:pp2?pp2.dp:"",userId:u.userId,bio:u.bio})};
     var last=document.createElement("div");last.className="clast";last.textContent=previewText(u.last);
     mid.appendChild(nm);mid.appendChild(last);
     var tm=document.createElement("div");tm.className="ctime"+(u.unread?" hot":"");tm.textContent=isOnlineName(u.nameLower)?"Online":(u.last?fmtTime(u.last.ts):"");
