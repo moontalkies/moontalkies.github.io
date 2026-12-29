@@ -853,6 +853,31 @@ body.userListMode .alChips{display:none}
 #privacyCard .setRow.disabled{opacity:.45}
 #privacyCard .switch input:checked+i{background:linear-gradient(90deg,#14b8a6,#f97316)}
 #privStatus{font-size:13.5px;color:#5eead4;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:11px 13px;margin-top:14px;line-height:1.45}
+
+/* v37 simple user-user private chat: User ID search */
+#newChatFab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#14b8a6,#f97316 60%,#ec4899);color:#fff;display:none;place-items:center;box-shadow:0 14px 34px rgba(0,0,0,.45);z-index:40;cursor:pointer}
+#newChatFab svg{width:27px;height:27px}
+body.userListMode #newChatFab{display:grid}
+#idSearchPanel{position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.62);display:none;align-items:flex-end;justify-content:center}
+#idSearchPanel.show{display:flex}
+#idSearchCard{background:rgba(6,32,48,.97);border:1px solid rgba(255,255,255,.2);border-bottom:none;color:#fff;width:min(520px,100%);max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.5)}
+#idSearchCard h3{font-size:17px;display:flex;align-items:center;gap:9px;margin-bottom:6px}
+#idSearchCard h3 svg{width:22px;height:22px;color:#5eead4}
+#idSearchCard h3 button{margin-left:auto;background:none;border:none;cursor:pointer;color:#aebac1;display:flex;padding:4px}
+#idSearchCard p{font-size:13.5px;color:rgba(255,255,255,.72);line-height:1.5;margin-bottom:12px}
+#idSearchRow{display:flex;gap:9px}
+#idSearchInput{flex:1;min-width:0;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:13px 17px;color:#fff;font-size:16px;outline:none;font-family:inherit}
+#idSearchInput::placeholder{color:rgba(255,255,255,.45)}
+#idSearchBtn{border:none;border-radius:999px;padding:0 20px;background:linear-gradient(90deg,#14b8a6,#f97316);color:#fff;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
+#idSearchResult{margin-top:14px}
+.idResultRow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:12px}
+.idResultRow .cav{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#f97316);display:grid;place-items:center;font-weight:800;font-size:21px;overflow:hidden;flex:none;position:relative}
+.idResultRow .cav img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.idResultMid{flex:1;min-width:0}.idResultMid b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idResultMid span{font-size:13px;color:#5eead4}
+#idMessageBtn{border:none;border-radius:999px;padding:11px 17px;background:linear-gradient(90deg,#f97316,#ec4899);color:#fff;font-weight:800;cursor:pointer;font-family:inherit}
+.idSearchMsg{text-align:center;color:rgba(255,255,255,.68);font-size:14px;padding:16px 8px;line-height:1.5}
+.myIdLine{color:#5eead4!important;font-weight:700}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -905,9 +930,10 @@ body.userListMode .alChips{display:none}
     <div id="adminHead"><div class="lock"><svg class="icn"><use href="#i-lock"/></svg></div><h2>Admin</h2><p>Enter admin password</p></div>
     <div id="savedName"><div class="snMid"><div class="snLbl">WELCOME BACK</div><div class="snName" id="savedNameText"></div></div></div>
     <div class="fld" id="nameFld"><label>Your name</label><div class="in"><input id="nameInput" placeholder="Name" maxlength="30" autocomplete="off"></div></div>
+    <div class="fld" id="idFld" style="display:none"><label>Choose your User ID</label><div class="in"><input id="idInput" placeholder="@yourid" maxlength="21" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div></div>
     <div class="fld" id="passFld"><label id="passLabel">Create password</label><div class="in"><input id="passInput" type="text" class="pwMask" name="mt-passInput" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Password" autocomplete="off"><button id="eye" type="button"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
     <div class="fld" id="confirmFld"><label>Confirm password</label><div class="in"><input id="confirmInput" type="text" class="pwMask" name="mt-confirmInput" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Password again" autocomplete="off"></div></div>
-    <div class="gateHint" id="gateHint">Your name must be unique. After creating, your private chat opens — only you and the admin can see it.</div>
+    <div class="gateHint" id="gateHint">Your name and User ID must be unique. Friends can search your User ID and message you privately.</div>
     <div class="fld" id="adminPassFld" style="display:none"><label>Admin password</label><div class="in"><input id="adminPassInput" type="text" class="pwMask" name="mt-adminPassInput" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Password" autocomplete="off"><button id="adminEye" type="button" style="background:none;border:none;cursor:pointer;color:#8696a0;display:flex;padding:4px"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
     <div id="err">Wrong password</div>
     <div id="adErr"></div>
@@ -957,7 +983,9 @@ body.userListMode .alChips{display:none}
       <div class="alFoot" id="alFoot">Admin options only — users will not see this menu.</div>
     </aside>
   </div>
-  <div id="msgs">
+  <button id="newChatFab" type="button" title="New chat" aria-label="New chat"><svg class="icn"><use href="#i-chat"/></svg></button>
+<div id="idSearchPanel"><div id="idSearchCard"><h3><svg class="icn"><use href="#i-search"/></svg>Search by User ID<button id="idSearchClose" type="button"><svg class="icn"><use href="#i-x"/></svg></button></h3><p>Enter the exact User ID. Only that person will be shown.</p><div id="idSearchRow"><input id="idSearchInput" placeholder="@userid" maxlength="21" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="idSearchBtn" type="button">Search</button></div><div id="idSearchResult"></div></div></div>
+<div id="msgs">
     <div class="day">TODAY</div>
     <div class="enc"><svg class="icn"><use href="#i-lock"/></svg> Password protected</div>
     <div id="emptyMsg">Loading chat…</div>
@@ -1133,7 +1161,7 @@ async function ensureDb(){
 var CHAT_PASS="uv1234";
 var ADMIN_PASS="uvadmin1234";
 var isAdmin=false; /* set only by login: admin password or admin user */
-var myAccountId=""; /* own user-account doc id for this session (change password) */
+var myAccountId="";var myUserId="";var currentPeerName="",currentPeerKey="",currentPeerId=""; /* own user-account doc id for this session (change password) */
 var $=function(id){return document.getElementById(id)};
 /* saved user account name: once an account is created / logged in, the name
    stays saved on this phone (Welcome back, password only) even after log off
@@ -1283,6 +1311,11 @@ var entered=false,enteredAt=0;
 var currentRoom=null,currentRoomName="",allMsgs=new Map(),prefsByName={},knownUsers=[];
 var presenceByName={},presenceTimer=null,presenceUiTimer=null;
 function roomIdFor(name){return "user:"+userKey(name)}
+function normUserId(v){return (v||"").trim().replace(/^@+/,"").toLowerCase()}
+function validUserId(v){return /^[a-z0-9][a-z0-9._]{2,19}$/.test(normUserId(v))&&normUserId(v)!=="admin"}
+function dmRoomId(a,b){var x=[userKey(a),userKey(b)].sort();return "dm:"+encodeURIComponent(x[0])+"|"+encodeURIComponent(x[1])}
+function isDmRoom(room){return !!(room&&room.indexOf("dm:")===0)}
+function dmPeerKey(room){if(!isDmRoom(room))return "";var parts=room.slice(3).split("|").map(function(x){try{return decodeURIComponent(x)}catch(e){return x}});var me=userKey(myName);return parts[0]===me?parts[1]:(parts[1]===me?parts[0]:"")}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
 function icon(n){return '<svg class="icn"><use href="#i-'+n+'"/></svg>'}
 function nameColor(n){var h=0;n=n||"?";for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return "hsl("+h+",70%,68%)"}
@@ -1318,7 +1351,11 @@ function setHeaderDp(){
   /* header top-left DP is the chat user's DP: admin in Mano's chat sees
      Mano's DP beside Mano's name, not the admin's own DP */
   var el=$("myDp");if(!el)return;
-  if(entered&&currentRoom&&!isAdmin){
+  if(entered&&currentRoom&&isDmRoom(currentRoom)){
+    var pr2=prefsByName[currentPeerKey],dp2=pr2?(pr2.dp||""):"";
+    if(!dp2){var f2="";allMsgs.forEach(function(m){if(m&&m.dp&&(m.senderKey||userKey(m.name||""))===currentPeerKey)f2=m.dp});dp2=f2}
+    el.innerHTML=dpHtml(dp2,currentPeerName);el.title="View "+currentPeerName+" DP";el.dataset.other="1";el.dataset.dp=dp2||"";el.dataset.dpName=currentPeerName;el.style.cursor="pointer";
+  }else if(entered&&currentRoom&&!isAdmin){
     var ai=(typeof adminInfo==="function")?adminInfo():{dp:"",name:"Admin"};
     el.innerHTML=dpHtml(ai.dp,"Admin")+adminBadge();
     el.title="View Admin DP";el.dataset.other="1";el.dataset.dp=ai.dp||"";el.dataset.dpName="Admin";el.style.cursor="pointer";
@@ -1386,7 +1423,7 @@ function setAdminUI(){
   $("gifKeysMenuBtn").style.display="none";
   $("changePassMenuBtn").style.display=(!isAdmin&&myAccountId)?"flex":"none";
   if(isAdmin)$("installMenuBtn").style.display="none";
-  var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&currentRoom)?"flex":"none";
+  var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&currentRoom&&!isDmRoom(currentRoom))?"flex":"none";
   var _ao=$("alMasterPrivacyBtn");if(_ao)_ao.style.display=isAdmin?"flex":"none";
   if(typeof paintOnlineToggle==="function")paintOnlineToggle();
   if(!isAdmin){$("adminMenu").classList.remove("show");$("privacyPanel").classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
@@ -1420,7 +1457,7 @@ function applyGateMode(){
   if(myName)$("savedNameText").textContent=myName;
   $("passFld").style.display=m==="admin"?"none":"block";
   $("passLabel").textContent=m==="signup"?"Create password":"Password";
-  $("confirmFld").style.display=m==="signup"?"block":"none";
+  $("confirmFld").style.display=m==="signup"?"block":"none";$("idFld").style.display=m==="signup"?"block":"none";
   $("gateHint").style.display=m==="signup"?"block":"none";
   $("adminPassFld").style.display=m==="admin"?"block":"none";
   $("createBtn").style.display=m==="signup"?"block":"none";
@@ -1456,17 +1493,21 @@ $("adminPassInput").addEventListener("keydown",function(e){if(e.key==="Enter")$(
 $("confirmInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("createBtn").click()});
 $("createBtn").onclick=async function(){
   if(savedUserName){gateFail("Your name is already set. Log in with your password.");showGate("login");return}
-  var n=$("nameInput").value.trim(),p=$("passInput").value,p2=$("confirmInput").value;
+  var n=$("nameInput").value.trim(),uidRaw=$("idInput").value,p=$("passInput").value,p2=$("confirmInput").value;
   if(n.length<2){gateFail("Please enter your name");$("nameInput").focus();return}
   if(userKey(n)==="admin"){gateFail("This name is not available");return}
+  if(!validUserId(uidRaw)){gateFail("User ID must be 3-20 letters, numbers, dot or underscore");$("idInput").focus();return}
   if(p.length<4){gateFail("Password must be at least 4 characters");$("passInput").focus();return}
   if(p!==p2){gateFail("Passwords do not match");$("confirmInput").focus();return}
   var btn=$("createBtn");btn.disabled=true;
   try{
     var nl=userKey(n),users=await fetchUsers();
     if(users.some(function(u){return u.nameLower===nl})){gateFail("This name is already taken. Log in instead.");return}
+    var uid=normUserId(uidRaw);
+    if(users.some(function(u){return normUserId(u.userId||"")===uid})){gateFail("This User ID is already taken. Choose another.");return}
     var _ref=await FB.addDoc(msgsCol,{kind:"user-account",userName:n,nameLower:nl,
-      passHash:await hashPass(nl,p),passPlain:p,blocked:false,selfCreated:true,isAdmin:false,createdBy:"self",ts:FB.serverTimestamp()});
+      userId:uid,passHash:await hashPass(nl,p),passPlain:p,blocked:false,selfCreated:true,isAdmin:false,createdBy:"self",ts:FB.serverTimestamp()});
+    myUserId=uid;
     myAccountId=_ref.id;
     if(myDp){pendingDp=true;saveSavedDp(n,myDp,Date.now())}
     rememberUserName(n); /* saved from now on: log off / close -> Welcome back, password only */
@@ -1601,7 +1642,9 @@ async function join(){
     var users=await fetchUsers(),nl=n.toLowerCase();
     var u=users.find(function(x){return x.nameLower===nl});
     if(u&&u.blocked){blockedMsg();return}
-    if(u&&(u.passHash===await hashPass(nl,p)||(u.passPlain&&u.passPlain===p))){myAccountId=u.id;enterChat(u.userName||n,!!u.isAdmin);return}
+    if(u&&(u.passHash===await hashPass(nl,p)||(u.passPlain&&u.passPlain===p))){myAccountId=u.id;myUserId=normUserId(u.userId||"");
+      if(!myUserId&&!u.isAdmin){var base=nl.replace(/[^a-z0-9._]/g,"").slice(0,20);if(base.length<3)base=(base+"user").slice(0,20);var cand=base,suf=2;while(users.some(function(x){return x.id!==u.id&&normUserId(x.userId||"")===cand})){cand=(base.slice(0,17)+suf).slice(0,20);suf++}myUserId=cand;try{await FB.updateDoc(FB.doc(msgsCol,u.id),{userId:cand})}catch(e){}}
+      enterChat(u.userName||n,!!u.isAdmin);return}
     if(p===CHAT_PASS&&!u){myAccountId="";enterChat(n,false);return}
     $("err").textContent="Wrong password";wrongPass();
   }catch(e){
@@ -1875,7 +1918,7 @@ function refreshPresenceUI(){
   if(!currentRoom){renderChatList();return}
   if(currentRoom){
     var typing=otherTyping();
-    $("members").textContent=typing?"typing...":(isAdmin?lastSeenText(userKey(currentRoomName)):adminPresenceText());setHeaderDp();refreshBubbleDps();
+    $("members").textContent=typing?"typing...":(isDmRoom(currentRoom)?lastSeenText(currentPeerKey):(isAdmin?lastSeenText(userKey(currentRoomName)):adminPresenceText()));setHeaderDp();refreshBubbleDps();
     $("members").classList.toggle("typing",!!typing);
   }
 }
@@ -1884,7 +1927,7 @@ function logOff(){
   if(!entered)return;
   sendPresence(false);
   stopPresenceTimers();
-  entered=false;currentRoom=null;currentRoomName="";myAccountId="";$("changePassPanel").classList.remove("show");$("privacyPanel").classList.remove("show");
+  entered=false;currentRoom=null;currentRoomName="";currentPeerName="";currentPeerKey="";currentPeerId="";myAccountId="";myUserId="";$("idSearchPanel").classList.remove("show");$("changePassPanel").classList.remove("show");$("privacyPanel").classList.remove("show");
   var wasAdmin=isAdmin;isAdmin=false;
   if(wasAdmin){clearAdminRemembered();myName=savedUserName||"";
     var _pr=myName?loadLocalPrefs(myName):null;myDp=_pr?(_pr.dp||""):"";
@@ -1920,18 +1963,18 @@ function setChatChrome(inRoom){
   $("voiceBtn").style.display=inRoom?"flex":"none";
   $("backBtn").style.display=inRoom?"block":"none";
   $("clearChatBtn").style.display=(isAdmin&&inRoom)?"flex":"none";
-  var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&inRoom)?"flex":"none";
+  var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&inRoom&&!isDmRoom(currentRoom))?"flex":"none";
   if(typeof paintOnlineToggle==="function")paintOnlineToggle();
 }
 function showChatList(){
-  currentRoom=null;currentRoomName="";roomWallKnown=false;roomWallDocId="";myWall=null;applyWallpaper();
+  currentRoom=null;currentRoomName="";currentPeerName="";currentPeerKey="";currentPeerId="";roomWallKnown=false;roomWallDocId="";myWall=null;applyWallpaper();
   $("chatTitle").textContent="Moontalk";$("members").textContent="Chats";
   setHeaderDp();refreshAdminProfile();
   setChatChrome(false);
   if(isAdmin)loadChatList();else renderChatList();
 }
 function openRoom(ownerName,focus){
-  noteActivity();
+  noteActivity();currentPeerName="";currentPeerKey="";currentPeerId="";
   currentRoom=roomIdFor(ownerName);currentRoomName=ownerName;
   loadRoomWallpaper(ownerName);
   if(isAdmin)$("chatTitle").textContent=ownerName;else $("chatTitle").innerHTML="Admin"+verifiedTick();
@@ -1940,6 +1983,15 @@ function openRoom(ownerName,focus){
   setChatChrome(true);
   renderRoomMessages();
   markRoomRead();
+  if(focus!==false&&window.innerWidth>768)$("textBox").focus();
+}
+function openDm(peerName,peerId,focus){
+  noteActivity();
+  currentPeerName=peerName;currentPeerKey=userKey(peerName);currentPeerId=normUserId(peerId||"");
+  currentRoom=dmRoomId(myName,peerName);currentRoomName=peerName;
+  loadRoomWallpaper(peerName);
+  $("chatTitle").textContent=peerName;
+  setHeaderDp();refreshPresenceUI();setChatChrome(true);renderRoomMessages();markRoomRead();
   if(focus!==false&&window.innerWidth>768)$("textBox").focus();
 }
 function renderRoomMessages(){
@@ -2007,10 +2059,10 @@ function refreshAdminProfile(chatCount){
     $("alCreateBtn").style.display="";$("alUsersBtn").style.display="";$("alGifBtn").style.display="";$("alMasterPrivacyBtn").style.display="flex";
     $("alChangePassBtn").style.display="none";
   }else{
-    $("alAdminSub").innerHTML="<b>Online</b> · Moontalk";
+    $("alAdminSub").innerHTML="<b>Online</b> · Moontalk"+(myUserId?' · <span class="myIdLine">@'+myUserId+"</span>":"");
     $("alDrawerSub").textContent="Moontalk";
-    $("alFoot").textContent="Only Admin is shown here. No other users are visible.";
-    $("chatListHead").textContent="PRIVATE CHAT";
+    $("alFoot").textContent="Share your User ID"+(myUserId?" @"+myUserId:"")+" so friends can message you.";
+    $("chatListHead").textContent="PRIVATE CHATS";
     $("alCreateBtn").style.display="none";$("alUsersBtn").style.display="none";$("alGifBtn").style.display="none";$("alMasterPrivacyBtn").style.display="none";
     $("alChangePassBtn").style.display="";
   }
@@ -2036,30 +2088,71 @@ function unreadForUser(){
   });
   return n;
 }
-function renderUserChatList(){
-  refreshAdminProfile();
-  var rows=$("chatRows");rows.innerHTML="";
-  if(alQuery&&"admin".indexOf(alQuery)<0){
-    var d=document.createElement("div");d.id="chatListEmpty";d.textContent="No chats found.";rows.appendChild(d);return;
-  }
-  var ai=adminInfo(),last=lastMsgFor(roomIdFor(myName)),unread=unreadForUser();
-  var row=document.createElement("button");row.type="button";row.className="chatRow"+(ai.online?" online":"");
+function unreadForRoom(room){
+  var n=0,me=userKey(myName);
+  allMsgs.forEach(function(m){
+    if(m.room!==room)return;
+    if(["text","gif-url","image","video","gif","audio"].indexOf(m.kind)<0)return;
+    var sk=m.senderKey||userKey(m.name||"");
+    if(sk!==me&&!(m.readAt||m.readBy))n++;
+  });
+  return n;
+}
+function makeChatRow(name,dp,last,unread,online,badge,onclick){
+  var row=document.createElement("button");row.type="button";row.className="chatRow"+(online?" online":"");
   var av=document.createElement("div");av.className="cav";
-  av.innerHTML=dpHtml(ai.dp,"Admin")+adminBadge()+'<span class="odot"></span>';
-  av.title="View Admin DP";av.onclick=function(e){e.stopPropagation();openDpViewer(ai.dp,"Admin")};
+  av.innerHTML=dpHtml(dp,name)+(badge?adminBadge():"")+'<span class="odot"></span>';
+  av.title="View DP";av.onclick=function(e){e.stopPropagation();openDpViewer(dp||"",name)};
   var mid=document.createElement("div");mid.className="cmid";
   var nm=document.createElement("div");nm.className="cname";
-  var nmTxt=document.createElement("span");nmTxt.textContent="Admin";nm.appendChild(nmTxt);nm.insertAdjacentHTML("beforeend",verifiedTick());
+  var nmTxt=document.createElement("span");nmTxt.textContent=name;nm.appendChild(nmTxt);
+  if(badge)nm.insertAdjacentHTML("beforeend",verifiedTick());
   var lst=document.createElement("div");lst.className="clast";lst.textContent=previewText(last);
   mid.appendChild(nm);mid.appendChild(lst);
   var tm=document.createElement("div");tm.className="ctime"+(unread?" hot":"");
-  tm.textContent=last?fmtTime(last.ts):(ai.online?"Online":"");
+  tm.textContent=last?fmtTime(last.ts):(online?"Online":"");
   row.appendChild(av);row.appendChild(mid);row.appendChild(tm);
   if(unread){var ub=document.createElement("span");ub.className="alUnread";ub.textContent=unread>99?"99+":unread;row.appendChild(ub)}
-  row.onclick=function(){openRoom(myName)};
-  rows.appendChild(row);
+  row.onclick=onclick;
+  return row;
+}
+function renderUserChatList(){
+  refreshAdminProfile();
+  var rows=$("chatRows");rows.innerHTML="";
+  var items=[];
+  var ai=adminInfo();
+  items.push({name:"Admin",dp:ai.dp,last:lastMsgFor(roomIdFor(myName)),unread:unreadForUser(),online:ai.online,badge:true,open:function(){openRoom(myName)}});
+  /* user-user: message pannavanga mattum list-la */
+  var dmRooms={};
+  allMsgs.forEach(function(m){
+    if(!isDmRoom(m.room))return;
+    var pk=dmPeerKey(m.room);if(!pk)return;
+    if(["text","gif-url","image","video","gif","audio"].indexOf(m.kind)<0)return;
+    if(!dmRooms[m.room])dmRooms[m.room]={room:m.room,peerKey:pk,peerName:"",peerId:"",last:null};
+    var d=dmRooms[m.room];
+    var sk=m.senderKey||userKey(m.name||"");
+    if(sk===pk&&m.name)d.peerName=m.name;
+    if(m.dmPeerKey===pk&&m.dmPeerName)d.peerName=m.dmPeerName;
+    if(m.dmPeerKey===pk&&m.dmPeerId)d.peerId=m.dmPeerId;
+    if(sk===pk&&m.senderUserId)d.peerId=m.senderUserId;
+    if(!d.last||tsMs(m.ts)>=tsMs(d.last.ts))d.last=m;
+  });
+  Object.keys(dmRooms).forEach(function(room){
+    var d=dmRooms[room];if(!d.last)return;
+    var peerName=d.peerName||d.peerKey;
+    var pr=prefsByName[d.peerKey],dp=pr?(pr.dp||""):"";
+    if(!dp){var f="";allMsgs.forEach(function(m){if(m&&m.dp&&(m.senderKey||userKey(m.name||""))===d.peerKey)f=m.dp});dp=f}
+    items.push({name:peerName,dp:dp,last:d.last,unread:unreadForRoom(room),online:isOnlineName(d.peerKey),badge:false,
+      open:(function(pn,pid){return function(){openDm(pn,pid)}})(peerName,d.peerId)});
+  });
+  items.sort(function(a,b){var ta=a.last?tsMs(a.last.ts):0,tb=b.last?tsMs(b.last.ts):0;if(tb!==ta)return tb-ta;return a.badge?-1:(b.badge?1:0)});
+  var visible=items.filter(function(u){return !alQuery||u.name.toLowerCase().indexOf(alQuery)>=0});
+  if(!visible.length){
+    var e=document.createElement("div");e.id="chatListEmpty";e.textContent="No chats found.";rows.appendChild(e);return;
+  }
+  visible.forEach(function(u){rows.appendChild(makeChatRow(u.name,u.dp,u.last,u.unread,u.online,u.badge,u.open))});
   var note=document.createElement("div");note.className="ulNote";
-  note.innerHTML="Only Admin is shown here.<br>No other users are visible.";
+  note.innerHTML="Tap the chat button to search a User ID.<br>Only people you message will appear here.";
   rows.appendChild(note);
 }
 function closeAlDrawer(){var d=$("alDrawer"),sc=$("alScrim");if(d)d.classList.remove("open");if(sc)sc.classList.remove("open")}
@@ -2379,6 +2472,11 @@ function msgSide(m){
 function mySide(){return isAdmin?"admin":"user"}
 function isReceiverOf(m){
   if(!m||MSG_KINDS.indexOf(m.kind)<0)return false;
+  if(isDmRoom(m.room)){
+    var pk=dmPeerKey(m.room);if(!pk)return false;
+    var sk2=m.senderKey||userKey(m.name||"");
+    return sk2===pk;
+  }
   var owner=m.room&&m.room.indexOf("user:")===0?m.room.slice(5):"";
   if(!owner)return false;
   var senderKey=m.senderKey||userKey(m.name||"");
@@ -2622,7 +2720,7 @@ async function startListening(){
         if(!mediaParts.has(m.partOf))mediaParts.set(m.partOf,new Map());
         mediaParts.get(m.partOf).set(m.idx,m.data);tryAssemble(m.partOf);
       }else if(m.kind==="call-invite"){
-        if(m.room===currentRoom||isAdmin||m.room===roomIdFor(myName))handleInvite(ch.doc.id,m);
+        if(m.room===currentRoom||isAdmin||m.room===roomIdFor(myName)||(isDmRoom(m.room)&&dmPeerKey(m.room)))handleInvite(ch.doc.id,m);
       }else if(m.kind==="call-signal"){
         if(m.room===currentRoom)handleSignal(m);
       }else{
@@ -2756,7 +2854,7 @@ $("createUserBtn").onclick=async function(){
   }catch(e){toast("Could not create the user — check your internet connection and try again.")}
   finally{btn.disabled=false}
 };
-async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=userKey(myName);if(myDp)obj.dp=myDp;if(obj.kind!=="gif-config"&&obj.kind!=="push-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();var ref=await FB.addDoc(msgsCol,obj);if(MSG_KINDS.indexOf(obj.kind)>=0||obj.kind==="call-invite")triggerPush();return ref}
+async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=userKey(myName);if(myUserId)obj.senderUserId=myUserId;if(isDmRoom(currentRoom)){obj.dmPeerKey=currentPeerKey;obj.dmPeerName=currentPeerName;if(currentPeerId)obj.dmPeerId=currentPeerId}if(myDp)obj.dp=myDp;if(obj.kind!=="gif-config"&&obj.kind!=="push-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();var ref=await FB.addDoc(msgsCol,obj);if(MSG_KINDS.indexOf(obj.kind)>=0||obj.kind==="call-invite")triggerPush();return ref}
 async function sendTextMsg(text,extra){
   if(!currentRoom){toast("Open a chat first");throw new Error("no-room")}
   var o={kind:"text",text:text};if(extra)for(var k in extra)o[k]=extra[k];
@@ -3010,7 +3108,7 @@ async function sendMediaB64(kind,mime,b64,room){
   var total=Math.max(1,Math.ceil(b64.length/CHUNK));
   await ensureDb();
   var ref=FB.doc(msgsCol);
-  var mo={kind:kind,mime:mime,chunks:total,room:room,name:myName,uid:myUid,fromAdmin:!!isAdmin,senderKey:userKey(myName),ts:FB.serverTimestamp(),clientTs:Date.now()};
+  var mo={kind:kind,mime:mime,chunks:total,room:room,name:myName,uid:myUid,fromAdmin:!!isAdmin,senderKey:userKey(myName),senderUserId:myUserId||"",dmPeerKey:isDmRoom(room)?currentPeerKey:"",dmPeerName:isDmRoom(room)?currentPeerName:"",dmPeerId:isDmRoom(room)?(currentPeerId||""):"",ts:FB.serverTimestamp(),clientTs:Date.now()};
   if(myDp)mo.dp=myDp;
   if(replyTarget)mo.replyTo=replyTarget;
   cancelReply();
@@ -3355,8 +3453,8 @@ function otherTyping(){
     if(!pr||pr.uid===myUid)return;
     if(pr.typingRoom!==currentRoom)return;
     if(!pr.typingAt||Date.now()-pr.typingAt>6000)return;
-    /* admin sees the room owner typing; user sees an admin typing */
-    if(isAdmin){if(k===userKey(currentRoomName))found=true}
+    if(isDmRoom(currentRoom)){if(k===currentPeerKey)found=true}
+    else if(isAdmin){if(k===userKey(currentRoomName))found=true}
     else if(pr.isAdmin&&privacyForViewer(userKey(myName)).online!==false)found=true;
   });
   return found;
@@ -3490,8 +3588,8 @@ async function subscribePush(){
 async function triggerPush(){
   try{
     if(!pushRelayUrl||!currentRoom)return;
-    var to=isAdmin?currentRoom:(currentRoomName?"admin":"admin");
-    if(!isAdmin)to="admin";
+    var to=isAdmin?currentRoom:"admin";
+    if(isDmRoom(currentRoom))to="user:"+currentPeerKey;
     await ensureDb();
     var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","push-sub"),FB.where("pushTo","==",to)));
     var endpoints=[];
@@ -3899,8 +3997,9 @@ function ring(on){
 }
 function handleInvite(docId,m){
   if(!entered||m.uid===myUid||seenInvites.has(docId))return;
-  if(!isAdmin&&m.room!==roomIdFor(myName))return;
-  if(isAdmin&&(!m.room||m.room.indexOf("user:")!==0))return;
+  if(isDmRoom(m.room)){if(!dmPeerKey(m.room))return}
+  else if(!isAdmin&&m.room!==roomIdFor(myName))return;
+  else if(isAdmin&&(!m.room||m.room.indexOf("user:")!==0))return;
   seenInvites.add(docId);
   var ts=m.ts&&m.ts.toDate?m.ts.toDate().getTime():0;
   if(!ts||ts<enteredAt-5000||Date.now()-ts>60000)return;
@@ -3963,8 +4062,8 @@ async function acceptCall(){
   if(!pendingInvite)return;
   var inv=pendingInvite;pendingInvite=null;
   if(inv.room&&inv.room!==currentRoom){
-    var owner=inv.room.indexOf("user:")===0?inv.room.slice(5):"";
-    if(owner)openRoom(owner,false);
+    if(isDmRoom(inv.room))openDm(inv.name||dmPeerKey(inv.room),inv.senderUserId||"",false);
+    else{var owner=inv.room.indexOf("user:")===0?inv.room.slice(5):"";if(owner)openRoom(owner,false)}
   }
   $("incoming").classList.remove("show");ring(false);
   callId=inv.callId;
@@ -4401,4 +4500,34 @@ function onAccountDoc(m){
   }
 }
 
+
+/* v37 ID search: exact User ID mattum, users list kaataadhu */
+$("newChatFab").onclick=function(){$("idSearchPanel").classList.add("show");$("idSearchResult").innerHTML="";setTimeout(function(){$("idSearchInput").focus()},60)};
+$("idSearchClose").onclick=function(){$("idSearchPanel").classList.remove("show")};
+$("idSearchPanel").addEventListener("click",function(e){if(e.target===$("idSearchPanel"))$("idSearchPanel").classList.remove("show")});
+async function searchByUserId(){
+  var q=normUserId($("idSearchInput").value),box=$("idSearchResult");
+  if(!validUserId(q)){box.innerHTML='<div class="idSearchMsg">Enter a valid User ID, for example @karthik</div>';return}
+  if(q===myUserId){box.innerHTML='<div class="idSearchMsg">This is your own User ID.</div>';return}
+  box.innerHTML='<div class="idSearchMsg">Searching…</div>';
+  try{
+    var users=await fetchUsers();
+    var u=users.find(function(x){return normUserId(x.userId||"")===q&&!x.blocked&&!x.isAdmin});
+    if(!u||userKey(u.userName||"")===userKey(myName)){box.innerHTML='<div class="idSearchMsg">No user found with this User ID.</div>';return}
+    var pr=prefsByName[u.nameLower],dp=pr?(pr.dp||""):"";
+    box.innerHTML="";
+    var row=document.createElement("div");row.className="idResultRow";
+    var av=document.createElement("div");av.className="cav";av.innerHTML=dpHtml(dp,u.userName);
+    var mid=document.createElement("div");mid.className="idResultMid";
+    var b=document.createElement("b");b.textContent=u.userName||q;
+    var sp=document.createElement("span");sp.textContent="@"+q;
+    mid.appendChild(b);mid.appendChild(sp);
+    var btn=document.createElement("button");btn.type="button";btn.id="idMessageBtn";btn.textContent="Message";
+    btn.onclick=function(){$("idSearchPanel").classList.remove("show");openDm(u.userName,q)};
+    row.appendChild(av);row.appendChild(mid);row.appendChild(btn);box.appendChild(row);
+  }catch(e){box.innerHTML='<div class="idSearchMsg">Could not search. Check your internet connection and try again.</div>'}
+}
+$("idSearchBtn").onclick=searchByUserId;
+$("idSearchInput").addEventListener("keydown",function(e){if(e.key==="Enter")searchByUserId()});
+$("idInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("passInput").focus()});
 </script></body></html>
