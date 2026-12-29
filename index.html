@@ -1030,12 +1030,18 @@ body.userListMode .alChips{display:none}
 
 <div id="notifyPanel"><div id="notifyCard">
 <h3><svg class="icn"><use href="#i-bell"/></svg>Notifications<button id="notifyPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
-<p>New message and call alerts while Moontalk is open or in the background. If Moontalk is closed from recent apps, alerts cannot arrive until a push server is added.</p>
+<p>New message and call alerts. With push on, alerts arrive even if Moontalk is closed from recent apps.</p>
 <div id="notifyStatus"></div>
 <label class="setRow"><span class="srMid"><b>Notifications</b><span>Alert for new messages and calls</span></span><span class="switch"><input type="checkbox" id="notifyOn"><i></i></span></label>
 <label class="setRow"><span class="srMid"><b>Sound</b><span>Play a sound with the alert</span></span><span class="switch"><input type="checkbox" id="soundOn"><i></i></span></label>
 <button class="bigBtn" id="notifyEnableBtn" type="button">Enable notifications</button>
 <button class="ghostBtn" id="notifyTestBtn" type="button">Test notification</button>
+<div id="pushAdminBox" style="display:none">
+<h4>Push relay URL (admin)</h4>
+<p>Free Google Apps Script relay. Paste its Web app URL here once — then closed-app notifications work for everyone.</p>
+<div class="fld"><label>Push relay URL</label><div class="in"><input id="pushRelayUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div></div>
+<button class="bigBtn" id="savePushRelayBtn" type="button">Save push relay</button>
+</div>
 <div id="turnAdminBox" style="display:none">
 <h4>Call relay server (admin)</h4>
 <p>Optional. If voice/video does not connect on some networks, paste your own free TURN server details here (for example from a free Metered or Cloudflare account). It is saved for everyone.</p>
@@ -1333,7 +1339,7 @@ function setAdminUI(){
   if(isAdmin)$("installMenuBtn").style.display="none";
   if(!isAdmin){$("adminMenu").classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
   if(isAdmin&&!myAccountId)$("changePassPanel").classList.remove("show");
-  var tb=$("turnAdminBox");if(tb)tb.style.display=isAdmin?"block":"none";
+  var tb=$("turnAdminBox");if(tb)tb.style.display=isAdmin?"block":"none";var pb=$("pushAdminBox");if(pb)pb.style.display=isAdmin?"block":"none";var pi=$("pushRelayUrl");if(pi)pi.value=pushRelayUrl;
 }
 if(myName)$("nameInput").value=myName;
 /* remembered login: name is fixed once set, only password asked */
@@ -1458,7 +1464,7 @@ function enterChat(n,admin){
   isAdmin=!!admin;try{if(isAdmin)localStorage.setItem("uvChatAdmin","1");else localStorage.removeItem("uvChatAdmin")}catch(e){}
   setAdminUI();
   $("err").style.display="none";$("gate").style.display="none";$("app").style.display="flex";
-  entered=true;enteredAt=Date.now();startListening();
+  entered=true;enteredAt=Date.now();startListening();setTimeout(function(){subscribePush()},1500);
   startPresence();
   showChatList()
 }
@@ -2158,6 +2164,8 @@ async function startListening(){
         if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;refreshPresenceUI();return}
         if(mm.kind==="user-account"){onAccountDoc(mm);if(isAdmin&&!currentRoom)loadChatList();return}
         if(mm.kind==="turn-config"){applyTurnConfig(mm);return}
+        if(mm.kind==="push-config"){applyPushConfig(mm);return}
+        if(mm.kind==="push-sub")return;
         if(mm.kind==="user-prefs"){if(mm.nameLower)prefsByName[mm.nameLower]=mm;setHeaderDp();refreshBubbleDps();if(entered&&!currentRoom)renderChatList();return}
         if(mm.kind==="room-wallpaper"){
           if(mm.room&&mm.room===currentRoom&&(!roomWallKnown||(mm.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(mm.wallpaper,mm.updatedAt,ch.doc.id);
@@ -2169,6 +2177,8 @@ async function startListening(){
       var m=ch.doc.data();
       if(m.kind==="user-account"){onAccountDoc(m);if(isAdmin&&!currentRoom)loadChatList();return}
       if(m.kind==="turn-config"){applyTurnConfig(m);return}
+      if(m.kind==="push-config"){applyPushConfig(m);return}
+      if(m.kind==="push-sub")return;
       if(m.kind==="gif-config"){applyGifKeys(m.keys);return}
       if(m.kind==="user-prefs"){
         if(m.nameLower)prefsByName[m.nameLower]=m;
@@ -2326,7 +2336,7 @@ $("createUserBtn").onclick=async function(){
   }catch(e){toast("Could not create the user — check your internet connection and try again.")}
   finally{btn.disabled=false}
 };
-async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=userKey(myName);if(myDp)obj.dp=myDp;if(obj.kind!=="gif-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();return FB.addDoc(msgsCol,obj)}
+async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=userKey(myName);if(myDp)obj.dp=myDp;if(obj.kind!=="gif-config"&&obj.kind!=="push-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();var ref=await FB.addDoc(msgsCol,obj);if(MSG_KINDS.indexOf(obj.kind)>=0||obj.kind==="call-invite")triggerPush();return ref}
 async function sendTextMsg(text,extra){
   if(!currentRoom){toast("Open a chat first");throw new Error("no-room")}
   var o={kind:"text",text:text};if(extra)for(var k in extra)o[k]=extra[k];
@@ -2954,6 +2964,55 @@ var ICE_SERVERS=[
   {urls:"stun:stun.cloudflare.com:3478"}
 ];
 var adminTurn=null;
+
+/* ---------- web push: closed-app notifications (free Apps Script relay) ---------- */
+var VAPID_PUBLIC_KEY="BDOPLHKltZ8I1Uh1U9i7RlCYUAUoyuGGgLmYsyPXM4VTzJdZ4DDwCAwiziDDJEobdXvjSvRKIGe83iYHyywBb5k";
+var pushRelayUrl="";
+try{pushRelayUrl=localStorage.getItem("moontalkPushRelay")||""}catch(e){}
+function applyPushConfig(m){
+  if(!m||typeof m.relayUrl!=="string")return;
+  pushRelayUrl=m.relayUrl;
+  try{localStorage.setItem("moontalkPushRelay",pushRelayUrl)}catch(e){}
+  var inp=$("pushRelayUrl");if(inp&&document.activeElement!==inp)inp.value=pushRelayUrl;
+}
+function myPushTo(){return isAdmin?"admin":"user:"+userKey(myName)}
+function urlB64ToUint8(base64){
+  var pad="=".repeat((4-base64.length%4)%4);
+  var raw=atob((base64+pad).replace(/-/g,"+").replace(/_/g,"/"));
+  var out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+async function subscribePush(){
+  try{
+    if(!entered||!myName)return false;
+    if(!("serviceWorker" in navigator)||!("PushManager" in window))return false;
+    if(!("Notification" in window)||Notification.permission!=="granted")return false;
+    var reg=await navigator.serviceWorker.ready;
+    var sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8(VAPID_PUBLIC_KEY)});
+    if(!sub||!sub.endpoint)return false;
+    await ensureDb();
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","push-sub"),FB.where("endpoint","==",sub.endpoint)));
+    var data={kind:"push-sub",pushTo:myPushTo(),endpoint:sub.endpoint,name:myName,updatedAt:Date.now(),ts:FB.serverTimestamp()};
+    if(snap.docs.length)await FB.updateDoc(FB.doc(db,"chats","openroom","messages",snap.docs[0].id),data);
+    else await FB.addDoc(msgsCol,data);
+    return true;
+  }catch(e){return false}
+}
+async function triggerPush(){
+  try{
+    if(!pushRelayUrl||!currentRoom)return;
+    var to=isAdmin?currentRoom:(currentRoomName?"admin":"admin");
+    if(!isAdmin)to="admin";
+    await ensureDb();
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","push-sub"),FB.where("pushTo","==",to)));
+    var endpoints=[];
+    snap.forEach(function(d){var e=d.data().endpoint;if(e&&endpoints.indexOf(e)<0)endpoints.push(e)});
+    if(!endpoints.length)return;
+    fetch(pushRelayUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({endpoints:endpoints})}).catch(function(){});
+  }catch(e){}
+}
 function applyTurnConfig(m){
   if(m&&m.url&&m.username&&m.credential)adminTurn={urls:m.url,username:m.username,credential:m.credential};
   else adminTurn=null;
@@ -3705,12 +3764,19 @@ async function enableNotifications(){
     var perm=await Notification.requestPermission();
     if(perm==="granted"){notifyPrefs.on=true;saveNotifyPrefs();playNotifySound();
       var r=await showSystemNotification("Moontalk","Notifications are on","moontalk-test");
-      toast(r==="shown"?"Notifications enabled — test sent":"Notifications allowed, but test could not show")}
+      subscribePush();toast(r==="shown"?"Notifications enabled — test sent":"Notifications allowed, but test could not show")}
     else toast("Notifications not allowed");
   }catch(e){toast("Could not enable notifications")}
   refreshNotifyUI();
 }
 $("notifyEnableBtn").onclick=enableNotifications;
+$("savePushRelayBtn").onclick=async function(){
+  if(!isAdmin)return;
+  var url=$("pushRelayUrl").value.trim();
+  if(url&&url.indexOf("https://")!==0){toast("Paste the full https relay URL");return}
+  try{await postDoc({kind:"push-config",relayUrl:url});applyPushConfig({relayUrl:url});toast(url?"Push relay saved":"Push relay removed")}
+  catch(e){toast("Could not save — check your internet connection")}
+};
 $("notifyTestBtn").onclick=async function(){
   var was=notifyPrefs.sound;notifyPrefs.sound=true;playNotifySound();notifyPrefs.sound=was;
   if(!notifyPrefs.on){toast("Notifications are OFF above — turn them on first");return}
