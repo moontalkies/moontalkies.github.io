@@ -1974,7 +1974,8 @@ function tryAssemble(id){var st=mediaState.get(id);if(!st||st.url)return;var par
   var slot=document.querySelector('[data-media="'+id+'"]');if(slot)fillMedia(slot,st)}
 var mediaFetchBusy=new Set(),mediaFetchAt=new Map();
 async function ensureMediaParts(id,force){
-  var st=mediaState.get(id);if(!st||st.url)return;
+  var st=mediaState.get(id);if(!st)return;
+  if(st.url){var _ws=document.querySelector('[data-media="'+id+'"]');if(_ws&&_ws.querySelector(".waiting"))fillMedia(_ws,st);return}
   var parts=mediaParts.get(id);if(parts&&parts.size>=st.total){tryAssemble(id);return}
   if(mediaFetchBusy.has(id))return;
   if(!force&&Date.now()-(mediaFetchAt.get(id)||0)<8000)return;
@@ -2000,9 +2001,11 @@ window.addEventListener("online",function(){
 });
 setInterval(function(){
   document.querySelectorAll("[data-media] .waiting").forEach(function(w){
-    var slot=w.parentElement;if(slot&&slot.dataset.media)ensureMediaParts(slot.dataset.media,true);
+    var slot=w.parentElement;if(!slot||!slot.dataset.media)return;
+    var _st=mediaState.get(slot.dataset.media);
+    if(_st&&_st.url)fillMedia(slot,_st);else ensureMediaParts(slot.dataset.media,true);
   });
-},6000);
+},3000);
 function fmtDur(sec){if(!isFinite(sec)||sec<0)sec=0;sec=Math.round(sec);return Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2)}
 var vnCtx=null;
 function buildVoiceNote(slot,st){
@@ -2345,7 +2348,14 @@ function renderMessage(id,m){
   });
   b.addEventListener("pointerup",function(e){if(e.pointerType==="mouse"&&mouseDown)resetSwipe(true)});
   b.addEventListener("pointercancel",function(e){if(e.pointerType==="mouse"&&mouseDown)resetSwipe(false)});
-  var stick=nearBottom();$("msgs").appendChild(row);if(stick||mine)scrollDown();
+  var stick=nearBottom();$("msgs").appendChild(row);
+  /* parts header-ku munnadiye vandhu assemble aagirundha, tryAssemble slot DOM-la
+     illama fill miss pannidum — append aanadhum waiting slot-a fill pannu.
+     Idhu dhaan chat-la irukumbodhu photo "Loading media"-laye ninnadhu;
+     veliya poitu vandha re-render-la therijadhu. */
+  var _mst=mediaState.get(id);
+  if(_mst&&_mst.url){var _mslot=row.querySelector("[data-media]");if(_mslot&&_mslot.querySelector(".waiting"))fillMedia(_mslot,_mst)}
+  if(stick||mine)scrollDown();
 }
 function sysMsg(t,icn){var d=document.createElement("div");d.className="sys";d.innerHTML=icon(icn||"video")+"<span></span>";d.lastChild.textContent=t;$("msgs").appendChild(d);scrollDown()}
 var listening=false,seenInvites=new Set();
