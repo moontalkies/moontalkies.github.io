@@ -535,14 +535,14 @@ body.adminListMode header{display:none}
 .fwdRow .fav img{width:100%;height:100%;object-fit:cover}
 
 /* PWA install + notifications + admin user detail */
-#installBar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:98;background:#1f2c34;color:#e9edef;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px 12px 12px 14px;display:none;align-items:center;gap:12px;box-shadow:0 10px 34px rgba(0,0,0,.55)}
+#installBar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:98;background:#1f2c34;color:#e9edef;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:7px 8px 7px 10px;display:none;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.45)}body:has(#installBar.show) #gate .card{padding-bottom:78px}
 #installBar.show{display:flex}
-#installBar img{width:44px;height:44px;border-radius:12px;flex:none}
+#installBar img{width:30px;height:30px;border-radius:9px;flex:none}
 #installBar .ibMid{flex:1;min-width:0}
-#installBar b{display:block;font-size:15px}
-#installBar span{display:block;font-size:12.5px;color:#aebac1;margin-top:1px;line-height:1.35}
-#installBtn{border:none;background:#00a884;color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:10px 16px;cursor:pointer;font-family:inherit;flex:none}
-#installClose{border:none;background:none;color:#aebac1;font-size:19px;cursor:pointer;padding:6px 2px;flex:none}
+#installBar b{display:block;font-size:13.5px;line-height:1.15}
+#installBar span{display:block;font-size:11.5px;color:#aebac1;margin-top:1px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#installBtn{border:none;background:#00a884;color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:7px 13px;cursor:pointer;font-family:inherit;flex:none}
+#installClose{border:none;background:none;color:#aebac1;font-size:16px;cursor:pointer;padding:4px 2px;flex:none}
 #notifyPanel,#userDetailPanel{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
 #notifyPanel.show,#userDetailPanel.show{display:flex}
 #notifyCard,#userDetailCard{background:#111b21;color:#e9edef;width:min(520px,100%);max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.5)}
@@ -635,7 +635,7 @@ body.adminListMode header{display:none}
 #savedName .snLbl{color:rgba(255,255,255,.65)}
 #savedName .snName{color:#fff}
 #err,#adErr{color:#fda4af;margin:12px 0 0}
-#installBar{background:rgba(10,30,45,.82);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:22px}
+#installBar{background:rgba(10,30,45,.88);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:14px}
 #installBtn{background:linear-gradient(90deg,#f97316,#ec4899)}
 @media (max-width:400px){#gate .card{padding:16px 16px;margin-left:14px;margin-right:14px}#dpWrap,#dpImg{width:72px;height:72px}#dpImg{font-size:30px}#gateHero img{width:66px;height:66px}}
 @media (max-height:560px){#gateHero{padding-top:2px}#gateHero img{width:44px;height:44px}#gateHero h1{font-size:20px;margin-top:2px}#gateHero p{display:none}#dpWrap,#dpImg{width:56px;height:56px}#dpImg{font-size:24px}}
@@ -1002,7 +1002,7 @@ header .t span{color:rgba(204,251,241,.75)}
 <div id="cpErr"></div>
 <button class="bigBtn" id="cpSaveBtn" type="button">Change password</button>
 </div></div>
-<div id="installBar"><img src="icon-192.png" alt=""><div class="ibMid"><b>Install Moontalk</b><span id="installText">Add Moontalk to your home screen — it opens like an app.</span></div><button id="installBtn" type="button">Install</button><button id="installClose" type="button" title="Close">✕</button></div>
+<div id="installBar"><img src="icon-192.png" alt=""><div class="ibMid"><b>Install Moontalk</b><span id="installText">Opens like an app</span></div><button id="installBtn" type="button">Install</button><button id="installClose" type="button" title="Close">✕</button></div>
 <div id="toast"></div>
 <script>
 var FB_CONFIG={apiKey:"AIzaSyAImvsJ1C6b3QKL544QnwqFHArk6TsKtHg",authDomain:"uv-studio-gifts.firebaseapp.com",projectId:"uv-studio-gifts",messagingSenderId:"267887543173",appId:"1:267887543173:web:ec429ddc7cb66cda75faec",measurementId:"G-LJETQ24XY4"};
@@ -3288,8 +3288,8 @@ function refreshInstallUI(){
   var iosHint=isIosDevice()&&!isStandaloneApp()&&!deferredInstall;
   var show=(can||iosHint)&&!installDismissed();
   $("installBar").classList.toggle("show",show);
-  if(iosHint)$("installText").textContent="Tap Share, then Add to Home Screen — it opens like an app.";
-  else $("installText").textContent="Add Moontalk to your home screen — it opens like an app.";
+  if(iosHint)$("installText").textContent="Tap Share, then Add to Home Screen";
+  else $("installText").textContent="Opens like an app";
   $("installBtn").textContent=iosHint?"How":"Install";
   var m1=$("installMenuBtn"),m2=$("alInstallBtn");
   if(m1)m1.style.display=(can||iosHint)?"flex":"none";
