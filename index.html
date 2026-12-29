@@ -69,6 +69,10 @@ header .ic{font-size:19px;padding:6px}
 #userCard h3 svg{width:22px;height:22px;color:#008069}
 #userCard h3 button{margin-left:auto;background:none;border:none;cursor:pointer;color:#54656f;display:flex;padding:4px}
 #userCard h3 button svg{width:24px;height:24px;color:#54656f}
+#userCard h3 #createUserIconBtn{margin-left:auto;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f97316,#ec4899);display:grid;place-items:center;box-shadow:0 8px 20px rgba(236,72,153,.45);flex:none}
+#userCard h3 #createUserIconBtn svg{width:22px;height:22px;color:#fff}
+#userCard h3 #userPanelClose{margin-left:2px}
+#createUserBtn{background:linear-gradient(90deg,#f97316,#ec4899)}
 #userCard .fld{margin-bottom:12px}
 #adminChk{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;padding:8px 2px;cursor:pointer}
 #adminChk input{width:20px;height:20px;accent-color:#00a884}
@@ -466,7 +470,7 @@ body.adminListMode header{display:none}
 .alChips button{font-size:13px;font-weight:600;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.08);color:#aebac1;border:none;cursor:pointer;font-family:inherit}
 .alChips button.on{background:#3d2f8f;color:#cfc6ff}
 #chatListHead{color:#a79fd6;padding:2px 18px 8px;font-size:12px;letter-spacing:1px}
-#chatRows{padding-bottom:110px}
+#chatRows{padding-bottom:28px}
 #chatList .chatRow{margin:0 12px 8px;width:calc(100% - 24px);background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:13px 14px}
 #chatList .chatRow:active{background:rgba(255,255,255,.1)}
 #chatList .chatRow .cav{background:linear-gradient(135deg,#8b7bff,#5b4bcf);color:#fff}
@@ -475,9 +479,6 @@ body.adminListMode header{display:none}
 #chatList .chatRow.online .ctime{color:#7ee2b8}
 #chatList .chatRow .ctime.hot{color:#00c79a;font-weight:700}
 .alUnread{background:#00a884;color:#06281f;font-size:11.5px;font-weight:800;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 6px;flex:none}
-#alFab{position:fixed;right:18px;bottom:26px;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#8b7bff,#5b4bcf);color:#fff;display:none;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.5);z-index:40;border:none;cursor:pointer}
-body.adminListMode #alFab{display:grid}
-#alFab svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #alScrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;opacity:0;pointer-events:none;transition:.22s}
 #alScrim.open{opacity:1;pointer-events:auto}
 #alDrawer{position:fixed;top:0;left:0;bottom:0;width:292px;max-width:84%;background:#171233;z-index:61;transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:8px 0 30px rgba(0,0,0,.5);color:#e9edef}
@@ -711,7 +712,6 @@ header .t span{color:rgba(204,251,241,.75)}
 #chatList .chatRow.online .ctime{color:#5eead4}
 #chatList .chatRow .ctime.hot{color:#fdba74}
 .alUnread{background:linear-gradient(90deg,#f97316,#ec4899);color:#fff}
-#alFab{background:linear-gradient(135deg,#f97316,#ec4899);box-shadow:0 10px 26px rgba(236,72,153,.5)}
 #alDrawer{background:rgba(6,32,48,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-right:1px solid rgba(255,255,255,.18);color:#fff}
 .alDHead{background:linear-gradient(135deg,rgba(249,115,22,.35),rgba(236,72,153,.25))}
 #alDrawerDp{background:linear-gradient(135deg,#f97316,#ec4899)}
@@ -746,6 +746,7 @@ header .t span{color:rgba(204,251,241,.75)}
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.8A.8.8 0 0 1 10.3 4h3.4a.8.8 0 0 1 .8.8V7M6.5 7l.9 12.2A1.8 1.8 0 0 0 9.2 21h5.6a1.8 1.8 0 0 0 1.8-1.8L17.5 7M10 11v6M14 11v6"/></symbol>
 <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></symbol>
 <symbol id="i-userplus" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20.5c1.2-3.4 3.8-5.1 7-5.1 1.5 0 2.9.4 4 1.1M18.5 15v6M15.5 18h6"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11M7 10.5l5 5 5-5"/><path d="M4 19.5h16"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
@@ -808,7 +809,6 @@ header .t span{color:rgba(204,251,241,.75)}
     <div id="alSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="alSearchInput" placeholder="Search chats" autocomplete="off" maxlength="40"></div>
     <div class="alChips"><button type="button" data-alf="all" class="on">All</button><button type="button" data-alf="unread">Unread</button><button type="button" data-alf="online">Online</button></div>
     <div id="chatListHead">PRIVATE CHATS</div><div id="chatRows"></div>
-    <button id="alFab" type="button" title="Create user"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
     <div id="alScrim"></div>
     <aside id="alDrawer">
       <div class="alDHead"><div id="alDrawerDp">A</div><b id="alDrawerName">Admin</b><span>Moontalk Admin</span></div>
@@ -887,11 +887,13 @@ header .t span{color:rgba(204,251,241,.75)}
   </div>
 </div>
 <div id="userPanel"><div id="userCard">
-<h3><svg class="icn"><use href="#i-userplus"/></svg>Create user<button id="userPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
+<h3><svg class="icn"><use href="#i-users"/></svg>Users<button id="createUserIconBtn" type="button" title="Create user" aria-label="Create user"><svg class="icn"><use href="#i-userplus"/></svg></button><button id="userPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
+<div id="createUserForm" style="display:none">
 <div class="fld"><label>User name</label><div class="in"><input id="newUserName" placeholder="Name" maxlength="30" autocomplete="off"></div></div>
 <div class="fld"><label>User password</label><div class="in"><input id="newUserPass" type="text" placeholder="Password" autocomplete="off"></div></div>
 <label id="adminChk"><input id="newUserAdmin" type="checkbox">Admin user</label>
 <button id="createUserBtn" type="button">Create user</button>
+</div>
 <div id="userListTitle">USERS</div>
 <div id="userList"><div id="userEmpty">Loading…</div></div>
 </div></div>
@@ -1539,7 +1541,7 @@ function renderChatList(){
   });
   if(!list.length){
     var d=document.createElement("div");d.id="chatListEmpty";
-    d.textContent="No users yet. Tap the create button — each user gets their own private chat here.";
+    d.textContent="No users yet. Open Settings → Users to create one — each user gets their own private chat here.";
     rows.appendChild(d);return;
   }
   if(!visible.length){
@@ -1574,7 +1576,6 @@ $("alWallBtn").onclick=function(){closeAlDrawer();if(!isAdmin)return;toast("Open
 $("alCreateBtn").onclick=function(){closeAlDrawer();if(isAdmin)$("createUserMenuBtn").click()};
 $("alGifBtn").onclick=function(){closeAlDrawer();if(isAdmin)$("gifKeysMenuBtn").click()};
 $("alLogOffBtn").onclick=function(){closeAlDrawer();logOff()};
-$("alFab").onclick=function(){if(isAdmin)$("createUserMenuBtn").click()};
 $("alDpWrap").onclick=function(){$("dpInput").click()};
 $("alSearchInput").addEventListener("input",function(){alQuery=this.value.trim().toLowerCase();renderChatList()});
 document.querySelectorAll("[data-alf]").forEach(function(b){b.onclick=function(){
@@ -2018,11 +2019,21 @@ async function loadUserList(){
     });
   }catch(e){list.innerHTML='<div id="userEmpty">Could not load users. Check your internet connection.</div>'}
 }
+function openUserPanel(showForm){
+  if(!isAdmin)return;
+  $("createUserForm").style.display=showForm?"block":"none";
+  $("userPanel").classList.add("show");loadUserList();
+  if(showForm)setTimeout(function(){$("newUserName").focus()},60);
+}
+$("createUserIconBtn").onclick=function(){
+  if(!isAdmin)return;
+  var f=$("createUserForm"),open=f.style.display==="none";
+  f.style.display=open?"block":"none";
+  if(open)setTimeout(function(){$("newUserName").focus()},60);
+};
 $("createUserMenuBtn").onclick=function(){
   $("adminMenu").classList.remove("show");
-  if(!isAdmin)return;
-  $("userPanel").classList.add("show");loadUserList();
-  setTimeout(function(){$("newUserName").focus()},60);
+  openUserPanel(true);
 };
 $("userPanelClose").onclick=function(){$("userPanel").classList.remove("show")};
 $("userPanel").addEventListener("click",function(e){if(e.target===$("userPanel"))$("userPanel").classList.remove("show")});
@@ -2039,7 +2050,7 @@ $("createUserBtn").onclick=async function(){
       passHash:await hashPass(nl,pass),passPlain:pass,blocked:false,selfCreated:false,isAdmin:admin,createdBy:myName,ts:FB.serverTimestamp()});
     $("newUserName").value="";$("newUserPass").value="";$("newUserAdmin").checked=false;
     toast((admin?"Admin user ":"User ")+name+" created");
-    loadUserList();loadChatList();
+    $("createUserForm").style.display="none";loadUserList();loadChatList();
   }catch(e){toast("Could not create the user — check your internet connection and try again.")}
   finally{btn.disabled=false}
 };
@@ -3360,8 +3371,7 @@ $("udBlockBtn").onclick=async function(){
 };
 $("alUsersBtn").onclick=function(){
   closeAlDrawer();
-  if(!isAdmin)return;
-  $("userPanel").classList.add("show");loadUserList();
+  openUserPanel(false);
 };
 function onAccountDoc(m){
   if(!entered||isAdmin||!m||!m.blocked)return;
