@@ -2,6 +2,15 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Moontalk</title>
+<meta name="description" content="Moontalk — private chat">
+<meta name="theme-color" content="#14102e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Moontalk">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;background:#111b21;color:#111b21;height:100dvh;overflow:hidden}
@@ -523,6 +532,54 @@ body.adminListMode #alFab{display:grid}
 .fwdRow:active{background:#1f2c34}
 .fwdRow .fav{width:42px;height:42px;border-radius:50%;background:#2a3942;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
 .fwdRow .fav img{width:100%;height:100%;object-fit:cover}
+
+/* PWA install + notifications + admin user detail */
+#installBar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:98;background:#1f2c34;color:#e9edef;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px 12px 12px 14px;display:none;align-items:center;gap:12px;box-shadow:0 10px 34px rgba(0,0,0,.55)}
+#installBar.show{display:flex}
+#installBar img{width:44px;height:44px;border-radius:12px;flex:none}
+#installBar .ibMid{flex:1;min-width:0}
+#installBar b{display:block;font-size:15px}
+#installBar span{display:block;font-size:12.5px;color:#aebac1;margin-top:1px;line-height:1.35}
+#installBtn{border:none;background:#00a884;color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:10px 16px;cursor:pointer;font-family:inherit;flex:none}
+#installClose{border:none;background:none;color:#aebac1;font-size:19px;cursor:pointer;padding:6px 2px;flex:none}
+#notifyPanel,#userDetailPanel{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#notifyPanel.show,#userDetailPanel.show{display:flex}
+#notifyCard,#userDetailCard{background:#111b21;color:#e9edef;width:min(520px,100%);max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.5)}
+#notifyCard h3,#userDetailCard h3{font-size:17px;display:flex;align-items:center;gap:9px;margin-bottom:8px}
+#notifyCard h3 svg,#userDetailCard h3 svg{width:22px;height:22px;color:#00a884}
+#notifyCard h3 button,#userDetailCard h3 button{margin-left:auto;background:none;border:none;cursor:pointer;color:#aebac1;display:flex;padding:4px}
+#notifyCard p{font-size:13.5px;color:#aebac1;line-height:1.5;margin-bottom:12px}
+.setRow{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid #222d34;cursor:pointer}
+.setRow .srMid{flex:1;min-width:0}
+.setRow b{display:block;font-size:15px}
+.setRow span{display:block;font-size:12.5px;color:#8696a0;margin-top:1px}
+.switch{position:relative;width:48px;height:28px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch i{position:absolute;inset:0;background:#2a3942;border-radius:999px;transition:.2s}
+.switch i:before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#aebac1;left:3px;top:3px;transition:.2s}
+.switch input:checked+i{background:#00a884}
+.switch input:checked+i:before{transform:translateX(20px);background:#fff}
+.bigBtn{width:100%;padding:13px;border:none;border-radius:999px;background:#00a884;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin:10px 0 4px}
+.ghostBtn{width:100%;padding:12px;border:1px solid #2a3942;border-radius:999px;background:none;color:#e9edef;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;margin:8px 0 4px}
+.dangerBtn{width:100%;padding:13px;border:none;border-radius:999px;background:#3a1d22;color:#f15c6d;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin:10px 0 4px}
+#notifyStatus{font-size:13px;color:#7ee2b8;margin:6px 0 2px;min-height:18px}
+#turnAdminBox{border-top:1px solid #222d34;margin-top:14px;padding-top:14px}
+#turnAdminBox h4{font-size:15px;margin-bottom:6px}
+#notifyCard .fld label,#userDetailCard .fld label{color:#00a884}
+#notifyCard .fld input,#userDetailCard .fld input{color:#e9edef}
+#notifyCard .fld .in,#userDetailCard .fld .in{border-bottom-color:#2a3942}
+.userRow{cursor:pointer}
+.blockedBadge{background:#3a1d22;color:#f15c6d;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;letter-spacing:.4px}
+.selfBadge{background:#243447;color:#8fc7ff;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;letter-spacing:.4px}
+#udHead{display:flex;align-items:center;gap:13px;margin:6px 0 14px}
+#udAv{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#8b7bff,#5b4bcf);color:#fff;display:grid;place-items:center;font-size:23px;font-weight:800;flex:none}
+#udName{font-size:19px;font-weight:750}
+#udSub{font-size:13px;color:#8696a0;margin-top:2px}
+.passView{display:flex;align-items:center;gap:10px;background:#1f2c34;border-radius:12px;padding:12px 14px;margin-bottom:6px}
+.passView b{flex:1;min-width:0;font-size:15.5px;word-break:break-all;font-family:ui-monospace,monospace}
+.passView button{border:none;background:none;color:#00a884;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;flex:none;padding:4px}
+.udLbl{font-size:12.5px;color:#8696a0;font-weight:700;letter-spacing:.4px;margin:14px 0 7px}
+.tile audio{position:absolute;width:1px;height:1px;opacity:.01;pointer-events:none;left:0;bottom:0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -557,6 +614,10 @@ body.adminListMode #alFab{display:grid}
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
 <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a7 7 0 0 1 7 7v1"/></symbol>
 <symbol id="i-forward" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12h-9a7 7 0 0 0-7 7v1"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></symbol>
+<symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.5 11.5 8-8M17 6l3 3M14.5 8.5l2.5 2.5"/></symbol>
 <symbol id="i-tick" viewBox="0 0 24 16"><path d="M1.5 9.5L6 13.5 14.5 3M9.5 12.8l1.6 1.4L20 3.5"/></symbol>
 <symbol id="i-tick1" viewBox="0 0 24 16"><path d="M4 9.5L9.5 13.5 19 3"/></symbol>
 </defs></svg>
@@ -581,7 +642,7 @@ body.adminListMode #alFab{display:grid}
     <button class="ic" id="chatSearchBtn" type="button" title="Search in chat"><svg class="icn"><use href="#i-search"/></svg></button>
     <button class="ic" id="videoBtn" type="button" title="Video call"><svg class="icn"><use href="#i-video"/></svg></button><button class="ic" id="voiceBtn" type="button" title="Voice call"><svg class="icn"><use href="#i-phone"/></svg></button>
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
-    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
+    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notifications</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
   </header>
   <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Search in this chat" autocomplete="off" maxlength="60"><span id="chatSearchCount"></span><button class="csBtn" id="chatSearchPrev" type="button" title="Previous">↑</button><button class="csBtn" id="chatSearchNext" type="button" title="Next">↓</button><button class="csBtn" id="chatSearchClose" type="button" title="Close search">✕</button></div>
   <div id="chatList">
@@ -603,7 +664,7 @@ body.adminListMode #alFab{display:grid}
       <button class="alItem" id="alSetBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>Settings<svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="alSub2" id="alSetSub">
         <button class="alItem" id="alCreateBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M18.5 5v6M15.5 8h6"/></svg>Create user</button>
-        <button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
+        <button class="alItem" id="alNotifyBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Notifications</button><button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install app</button><button class="alItem" id="alUsersBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></svg>Users</button><button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
       </div>
       <button class="alItem alDanger" id="alLogOffBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log off</button>
       <div class="alFoot">Admin options only — users will not see this menu.</div>
@@ -710,6 +771,34 @@ body.adminListMode #alFab{display:grid}
 </div></div>
 <div id="fwdPanel"><div id="fwdCard"><h3>Forward to</h3><div id="fwdList"></div><button class="sheetBtn cancel" id="fwdCancel" type="button">Cancel</button></div></div>
 <div id="viewer"><div id="viewerTop"><button id="viewerClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button><b id="viewerName">Photo</b><button id="viewerSave" type="button"><svg class="icn"><use href="#i-download"/></svg>Save</button></div><img id="viewerImg" alt="shared photo"></div>
+
+<div id="notifyPanel"><div id="notifyCard">
+<h3><svg class="icn"><use href="#i-bell"/></svg>Notifications<button id="notifyPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
+<p>New message and call alerts while Moontalk is open or in the background. If the app is fully closed, alerts cannot arrive.</p>
+<div id="notifyStatus"></div>
+<label class="setRow"><span class="srMid"><b>Notifications</b><span>Alert for new messages and calls</span></span><span class="switch"><input type="checkbox" id="notifyOn"><i></i></span></label>
+<label class="setRow"><span class="srMid"><b>Sound</b><span>Play a sound with the alert</span></span><span class="switch"><input type="checkbox" id="soundOn"><i></i></span></label>
+<button class="bigBtn" id="notifyEnableBtn" type="button">Enable notifications</button>
+<button class="ghostBtn" id="notifyTestBtn" type="button">Test sound</button>
+<div id="turnAdminBox" style="display:none">
+<h4>Call relay server (admin)</h4>
+<p>Optional. If voice/video does not connect on some networks, paste your own free TURN server details here (for example from a free Metered or Cloudflare account). It is saved for everyone.</p>
+<div class="fld"><label>TURN server URL</label><div class="in"><input id="turnUrl" placeholder="turn:example.com:443?transport=tcp" autocomplete="off"></div></div>
+<div class="fld"><label>TURN username</label><div class="in"><input id="turnUser" placeholder="Username" autocomplete="off"></div></div>
+<div class="fld"><label>TURN password</label><div class="in"><input id="turnPass" placeholder="Password" autocomplete="off"></div></div>
+<button class="bigBtn" id="turnSaveBtn" type="button">Save call relay</button>
+</div>
+</div></div>
+<div id="userDetailPanel"><div id="userDetailCard">
+<h3><svg class="icn"><use href="#i-user"/></svg>User details<button id="userDetailClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
+<div id="udHead"><div id="udAv">?</div><div><div id="udName">User</div><div id="udSub"></div></div></div>
+<div class="udLbl">PASSWORD</div>
+<div class="passView"><b id="udPass">••••••</b><button id="udPassToggle" type="button">Show</button></div>
+<div class="fld"><label>Change password</label><div class="in"><input id="udNewPass" placeholder="New password" autocomplete="off"></div></div>
+<button class="bigBtn" id="udSavePassBtn" type="button">Save password</button>
+<button class="dangerBtn" id="udBlockBtn" type="button">Block user</button>
+</div></div>
+<div id="installBar"><img src="icon-192.png" alt=""><div class="ibMid"><b>Install Moontalk</b><span id="installText">Add Moontalk to your home screen — it opens like an app.</span></div><button id="installBtn" type="button">Install</button><button id="installClose" type="button" title="Close">✕</button></div>
 <div id="toast"></div>
 <script>
 var FB_CONFIG={apiKey:"AIzaSyAImvsJ1C6b3QKL544QnwqFHArk6TsKtHg",authDomain:"uv-studio-gifts.firebaseapp.com",projectId:"uv-studio-gifts",messagingSenderId:"267887543173",appId:"1:267887543173:web:ec429ddc7cb66cda75faec",measurementId:"G-LJETQ24XY4"};
@@ -917,7 +1006,8 @@ function setAdminUI(){
   $("createUserMenuBtn").style.display=isAdmin?"flex":"none";
   $("clearChatBtn").style.display=(isAdmin&&currentRoom)?"flex":"none";
   $("gifKeysMenuBtn").style.display=isAdmin?"flex":"none";
-  if(!isAdmin){$("adminMenu").classList.remove("show");$("userPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
+  if(!isAdmin){$("adminMenu").classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
+  var tb=$("turnAdminBox");if(tb)tb.style.display=isAdmin?"block":"none";
 }
 if(myName)$("nameInput").value=myName;
 /* remembered login: name filled, only password asked; Change name to switch */
@@ -991,18 +1081,25 @@ async function fetchUsers(){
   var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-account")));
   return snap.docs.map(function(d){var u=d.data();u.id=d.id;return u});
 }
+function blockedMsg(){
+  var e=$("err");e.textContent="This account is blocked. Please contact the admin.";e.style.display="block";
+  var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");
+}
 async function join(){
   var n=$("nameInput").value.trim(),p=$("passInput").value;
   if(!n){$("savedName").style.display="none";$("nameFld").style.display="block";toast("Please enter your name");$("nameInput").focus();return}
   if(p===ADMIN_PASS){enterChat(n,true);return}
-  if(p===CHAT_PASS){enterChat(n,false);return}
   var btn=$("joinBtn");btn.disabled=true;
   try{
     var users=await fetchUsers(),nl=n.toLowerCase();
     var u=users.find(function(x){return x.nameLower===nl});
-    if(u&&u.passHash===await hashPass(nl,p)){enterChat(u.userName||n,!!u.isAdmin);return}
-    wrongPass();
-  }catch(e){wrongPass();toast("Check your internet connection and try again.")}
+    if(u&&u.blocked){blockedMsg();return}
+    if(p===CHAT_PASS){enterChat(n,false);return}
+    if(u&&(u.passHash===await hashPass(nl,p)||(u.passPlain&&u.passPlain===p))){enterChat(u.userName||n,!!u.isAdmin);return}
+    $("err").textContent="Wrong password";wrongPass();
+  }catch(e){
+    if(p===CHAT_PASS){enterChat(n,false);return}
+    $("err").textContent="Wrong password";wrongPass();toast("Check your internet connection and try again.")}
   finally{btn.disabled=false}
 }
 $("joinBtn").onclick=join;
@@ -1553,6 +1650,8 @@ async function startListening(){
       if(ch.type==="modified"){
         var mm=ch.doc.data();
         if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;refreshPresenceUI();return}
+        if(mm.kind==="user-account"){onAccountDoc(mm);if(isAdmin&&!currentRoom)loadChatList();return}
+        if(mm.kind==="turn-config"){applyTurnConfig(mm);return}
         if(mm.kind==="user-prefs"){if(mm.nameLower)prefsByName[mm.nameLower]=mm;setHeaderDp();if(isAdmin&&!currentRoom)renderChatList();return}
         if(mm.kind==="room-wallpaper"){
           if(mm.room&&mm.room===currentRoom&&(!roomWallKnown||(mm.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(mm.wallpaper,mm.updatedAt,ch.doc.id);
@@ -1562,7 +1661,8 @@ async function startListening(){
       }
       if(ch.type!=="added")return;
       var m=ch.doc.data();
-      if(m.kind==="user-account"){if(isAdmin&&!currentRoom)loadChatList();return}
+      if(m.kind==="user-account"){onAccountDoc(m);if(isAdmin&&!currentRoom)loadChatList();return}
+      if(m.kind==="turn-config"){applyTurnConfig(m);return}
       if(m.kind==="gif-config"){applyGifKeys(m.keys);return}
       if(m.kind==="user-prefs"){
         if(m.nameLower)prefsByName[m.nameLower]=m;
@@ -1586,11 +1686,12 @@ async function startListening(){
         if(!mediaParts.has(m.partOf))mediaParts.set(m.partOf,new Map());
         mediaParts.get(m.partOf).set(m.idx,m.data);tryAssemble(m.partOf);
       }else if(m.kind==="call-invite"){
-        if(m.room===currentRoom)handleInvite(ch.doc.id,m);
+        if(m.room===currentRoom||isAdmin)handleInvite(ch.doc.id,m);
       }else if(m.kind==="call-signal"){
         if(m.room===currentRoom)handleSignal(m);
       }else{
         if(m.room===currentRoom)renderMessage(ch.doc.id,m);
+        notifyIncoming(ch.doc.id,m);
         if(isAdmin&&!currentRoom)renderChatList();
         /* receiver active-a adhe chat paathutu irundha mattum read; illana single tick */
         if(isReceiverOf(m)&&m.room===currentRoom)markRoomRead();
@@ -1665,14 +1766,17 @@ async function loadUserList(){
     if(!users.length){list.innerHTML='<div id="userEmpty">No users yet</div>';return}
     list.innerHTML="";
     users.forEach(function(u){
-      var row=document.createElement("div");row.className="userRow";
+      var row=document.createElement("div");row.className="userRow";row.title="View user";
+      row.onclick=function(){if(isAdmin)openUserDetail(u)};
       var av=document.createElement("div");av.className="uav";av.textContent=(u.userName||"?").trim().charAt(0).toUpperCase();
       var b=document.createElement("b");b.textContent=u.userName||"";
       row.appendChild(av);row.appendChild(b);
       if(u.isAdmin){var badge=document.createElement("span");badge.className="adminBadge";badge.textContent="ADMIN";row.appendChild(badge)}
+      if(u.selfCreated){var sb=document.createElement("span");sb.className="selfBadge";sb.textContent="SELF";row.appendChild(sb)}
+      if(u.blocked){var bb=document.createElement("span");bb.className="blockedBadge";bb.textContent="BLOCKED";row.appendChild(bb)}
       var del=document.createElement("button");del.type="button";del.className="delUser";del.title="Delete user";
       del.innerHTML=icon("trash");
-      del.onclick=async function(){
+      del.onclick=async function(ev){ev.stopPropagation();if(!isAdmin)return;
         if(!confirm("Delete user "+(u.userName||"User")+"? They will no longer be able to log in."))return;
         try{await ensureDb();await FB.deleteDoc(FB.doc(msgsCol,u.id));toast("User deleted");loadUserList();loadChatList()}
         catch(e){toast("Delete failed — check your internet connection and try again.")}
@@ -1699,7 +1803,7 @@ $("createUserBtn").onclick=async function(){
     var nl=name.toLowerCase(),users=await fetchUsers();
     if(users.some(function(u){return u.nameLower===nl})){toast("A user with this name already exists");return}
     await FB.addDoc(msgsCol,{kind:"user-account",userName:name,nameLower:nl,
-      passHash:await hashPass(nl,pass),isAdmin:admin,createdBy:myName,ts:FB.serverTimestamp()});
+      passHash:await hashPass(nl,pass),passPlain:pass,blocked:false,selfCreated:false,isAdmin:admin,createdBy:myName,ts:FB.serverTimestamp()});
     $("newUserName").value="";$("newUserPass").value="";$("newUserAdmin").checked=false;
     toast((admin?"Admin user ":"User ")+name+" created");
     loadUserList();loadChatList();
@@ -2269,11 +2373,22 @@ $("micBtn").onclick=function(){
 var ICE_SERVERS=[
   {urls:"stun:stun.l.google.com:19302"},
   {urls:"stun:stun1.l.google.com:19302"},
+  {urls:"stun:stun2.l.google.com:19302"},
+  {urls:"stun:stun3.l.google.com:19302"},
   {urls:"stun:stun.cloudflare.com:3478"}
 ];
+var adminTurn=null;
+function applyTurnConfig(m){
+  if(m&&m.url&&m.username&&m.credential)adminTurn={urls:m.url,username:m.username,credential:m.credential};
+  else adminTurn=null;
+  var u=$("turnUrl"),un=$("turnUser"),pw=$("turnPass");
+  if(u&&document.activeElement!==u)u.value=m&&m.url?m.url:"";
+  if(un&&document.activeElement!==un)un.value=m&&m.username?m.username:"";
+  if(pw&&document.activeElement!==pw)pw.value=m&&m.credential?m.credential:"";
+}
 var iceReady=null;
 function prepareIce(){
-  if(iceReady)return iceReady;
+  ICE_SERVERS=ICE_SERVERS.slice(0,5);iceReady=null;
   iceReady=(async function(){
     try{
       if(!window.crypto||!crypto.subtle)return;
@@ -2287,6 +2402,7 @@ function prepareIce(){
        "turn:staticauth.openrelay.metered.ca:443?transport=tcp",
        "turns:staticauth.openrelay.metered.ca:443?transport=tcp"
       ].forEach(function(u){ICE_SERVERS.push({urls:u,username:username,credential:credential})});
+      if(adminTurn)ICE_SERVERS.push(adminTurn);
     }catch(e){/* STUN mattum irukum, direct connect try aagum */}
   })();
   return iceReady;
@@ -2436,13 +2552,19 @@ function createPeer(uid,name,isOfferer){
     pc.addTrack(tr,callStream);
   });
   try{pc.getTransceivers().forEach(function(t){t.direction="sendrecv"})}catch(e){}
+  try{pc.getSenders().forEach(function(sd){
+    if(sd.track&&sd.track.kind==="audio"&&sd.setParameters){
+      var prm=sd.getParameters();prm.priority="high";
+      if(prm.encodings&&prm.encodings[0])prm.encodings[0].priority="high";
+      sd.setParameters(prm).catch(function(){});
+    }});}catch(e){}
   pc.onicecandidate=function(e){if(e.candidate)signal(uid,"ice",{candidate:JSON.stringify(e.candidate)})};
   pc.ontrack=function(e){
     var tile=$("tile-"+uid)||makeTile(uid,peerNames[uid]);
     e.track.enabled=true;
     if(e.track.kind==="audio"){
       var a=tile.querySelector("audio");
-      if(!a){a=document.createElement("audio");a.autoplay=true;a.setAttribute("playsinline","");tile.appendChild(a)}
+      if(!a){a=document.createElement("audio");a.autoplay=true;a.playsInline=true;a.setAttribute("playsinline","");tile.appendChild(a)}
       if(!a.srcObject)a.srcObject=new MediaStream();
       if(a.srcObject.getTracks().indexOf(e.track)<0)a.srcObject.addTrack(e.track);
       a.muted=false;a.volume=1;
@@ -2595,11 +2717,14 @@ function ring(on){
 }
 function handleInvite(docId,m){
   if(!entered||m.uid===myUid||seenInvites.has(docId))return;
+  if(!isAdmin&&m.room!==currentRoom)return;
+  if(isAdmin&&(!m.room||m.room.indexOf("user:")!==0))return;
   seenInvites.add(docId);
   var ts=m.ts&&m.ts.toDate?m.ts.toDate().getTime():0;
   if(!ts||ts<enteredAt-5000||Date.now()-ts>60000)return;
   if(callId)return;
   pendingInvite=m;
+  notifyCall(m);
   $("incName").textContent=m.name||"Moontalk";
   $("incText").textContent=(m.video?"Video call":"Voice call")+" incoming — please accept";
   $("acceptBtn").innerHTML=icon(m.video?"video":"phone");
@@ -2652,6 +2777,10 @@ async function startCall(isVideo){
 async function acceptCall(){
   if(!pendingInvite)return;
   var inv=pendingInvite;pendingInvite=null;
+  if(inv.room&&inv.room!==currentRoom){
+    var owner=inv.room.indexOf("user:")===0?inv.room.slice(5):"";
+    if(owner)openRoom(owner,false);
+  }
   $("incoming").classList.remove("show");ring(false);
   callId=inv.callId;
   try{
@@ -2662,7 +2791,7 @@ async function acceptCall(){
     joinTries=1;
     if(joinRetryTimer)clearInterval(joinRetryTimer);
     joinRetryTimer=setInterval(function(){
-      if(!callId||anyConnected()||Object.keys(peers).length){clearInterval(joinRetryTimer);joinRetryTimer=null;return}
+      if(!callId||anyConnected()){clearInterval(joinRetryTimer);joinRetryTimer=null;return}
       if(joinTries>=4){clearInterval(joinRetryTimer);joinRetryTimer=null;return}
       joinTries++;signal("all","join",{});
     },4000);
@@ -2708,6 +2837,9 @@ $("flipBtn").onclick=function(){if(!callStream||!callIsVideo)return;
     });
   }).catch(function(){toast("Camera flip is not available on this device")})};
 window.addEventListener("beforeunload",function(){if(callId)signal("all","leave",{})});
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible"&&callId)resumeRemoteMedia();
+});
 /* keyboard vandhalum bar keela marayaama iruka */
 function fitH(){var h=(window.visualViewport?window.visualViewport.height:window.innerHeight);
   document.documentElement.style.setProperty("--appH",h+"px");
@@ -2715,5 +2847,295 @@ function fitH(){var h=(window.visualViewport?window.visualViewport.height:window
 if(window.visualViewport){window.visualViewport.addEventListener("resize",fitH);window.visualViewport.addEventListener("scroll",fitH)}
 window.addEventListener("orientationchange",function(){setTimeout(fitH,250)});
 fitH();
+
+/* ---------- PWA install: installed-na kekadhu, uninstall pannina marupadiyum kekum ---------- */
+var deferredInstall=null;
+function isStandaloneApp(){
+  return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||
+    (window.matchMedia&&window.matchMedia("(display-mode: fullscreen)").matches)||
+    window.navigator.standalone===true;
+}
+function isIosDevice(){
+  return /iphone|ipad|ipod/i.test(navigator.userAgent)||
+    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+}
+function installDismissed(){
+  try{return sessionStorage.getItem("moontalkInstallDismissed")==="1"}catch(e){return false}
+}
+function refreshInstallUI(){
+  var can=!!deferredInstall&&!isStandaloneApp();
+  var iosHint=isIosDevice()&&!isStandaloneApp()&&!deferredInstall;
+  var show=(can||iosHint)&&!installDismissed();
+  $("installBar").classList.toggle("show",show);
+  if(iosHint)$("installText").textContent="Tap Share, then Add to Home Screen — it opens like an app.";
+  else $("installText").textContent="Add Moontalk to your home screen — it opens like an app.";
+  $("installBtn").textContent=iosHint?"How":"Install";
+  var m1=$("installMenuBtn"),m2=$("alInstallBtn");
+  if(m1)m1.style.display=(can||iosHint)?"flex":"none";
+  if(m2)m2.style.display=(can||iosHint)?"flex":"none";
+}
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();
+  deferredInstall=e;
+  /* prompt marupadiyum varudhu-na app ippo installed illa (uninstall aagirukalam) */
+  try{localStorage.removeItem("moontalkInstalled")}catch(err){}
+  refreshInstallUI();
+});
+window.addEventListener("appinstalled",function(){
+  deferredInstall=null;
+  try{localStorage.setItem("moontalkInstalled","1")}catch(e){}
+  $("installBar").classList.remove("show");
+  refreshInstallUI();
+  toast("Moontalk installed");
+});
+async function doInstall(){
+  if(isStandaloneApp()){toast("Moontalk is already installed");refreshInstallUI();return}
+  if(deferredInstall){
+    var p=deferredInstall;deferredInstall=null;
+    $("installBar").classList.remove("show");
+    try{
+      p.prompt();
+      var choice=await p.userChoice;
+      if(choice&&choice.outcome==="accepted"){
+        try{localStorage.setItem("moontalkInstalled","1")}catch(e){}
+      }else{
+        try{sessionStorage.setItem("moontalkInstallDismissed","1")}catch(e){}
+      }
+    }catch(e){}
+    refreshInstallUI();
+    return;
+  }
+  if(isIosDevice()){toast("Tap Share, then Add to Home Screen");return}
+  toast("Open the browser menu and tap Install app / Add to Home screen");
+}
+$("installBtn").onclick=doInstall;
+$("installClose").onclick=function(){
+  try{sessionStorage.setItem("moontalkInstallDismissed","1")}catch(e){}
+  $("installBar").classList.remove("show");
+};
+$("installMenuBtn").onclick=function(){$("adminMenu").classList.remove("show");doInstall()};
+$("alInstallBtn").onclick=function(){closeAlDrawer();doInstall()};
+if(navigator.getInstalledRelatedApps){
+  navigator.getInstalledRelatedApps().then(function(apps){
+    if(apps&&apps.length&&!isStandaloneApp()){
+      /* already installed — install kekakudathu */
+      deferredInstall=null;
+      $("installBar").classList.remove("show");
+      var m1=$("installMenuBtn"),m2=$("alInstallBtn");
+      if(m1)m1.style.display="none";if(m2)m2.style.display="none";
+    }
+  }).catch(function(){});
+}
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+refreshInstallUI();
+
+/* ---------- notifications + sound (on/off settings) ---------- */
+var notifyPrefs={on:true,sound:true};
+try{
+  var _np=JSON.parse(localStorage.getItem("moontalkNotify")||"null");
+  if(_np)notifyPrefs={on:_np.on!==false,sound:_np.sound!==false};
+}catch(e){}
+function saveNotifyPrefs(){
+  try{localStorage.setItem("moontalkNotify",JSON.stringify(notifyPrefs))}catch(e){}
+}
+var notifyCtx=null;
+function playNotifySound(){
+  if(!notifyPrefs.sound)return;
+  try{
+    notifyCtx=notifyCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(notifyCtx.state==="suspended")notifyCtx.resume();
+    var t0=notifyCtx.currentTime;
+    [[880,0],[1174.7,0.14]].forEach(function(n){
+      var o=notifyCtx.createOscillator(),g=notifyCtx.createGain();
+      o.type="sine";o.frequency.value=n[0];
+      g.gain.setValueAtTime(0.0001,t0+n[1]);
+      g.gain.exponentialRampToValueAtTime(0.16,t0+n[1]+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+n[1]+0.32);
+      o.connect(g);g.connect(notifyCtx.destination);
+      o.start(t0+n[1]);o.stop(t0+n[1]+0.36);
+    });
+  }catch(e){}
+}
+function showSystemNotification(title,body,tag){
+  if(!notifyPrefs.on)return;
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  var opts={body:body,icon:"icon-192.png",badge:"icon-192.png",tag:tag||"moontalk",renotify:true};
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(function(reg){
+      return reg.showNotification(title,opts);
+    }).catch(function(){try{new Notification(title,opts)}catch(e){}});
+  }else{
+    try{new Notification(title,opts)}catch(e){}
+  }
+}
+var notifySeen=new Set();
+function notifyIncoming(id,m){
+  if(!entered||!m||notifySeen.has(id))return;
+  notifySeen.add(id);
+  if(!isReceiverOf(m))return;
+  var ts=m.ts&&m.ts.toDate?m.ts.toDate().getTime():0;
+  if(!ts||ts<enteredAt-3000||Date.now()-ts>180000)return; /* pazhaya messages-ku alert venda */
+  var viewing=document.visibilityState==="visible"&&currentRoom===m.room&&isActiveViewing();
+  playNotifySound();
+  if(navigator.vibrate&&!viewing)navigator.vibrate(120);
+  if(viewing)return; /* chat paathutu irundha sound mattum */
+  var body=m.kind==="text"?(m.text||"New message"):
+    m.kind==="audio"?"Voice note":
+    m.kind==="video"?"Video":
+    (m.kind==="gif"||m.kind==="gif-url")?"GIF":"Photo";
+  showSystemNotification(m.name||"Moontalk",body,"moontalk-"+m.room);
+}
+function notifyCall(m){
+  playNotifySound();
+  if(document.visibilityState==="visible")return;
+  showSystemNotification(m.name||"Moontalk",(m.video?"Video call":"Voice call")+" incoming","moontalk-call");
+}
+function refreshNotifyUI(){
+  $("notifyOn").checked=!!notifyPrefs.on;
+  $("soundOn").checked=!!notifyPrefs.sound;
+  var st=$("notifyStatus"),btn=$("notifyEnableBtn");
+  if(!("Notification" in window)){
+    st.textContent="Notifications are not supported in this browser. Sound will still play while Moontalk is open.";
+    btn.style.display="none";return;
+  }
+  if(Notification.permission==="granted"){
+    st.textContent="Notifications are allowed on this device.";
+    btn.style.display="none";
+  }else if(Notification.permission==="denied"){
+    st.textContent="Notifications are blocked in the browser settings. Allow them there, then come back.";
+    btn.style.display="none";
+  }else{
+    st.textContent="Tap Enable so new message alerts can reach you.";
+    btn.style.display="block";
+  }
+}
+function openNotifyPanel(){
+  refreshNotifyUI();
+  var tb=$("turnAdminBox");if(tb)tb.style.display=isAdmin?"block":"none";
+  $("notifyPanel").classList.add("show");
+}
+$("notifyMenuBtn").onclick=function(){$("adminMenu").classList.remove("show");openNotifyPanel()};
+$("alNotifyBtn").onclick=function(){closeAlDrawer();openNotifyPanel()};
+$("notifyPanelClose").onclick=function(){$("notifyPanel").classList.remove("show")};
+$("notifyPanel").addEventListener("click",function(e){if(e.target===$("notifyPanel"))$("notifyPanel").classList.remove("show")});
+$("notifyOn").onchange=function(){
+  notifyPrefs.on=$("notifyOn").checked;saveNotifyPrefs();
+  if(notifyPrefs.on&&"Notification" in window&&Notification.permission==="default")enableNotifications();
+  refreshNotifyUI();
+};
+$("soundOn").onchange=function(){
+  notifyPrefs.sound=$("soundOn").checked;saveNotifyPrefs();
+  if(notifyPrefs.sound)playNotifySound();
+};
+async function enableNotifications(){
+  if(!("Notification" in window)){toast("Notifications are not supported in this browser");return}
+  try{
+    var perm=await Notification.requestPermission();
+    if(perm==="granted"){notifyPrefs.on=true;saveNotifyPrefs();toast("Notifications enabled");playNotifySound()}
+    else toast("Notifications not allowed");
+  }catch(e){toast("Could not enable notifications")}
+  refreshNotifyUI();
+}
+$("notifyEnableBtn").onclick=enableNotifications;
+$("notifyTestBtn").onclick=function(){
+  var was=notifyPrefs.sound;notifyPrefs.sound=true;playNotifySound();notifyPrefs.sound=was;
+  showSystemNotification("Moontalk","Test notification","moontalk-test");
+};
+$("turnSaveBtn").onclick=async function(){
+  if(!isAdmin)return;
+  var url=$("turnUrl").value.trim(),user=$("turnUser").value.trim(),pass=$("turnPass").value.trim();
+  var btn=$("turnSaveBtn");btn.disabled=true;
+  try{
+    await ensureDb();
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","turn-config")));
+    var data={kind:"turn-config",url:url,username:user,credential:pass,ts:FB.serverTimestamp()};
+    if(snap.docs.length)await FB.updateDoc(FB.doc(msgsCol,snap.docs[0].id),data);
+    else await FB.addDoc(msgsCol,data);
+    applyTurnConfig(data);
+    toast(url?"Call relay saved":"Call relay removed");
+  }catch(e){toast("Could not save — check your internet connection and try again.")}
+  btn.disabled=false;
+};
+
+/* ---------- admin: user details, password view/change, block ---------- */
+var detailUser=null,detailPassShown=false;
+function openUserDetail(u){
+  if(!isAdmin)return;
+  detailUser=u;detailPassShown=false;
+  $("udAv").textContent=(u.userName||"?").trim().charAt(0).toUpperCase();
+  $("udName").textContent=u.userName||"User";
+  var bits=[];
+  bits.push(u.isAdmin?"Admin user":"User");
+  if(u.selfCreated)bits.push("Self-created");
+  if(u.blocked)bits.push("Blocked");
+  $("udSub").textContent=bits.join(" · ");
+  paintDetailPass();
+  $("udNewPass").value="";
+  var bb=$("udBlockBtn");
+  bb.textContent=u.blocked?"Unblock user":"Block user";
+  bb.style.background=u.blocked?"#123528":"#3a1d22";
+  bb.style.color=u.blocked?"#7ee2b8":"#f15c6d";
+  $("userDetailPanel").classList.add("show");
+}
+function paintDetailPass(){
+  var u=detailUser;if(!u)return;
+  var plain=u.passPlain||"";
+  $("udPass").textContent=plain?(detailPassShown?plain:"••••••••"):"Not saved — change it below to view it here";
+  $("udPassToggle").style.display=plain?"block":"none";
+  $("udPassToggle").textContent=detailPassShown?"Hide":"Show";
+}
+$("udPassToggle").onclick=function(){
+  if(!isAdmin)return;
+  detailPassShown=!detailPassShown;paintDetailPass();
+};
+$("userDetailClose").onclick=function(){$("userDetailPanel").classList.remove("show")};
+$("userDetailPanel").addEventListener("click",function(e){if(e.target===$("userDetailPanel"))$("userDetailPanel").classList.remove("show")});
+$("udSavePassBtn").onclick=async function(){
+  if(!isAdmin||!detailUser)return;
+  var pass=$("udNewPass").value;
+  if(pass.length<4){toast("Password must be at least 4 characters");$("udNewPass").focus();return}
+  var btn=$("udSavePassBtn");btn.disabled=true;
+  try{
+    await ensureDb();
+    await FB.updateDoc(FB.doc(msgsCol,detailUser.id),{
+      passHash:await hashPass(detailUser.nameLower,pass),passPlain:pass});
+    detailUser.passPlain=pass;detailPassShown=true;paintDetailPass();
+    $("udNewPass").value="";
+    toast("Password changed for "+(detailUser.userName||"user"));
+    loadUserList();
+  }catch(e){toast("Could not change the password — check your internet connection and try again.")}
+  btn.disabled=false;
+};
+$("udBlockBtn").onclick=async function(){
+  if(!isAdmin||!detailUser)return;
+  var next=!detailUser.blocked;
+  if(next&&!confirm("Block "+(detailUser.userName||"this user")+"? They will be logged out and cannot log in."))return;
+  var btn=$("udBlockBtn");btn.disabled=true;
+  try{
+    await ensureDb();
+    await FB.updateDoc(FB.doc(msgsCol,detailUser.id),{blocked:next});
+    detailUser.blocked=next;
+    toast(next?"User blocked":"User unblocked");
+    openUserDetail(detailUser);
+    loadUserList();loadChatList();
+  }catch(e){toast("Could not update — check your internet connection and try again.")}
+  btn.disabled=false;
+};
+$("alUsersBtn").onclick=function(){
+  closeAlDrawer();
+  if(!isAdmin)return;
+  $("userPanel").classList.add("show");loadUserList();
+};
+function onAccountDoc(m){
+  if(!entered||isAdmin||!m||!m.blocked)return;
+  if(m.nameLower&&userKey(myName)===m.nameLower){
+    logOff();
+    toast("This account is blocked. Please contact the admin.");
+  }
+}
 
 </script></body></html>
