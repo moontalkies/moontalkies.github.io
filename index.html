@@ -945,6 +945,18 @@ body.userListMode #newChatFab{display:grid}
 #profileCard .fld input::placeholder,#profileCard .fld textarea::placeholder{color:rgba(255,255,255,.45)}
 #pfErr{display:none;color:#fda4af;font-size:13px;margin:10px 0 0;font-weight:600}
 #pfSaveBtn{background:linear-gradient(90deg,#14b8a6,#f97316);box-shadow:0 12px 28px rgba(249,115,22,.35)}
+
+/* reaction background animation (Insta style): big emoji pop + small float, 1 time */
+#app{position:relative}
+#reactBgFx{position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden;display:none}
+#reactBgFx.show{display:block}
+#reactBgFx .rbfBig{position:absolute;left:50%;top:42%;width:150px;height:150px;margin:-75px 0 0 -75px;display:flex;align-items:center;justify-content:center;font-size:130px;line-height:1;filter:drop-shadow(0 14px 34px rgba(0,0,0,.45));animation:rbfPop 1.9s cubic-bezier(.2,1.4,.4,1) forwards}
+#reactBgFx .rbfBig img{width:150px;height:150px;object-fit:contain}
+#reactBgFx .rbfSmall{position:absolute;bottom:-60px;display:flex;align-items:center;justify-content:center;line-height:1;opacity:0;animation:rbfFloat 1.9s ease-out forwards}
+#reactBgFx .rbfSmall img{width:100%;height:100%;object-fit:contain}
+@keyframes rbfPop{0%{transform:scale(.2) rotate(-14deg);opacity:0}18%{transform:scale(1.18) rotate(4deg);opacity:1}30%{transform:scale(1) rotate(0)}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1.35) translateY(-46px);opacity:0}}
+@keyframes rbfFloat{0%{transform:translateY(0) rotate(0deg) scale(.6);opacity:0}15%{opacity:.95}100%{transform:translateY(-72vh) rotate(var(--rbfRot,24deg)) scale(1.05);opacity:0}}
+@media (prefers-reduced-motion:reduce){#reactBgFx .rbfBig,#reactBgFx .rbfSmall{animation-duration:.01s}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -2951,7 +2963,20 @@ async function startListening(){
         if(mm.kind==="room-wallpaper"){
           if(mm.room&&mm.room===currentRoom&&(!roomWallKnown||(mm.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(mm.wallpaper,mm.updatedAt,ch.doc.id);
           return}
-        if(allMsgs.has(ch.doc.id)){allMsgs.set(ch.doc.id,mm);refreshTick(ch.doc.id,mm);paintReactions(ch.doc.id,mm)}
+        if(allMsgs.has(ch.doc.id)){
+          var _oldR=(allMsgs.get(ch.doc.id)||{}).reactions||{},_newR=mm.reactions||{};
+          allMsgs.set(ch.doc.id,mm);refreshTick(ch.doc.id,mm);paintReactions(ch.doc.id,mm);
+          /* opposite person pudhu reaction potta mattum background animation
+             1 time varum; sondha reaction local-laye kaatiyachu, repeat venda */
+          if(entered&&currentRoom&&mm.room===currentRoom){
+            var _mk=meKey();
+            Object.keys(_newR).forEach(function(rk){
+              if(rk===_mk)return;
+              var _ne=_newR[rk]&&_newR[rk].emoji,_oe=_oldR[rk]&&_oldR[rk].emoji;
+              if(_ne&&_ne!==_oe)showReactionFx(_ne);
+            });
+          }
+        }
         return;
       }
       if(ch.type!=="added")return;
@@ -3579,6 +3604,35 @@ function buildSheetReactions(id){
   plus.onclick=function(){openReactPicker(id)};
   box.appendChild(plus);
 }
+/* reaction background animation: react panna emoji chat background-la
+   perusa pop aagi, suthi chinna emoji float aagi, 1 time mattum varum.
+   React pandravangalukum (local) opposite person-kum (snapshot diff)
+   theriyum; pazhaya chat open panna repeat aagadhu. */
+var reactFxTimer=0;
+function showReactionFx(emoji){
+  if(!emoji||!currentRoom)return;
+  var app=$("app");if(!app)return;
+  var fx=$("reactBgFx");
+  if(!fx){fx=document.createElement("div");fx.id="reactBgFx";fx.setAttribute("aria-hidden","true");app.appendChild(fx)}
+  fx.innerHTML="";
+  var big=document.createElement("div");big.className="rbfBig";
+  if(ANIM_EMOJI.has(emoji))big.appendChild(animEmojiImg(emoji,""));else big.textContent=emoji;
+  fx.appendChild(big);
+  for(var i=0;i<16;i++){
+    var s=document.createElement("div");s.className="rbfSmall";
+    var sz=22+Math.round(Math.random()*30);
+    s.style.width=sz+"px";s.style.height=sz+"px";s.style.fontSize=sz+"px";
+    s.style.left=(3+Math.random()*92)+"%";
+    s.style.animationDelay=(Math.random()*0.45)+"s";
+    s.style.setProperty("--rbfRot",((Math.random()*70)-35)+"deg");
+    if(ANIM_EMOJI.has(emoji))s.appendChild(animEmojiImg(emoji,""));else s.textContent=emoji;
+    fx.appendChild(s);
+  }
+  fx.classList.remove("show");void fx.offsetWidth;fx.classList.add("show");
+  clearTimeout(reactFxTimer);
+  reactFxTimer=setTimeout(function(){fx.classList.remove("show");fx.innerHTML=""},2450);
+  if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
+}
 async function setReaction(id,emoji){
   try{
     await ensureDb();
@@ -3586,7 +3640,7 @@ async function setReaction(id,emoji){
     var r=Object.assign({},m.reactions||{});
     var k=meKey();
     if(r[k]&&r[k].emoji===emoji)delete r[k];
-    else r[k]={emoji:emoji,name:myName};
+    else{r[k]={emoji:emoji,name:myName};showReactionFx(emoji)}
     await FB.updateDoc(FB.doc(msgsCol,id),{reactions:r});
     m.reactions=r;allMsgs.set(id,m);paintReactions(id,m);
   }catch(e){toast("Could not react — check your internet connection and try again.")}
