@@ -118,6 +118,8 @@ header{position:relative}
 header .ic{background:none;border:none;color:#fff;cursor:pointer}
 #micBtn{background:none;border:none;font-size:22px;padding:7px 4px;cursor:pointer;color:#54656f;flex:none}
 #micBtn.rec{color:#d32f2f;animation:pulse 1s infinite}
+#vttLang{background:none;border:none;font-size:13px;font-weight:700;padding:7px 2px;cursor:pointer;color:rgba(255,255,255,.75);flex:none}
+#micBtn.listening{color:#ec4899!important;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.25)}}
 .bubble audio{width:230px;max-width:64vw;display:block}
 .sys{align-self:center;background:#fff;color:#54656f;font-size:12px;font-weight:600;padding:6px 12px;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.13);margin:10px 0 2px}
@@ -1076,7 +1078,7 @@ body.userListMode #newChatFab{display:grid}
       <button id="emojiBtn" type="button" title="Emoji / Sticker / GIF"><svg class="icn"><use href="#i-smile"/></svg></button>
       <textarea id="textBox" rows="1" placeholder="Message"></textarea>
       <button id="attachBtn" type="button" title="Photo / Video / GIF"><svg class="icn"><use href="#i-clip"/></svg></button>
-      <button id="camBtn" type="button" title="Camera" style="background:transparent;border:none;box-shadow:none;outline:none"><svg class="icn"><use href="#i-camera"/></svg></button><button id="micBtn" type="button" title="Voice note"><svg class="icn"><use href="#i-mic"/></svg></button>
+      <button id="camBtn" type="button" title="Camera" style="background:transparent;border:none;box-shadow:none;outline:none"><svg class="icn"><use href="#i-camera"/></svg></button><button id="vttLang" type="button" title="Voice to text language">\u0ba4</button><button id="micBtn" type="button" title="Tap: voice to text \u00b7 Long press: voice note"><svg class="icn"><use href="#i-mic"/></svg></button>
     </div>
     <button id="sendBtn" type="button" title="Send"><svg class="icn"><use href="#i-send"/></svg></button>
     <input id="fileInput" type="file" accept="image/*,video/*,.gif" multiple hidden>
@@ -3118,7 +3120,7 @@ async function sendTextMsg(text,extra){
   if(replyTarget&&!o.replyTo)o.replyTo=replyTarget;
   try{await postDoc(o);cancelReply()}catch(e){toast("Send failed — check your internet connection and try again.");throw e}
 }
-function sendText(){var t=$("textBox").value.trim();if(!t)return;stopTyping();$("textBox").value="";$("textBox").style.height="auto";
+function sendText(){stopVoiceToText();var t=$("textBox").value.trim();if(!t)return;stopTyping();$("textBox").value="";$("textBox").style.height="auto";
   sendTextMsg(t).catch(function(){$("textBox").value=t})}
 $("sendBtn").onclick=sendText;
 $("textBox").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendText()}});
@@ -3767,7 +3769,12 @@ function stopRecViz(){
   var bar=$("recBar");if(bar)bar.classList.remove("show");
 }
 $("recStop").onclick=function(){if(rec&&rec.state==="recording")rec.stop()};
-$("micBtn").onclick=function(){
+/* ---------- voice to text (mic tap) + voice note (mic long-press) ---------- */
+var vttRec=null,vttLang=localStorage.getItem("moontalkVttLang")||"ta-IN",vttBase="";
+function vttLangLabel(){$("vttLang").textContent=vttLang==="ta-IN"?"\u0ba4":"EN";$("vttLang").title="Voice to text: "+(vttLang==="ta-IN"?"Tamil":"English")+" (tap to change)"}
+vttLangLabel();
+$("vttLang").onclick=function(){vttLang=vttLang==="ta-IN"?"en-IN":"ta-IN";try{localStorage.setItem("moontalkVttLang",vttLang)}catch(e){}vttLangLabel();toast("Voice to text language: "+(vttLang==="ta-IN"?"Tamil":"English"))};
+function startVoiceNote(){
   if(rec&&rec.state==="recording"){rec.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder){toast("Voice notes are not supported in this browser");return}
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){var recRoom=currentRoom;
@@ -3778,13 +3785,54 @@ $("micBtn").onclick=function(){
       var blob=new Blob(recChunks,{type:rec.mimeType||"audio/webm"});
       st.getTracks().forEach(function(t){t.stop()});
       $("micBtn").classList.remove("rec");$("micBtn").innerHTML=icon("mic");
-      toast("Sending voice note…");
+      toast("Sending voice note\u2026");
       try{await sendMediaB64("audio",blob.type,await blobToB64(blob),recRoom);toast("Voice note sent")}
       catch(e){toast("Could not send the voice note")}
     };
     rec.start();startRecViz(st);$("micBtn").classList.add("rec");$("micBtn").innerHTML=icon("stop");
   }).catch(function(){toast("Please allow microphone permission to send a voice note")});
-};
+}
+function stopVoiceToText(){if(vttRec){try{vttRec.stop()}catch(e){}}}
+function startVoiceToText(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast("Voice to text is not supported in this browser \u2014 starting a voice note");startVoiceNote();return}
+  if(vttRec){stopVoiceToText();return}
+  var box=$("textBox");vttBase=box.value?box.value.replace(/\s+$/,"")+" ":"";
+  var r=new SR();vttRec=r;
+  r.lang=vttLang;r.interimResults=true;r.continuous=false;
+  r.onstart=function(){$("micBtn").classList.add("listening");box.placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now")};
+  r.onresult=function(e){
+    var txt="";
+    for(var i=0;i<e.results.length;i++)txt+=e.results[i][0].transcript;
+    box.value=vttBase+txt;
+    box.style.height="auto";box.style.height=Math.min(100,box.scrollHeight)+"px";
+    noteTyping();
+  };
+  r.onerror=function(e){
+    if(e.error==="not-allowed"||e.error==="service-not-allowed")toast("Please allow microphone permission for voice to text");
+    else if(e.error==="no-speech")toast("No speech heard \u2014 tap the mic and try again");
+    else if(e.error!=="aborted")toast("Voice to text stopped \u2014 tap the mic to try again");
+  };
+  r.onend=function(){
+    vttRec=null;$("micBtn").classList.remove("listening");box.placeholder="Message";
+    if(box.value.trim())box.focus();
+  };
+  try{r.start()}catch(e){vttRec=null;toast("Voice to text could not start")}
+}
+var micPressTimer=0,micLongPressed=false;
+$("micBtn").addEventListener("pointerdown",function(){
+  micLongPressed=false;
+  clearTimeout(micPressTimer);
+  micPressTimer=setTimeout(function(){micLongPressed=true;stopVoiceToText();startVoiceNote()},450);
+});
+$("micBtn").addEventListener("pointerup",function(){
+  clearTimeout(micPressTimer);
+  if(micLongPressed)return;
+  if(rec&&rec.state==="recording"){rec.stop();return}
+  startVoiceToText();
+});
+$("micBtn").addEventListener("pointercancel",function(){clearTimeout(micPressTimer)});
+$("micBtn").addEventListener("contextmenu",function(e){e.preventDefault()});
 /* ---------- free group call (WebRTC mesh, Firestore signaling in same room) ---------- */
 /* Fix v4: STUN mattum irundha mobile data / vera network-la media connect aagama
    "Connecting…" laye nikkum. Adhukku free TURN relay (OpenRelay + FreeSTUN)
