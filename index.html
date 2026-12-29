@@ -1001,12 +1001,12 @@ body.userListMode .alChips{display:none}
 
 <div id="notifyPanel"><div id="notifyCard">
 <h3><svg class="icn"><use href="#i-bell"/></svg>Notifications<button id="notifyPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
-<p>New message and call alerts while Moontalk is open or in the background. If the app is fully closed, alerts cannot arrive.</p>
+<p>New message and call alerts while Moontalk is open or in the background. If Moontalk is closed from recent apps, alerts cannot arrive until a push server is added.</p>
 <div id="notifyStatus"></div>
 <label class="setRow"><span class="srMid"><b>Notifications</b><span>Alert for new messages and calls</span></span><span class="switch"><input type="checkbox" id="notifyOn"><i></i></span></label>
 <label class="setRow"><span class="srMid"><b>Sound</b><span>Play a sound with the alert</span></span><span class="switch"><input type="checkbox" id="soundOn"><i></i></span></label>
 <button class="bigBtn" id="notifyEnableBtn" type="button">Enable notifications</button>
-<button class="ghostBtn" id="notifyTestBtn" type="button">Test sound</button>
+<button class="ghostBtn" id="notifyTestBtn" type="button">Test notification</button>
 <div id="turnAdminBox" style="display:none">
 <h4>Call relay server (admin)</h4>
 <p>Optional. If voice/video does not connect on some networks, paste your own free TURN server details here (for example from a free Metered or Cloudflare account). It is saved for everyone.</p>
@@ -3474,9 +3474,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js").catch(function(){});
-  });
+  navigator.serviceWorker.register("sw.js").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -3507,16 +3505,23 @@ function playNotifySound(){
     });
   }catch(e){}
 }
-function showSystemNotification(title,body,tag){
-  if(!notifyPrefs.on)return;
-  if(!("Notification" in window)||Notification.permission!=="granted")return;
-  var opts={body:body,icon:"icon-192.png",badge:"icon-192.png",tag:tag||"moontalk",renotify:true};
-  if(navigator.serviceWorker&&navigator.serviceWorker.ready){
-    navigator.serviceWorker.ready.then(function(reg){
-      return reg.showNotification(title,opts);
-    }).catch(function(){try{new Notification(title,opts)}catch(e){}});
-  }else{
-    try{new Notification(title,opts)}catch(e){}
+async function showSystemNotification(title,body,tag){
+  if(!notifyPrefs.on)return "off";
+  if(!("Notification" in window))return "unsupported";
+  if(Notification.permission!=="granted")return Notification.permission;
+  var opts={body:body,icon:new URL("icon-192.png?v=moonicon2",location.href).href,
+    badge:new URL("icon-192.png?v=moonicon2",location.href).href,
+    tag:tag||"moontalk",renotify:true,silent:false,vibrate:[120,60,120],
+    timestamp:Date.now(),data:{url:location.href}};
+  try{
+    if("serviceWorker" in navigator){
+      var reg=await navigator.serviceWorker.ready;
+      await reg.showNotification(title,opts);
+      return "shown";
+    }
+    throw new Error("no-sw");
+  }catch(e){
+    try{new Notification(title,opts);return "shown"}catch(e2){return "failed"}
   }
 }
 var notifySeen=new Set();
@@ -3526,7 +3531,7 @@ function notifyIncoming(id,m){
   if(!isReceiverOf(m))return;
   var ts=m.ts&&m.ts.toDate?m.ts.toDate().getTime():0;
   if(!ts||ts<enteredAt-3000||Date.now()-ts>180000)return; /* pazhaya messages-ku alert venda */
-  var viewing=document.visibilityState==="visible"&&currentRoom===m.room&&isActiveViewing();
+  var viewing=document.visibilityState==="visible"&&document.hasFocus()&&currentRoom===m.room&&isActiveViewing();
   playNotifySound();
   if(navigator.vibrate&&!viewing)navigator.vibrate(120);
   if(viewing)return; /* chat paathutu irundha sound mattum */
@@ -3582,15 +3587,22 @@ async function enableNotifications(){
   if(!("Notification" in window)){toast("Notifications are not supported in this browser");return}
   try{
     var perm=await Notification.requestPermission();
-    if(perm==="granted"){notifyPrefs.on=true;saveNotifyPrefs();toast("Notifications enabled");playNotifySound()}
+    if(perm==="granted"){notifyPrefs.on=true;saveNotifyPrefs();playNotifySound();
+      var r=await showSystemNotification("Moontalk","Notifications are on","moontalk-test");
+      toast(r==="shown"?"Notifications enabled — test sent":"Notifications allowed, but test could not show")}
     else toast("Notifications not allowed");
   }catch(e){toast("Could not enable notifications")}
   refreshNotifyUI();
 }
 $("notifyEnableBtn").onclick=enableNotifications;
-$("notifyTestBtn").onclick=function(){
+$("notifyTestBtn").onclick=async function(){
   var was=notifyPrefs.sound;notifyPrefs.sound=true;playNotifySound();notifyPrefs.sound=was;
-  showSystemNotification("Moontalk","Test notification","moontalk-test");
+  if(!notifyPrefs.on){toast("Notifications are OFF above — turn them on first");return}
+  if(!("Notification" in window)){toast("This browser does not support notifications");return}
+  if(Notification.permission==="default"){await enableNotifications();return}
+  if(Notification.permission==="denied"){toast("Blocked — allow notifications in browser/site settings");return}
+  var r=await showSystemNotification("Moontalk","Test notification","moontalk-test");
+  toast(r==="shown"?"Test notification sent — check the top of your phone":"Test could not show — check browser notification settings");
 };
 $("turnSaveBtn").onclick=async function(){
   if(!isAdmin)return;

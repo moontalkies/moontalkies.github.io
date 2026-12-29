@@ -1,5 +1,5 @@
 /* Moontalk service worker: app shell cache + notification click */
-var CACHE="moontalk-v12";
+var CACHE="moontalk-v13";
 var SHELL=["./","index.html","manifest.webmanifest","icon-192.png?v=moonicon2","icon-512.png?v=moonicon2","icon-maskable-512.png?v=moonicon2","apple-touch-icon.png?v=moonicon2","favicon.png?v=moonicon2"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL)}).then(function(){return self.skipWaiting()}));
@@ -38,5 +38,14 @@ self.addEventListener("notificationclick",function(e){
       if("focus" in list[i])return list[i].focus();
     }
     if(clients.openWindow)return clients.openWindow("./");
+  }));
+});
+
+self.addEventListener("push",function(e){
+  var d={};
+  try{d=e.data?e.data.json():{}}catch(err){d={body:e.data?e.data.text():""}}
+  e.waitUntil(self.registration.showNotification(d.title||"Moontalk",{
+    body:d.body||"New message",icon:"icon-192.png?v=moonicon2",badge:"icon-192.png?v=moonicon2",
+    tag:d.tag||"moontalk",renotify:true,vibrate:[120,60,120],data:{url:d.url||"./"}
   }));
 });
