@@ -2967,10 +2967,10 @@ var adminTurn=null;
 
 /* ---------- web push: closed-app notifications (free Apps Script relay) ---------- */
 var VAPID_PUBLIC_KEY="BDOPLHKltZ8I1Uh1U9i7RlCYUAUoyuGGgLmYsyPXM4VTzJdZ4DDwCAwiziDDJEobdXvjSvRKIGe83iYHyywBb5k";
-var pushRelayUrl="";
-try{pushRelayUrl=localStorage.getItem("moontalkPushRelay")||""}catch(e){}
+var pushRelayUrl="https://script.google.com/macros/s/AKfycbywMENHhyYLC1wTzlCTgAd4pQn3rXkF8KW-QKKpGMLp_QIYa0-2Ts_JVpd0N0UrThgb/exec";
+try{var savedPushRelay=localStorage.getItem("moontalkPushRelay")||"";if(savedPushRelay)pushRelayUrl=savedPushRelay}catch(e){}
 function applyPushConfig(m){
-  if(!m||typeof m.relayUrl!=="string")return;
+  if(!m||typeof m.relayUrl!=="string"||!m.relayUrl)return;
   pushRelayUrl=m.relayUrl;
   try{localStorage.setItem("moontalkPushRelay",pushRelayUrl)}catch(e){}
   var inp=$("pushRelayUrl");if(inp&&document.activeElement!==inp)inp.value=pushRelayUrl;
