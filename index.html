@@ -721,6 +721,33 @@ header .t span{color:rgba(204,251,241,.75)}
 .alSub2 .alItem{color:rgba(255,255,255,.88)}
 .alFoot{color:rgba(255,255,255,.55)}
 @media (min-width:768px){body{background:#04121e;background-image:none}}
+
+/* reaction add-emoji picker + swipe reply (WhatsApp style) */
+#sheetReact{gap:4px;justify-content:center}
+#sheetReact button{width:44px;height:44px;flex:none}
+#sheetReact button.addReact{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:27px;font-weight:300;line-height:1;display:grid;place-items:center}
+#sheetReact button.addReact:active{background:rgba(249,115,22,.4)}
+#reactPicker{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#reactPicker.show{display:flex}
+#reactPickerCard{background:rgba(6,32,48,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.2);border-bottom:none;color:#fff;width:min(520px,100%);max-height:80dvh;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 34px rgba(0,0,0,.55);display:flex;flex-direction:column}
+.rpHead{display:flex;align-items:center;margin:0 2px 10px}
+.rpHead b{font-size:16.5px;flex:1}
+#rpClose{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+#rpClose svg{width:18px;height:18px}
+#rpSearch{width:100%;box-sizing:border-box;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:10px 15px;font-size:14.5px;outline:none;font-family:inherit;margin-bottom:8px}
+#rpSearch::placeholder{color:rgba(255,255,255,.5)}
+#rpCats{display:flex;gap:4px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;flex:none}
+#rpCats::-webkit-scrollbar{display:none}
+#rpCats button{flex:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;color:rgba(255,255,255,.85);cursor:pointer;font-family:inherit;white-space:nowrap}
+#rpCats button.on{background:linear-gradient(90deg,#f97316,#ec4899);color:#fff;border-color:transparent}
+#rpGrid{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:2px;padding:2px;min-height:180px}
+#rpGrid button{border:none;background:none;font-size:29px;padding:7px 0;border-radius:12px;cursor:pointer;line-height:1.25}
+#rpGrid button:active{background:rgba(255,255,255,.16)}
+#rpGrid .rpEmpty{grid-column:1/-1;color:rgba(255,255,255,.6);font-size:13.5px;text-align:center;padding:22px}
+.row{position:relative;touch-action:pan-y}
+.row .av,.row .bubble{position:relative;z-index:1}
+.swipeHint{position:absolute;left:2px;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;background:rgba(6,32,48,.72);border:1px solid rgba(255,255,255,.35);color:#fdba74;display:grid;place-items:center;opacity:0;transform:scale(.6);pointer-events:none;z-index:0}
+.swipeHint svg{width:19px;height:19px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -923,6 +950,7 @@ header .t span{color:rgba(204,251,241,.75)}
 <button class="sheetBtn danger" id="sheetDelAll" type="button"><svg class="icn"><use href="#i-trash"/></svg>Delete for everyone</button>
 <button class="sheetBtn cancel" id="sheetCancel" type="button">Cancel</button>
 </div></div>
+<div id="reactPicker"><div id="reactPickerCard"><div class="rpHead"><b>Add reaction</b><button id="rpClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></div><input id="rpSearch" placeholder="Search emoji" autocomplete="off" maxlength="40"><div id="rpCats"></div><div id="rpGrid"></div></div></div>
 <div id="fwdPanel"><div id="fwdCard"><h3>Forward to</h3><div id="fwdList"></div><button class="sheetBtn cancel" id="fwdCancel" type="button">Cancel</button></div></div>
 <div id="viewer"><div id="viewerTop"><button id="viewerClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button><b id="viewerName">Photo</b><button id="viewerSave" type="button"><svg class="icn"><use href="#i-download"/></svg>Save</button></div><img id="viewerImg" alt="shared photo"></div>
 
@@ -1856,20 +1884,62 @@ function renderMessage(id,m){
   paintReactions(id,m,rr);
   var meta=document.createElement("span");meta.className="meta";
   meta.innerHTML=fmtTime(m.ts)+(mine?' <span class="tickWrap">'+tickHtml(m)+"</span>":"");
-  b.appendChild(meta);row.appendChild(av);row.appendChild(b);
+  b.appendChild(meta);var swipeHint=document.createElement("div");swipeHint.className="swipeHint";swipeHint.innerHTML=icon("reply");row.appendChild(swipeHint);row.appendChild(av);row.appendChild(b);
   b.addEventListener("contextmenu",function(e){e.preventDefault();openSheet(id)});
-  var pressTimer=0,pressX=0,pressY=0;
+  /* swipe right to reply (WhatsApp style) + long-press sheet */
+  var pressTimer=0,pressX=0,pressY=0,swipeActive=false,swipeDone=false,swipeDead=false,mouseDown=false;
+  function applySwipe(dx){
+    var tx=Math.max(0,Math.min(dx,72));
+    av.style.transition="none";b.style.transition="none";
+    av.style.transform="translateX("+tx+"px)";b.style.transform="translateX("+tx+"px)";
+    var k=Math.min(tx/56,1);
+    swipeHint.style.opacity=k;swipeHint.style.transform="scale("+(0.6+0.4*k)+")";
+    if(tx>=56&&!swipeDone){swipeDone=true;if(navigator.vibrate)navigator.vibrate(15)}
+    if(tx<40)swipeDone=false;
+  }
+  function resetSwipe(trigger){
+    clearTimeout(pressTimer);
+    av.style.transition="transform .18s ease";b.style.transition="transform .18s ease";
+    av.style.transform="";b.style.transform="";
+    swipeHint.style.transition="opacity .18s ease,transform .18s ease";
+    swipeHint.style.opacity=0;swipeHint.style.transform="scale(.6)";
+    setTimeout(function(){av.style.transition="";b.style.transition="";swipeHint.style.transition=""},200);
+    var go=trigger&&swipeDone;
+    swipeActive=false;swipeDone=false;swipeDead=false;mouseDown=false;
+    if(go)startReply(id);
+  }
   b.addEventListener("touchstart",function(e){
-    if(e.target.closest("button,video,.vnWave"))return;
-    var t=e.touches[0];pressX=t.clientX;pressY=t.clientY;
-    pressTimer=setTimeout(function(){openSheet(id)},550);
+    if(e.target.closest("button,video,.vnWave")){swipeDead=true;return}
+    var t=e.touches[0];pressX=t.clientX;pressY=t.clientY;swipeActive=false;swipeDone=false;swipeDead=false;
+    pressTimer=setTimeout(function(){if(!swipeActive)openSheet(id)},550);
   },{passive:true});
   b.addEventListener("touchmove",function(e){
-    var t=e.touches[0];
-    if(Math.abs(t.clientX-pressX)>10||Math.abs(t.clientY-pressY)>10)clearTimeout(pressTimer);
-  },{passive:true});
-  b.addEventListener("touchend",function(){clearTimeout(pressTimer)});
-  b.addEventListener("touchcancel",function(){clearTimeout(pressTimer)});
+    if(swipeDead)return;
+    var t=e.touches[0],dx=t.clientX-pressX,dy=t.clientY-pressY;
+    if(Math.abs(dx)>10||Math.abs(dy)>10)clearTimeout(pressTimer);
+    if(!swipeActive){
+      if(Math.abs(dy)>14&&Math.abs(dy)>=Math.abs(dx)){swipeDead=true;return}
+      if(dx>8&&dx>Math.abs(dy)*1.2)swipeActive=true;else return;
+    }
+    e.preventDefault();applySwipe(dx);
+  },{passive:false});
+  b.addEventListener("touchend",function(){resetSwipe(true)});
+  b.addEventListener("touchcancel",function(){resetSwipe(false)});
+  b.addEventListener("pointerdown",function(e){
+    if(e.pointerType!=="mouse"||e.button!==0)return;
+    if(e.target.closest("button,video,.vnWave,a,input,textarea"))return;
+    pressX=e.clientX;pressY=e.clientY;mouseDown=true;swipeActive=false;swipeDone=false;swipeDead=false;
+  });
+  b.addEventListener("pointermove",function(e){
+    if(!mouseDown||e.pointerType!=="mouse")return;
+    var dx=e.clientX-pressX,dy=e.clientY-pressY;
+    if(!swipeActive){
+      if(dx>8&&dx>Math.abs(dy)*1.2){swipeActive=true;try{b.setPointerCapture(e.pointerId)}catch(err){}}else return;
+    }
+    e.preventDefault();applySwipe(dx);
+  });
+  b.addEventListener("pointerup",function(e){if(e.pointerType==="mouse"&&mouseDown)resetSwipe(true)});
+  b.addEventListener("pointercancel",function(e){if(e.pointerType==="mouse"&&mouseDown)resetSwipe(false)});
   var stick=nearBottom();$("msgs").appendChild(row);if(stick||mine)scrollDown();
 }
 function sysMsg(t,icn){var d=document.createElement("div");d.className="sys";d.innerHTML=icon(icn||"video")+"<span></span>";d.lastChild.textContent=t;$("msgs").appendChild(d);scrollDown()}
@@ -2393,6 +2463,10 @@ function buildSheetReactions(id){
     b.onclick=function(){closeSheet();setReaction(id,e)};
     box.appendChild(b);
   });
+  var plus=document.createElement("button");plus.type="button";plus.className="addReact";
+  plus.textContent="+";plus.title="Add emoji";plus.setAttribute("aria-label","Add emoji");
+  plus.onclick=function(){openReactPicker(id)};
+  box.appendChild(plus);
 }
 async function setReaction(id,emoji){
   try{
@@ -2406,6 +2480,62 @@ async function setReaction(id,emoji){
     m.reactions=r;allMsgs.set(id,m);paintReactions(id,m);
   }catch(e){toast("Could not react — check your internet connection and try again.")}
 }
+
+/* add-emoji reaction picker: full emoji set, WhatsApp style */
+var reactPickId=null,rpCatIdx=1;
+function closeReactPicker(){$("reactPicker").classList.remove("show");reactPickId=null}
+function rpPick(e){
+  var id=reactPickId;if(!id)return;
+  var out=e;
+  if(emojiTone&&EMOJI_TONE_BASES.has(e)){
+    var zwj=e.indexOf("\u200d");
+    out=zwj>0?e.slice(0,zwj)+emojiTone+e.slice(zwj):e+emojiTone;
+  }
+  var r=emojiRecent().filter(function(x){return x!==out});r.unshift(out);r=r.slice(0,48);
+  try{localStorage.setItem("moontalkRecentEmoji",JSON.stringify(r))}catch(err){}
+  closeReactPicker();setReaction(id,out);
+}
+function rpRender(list){
+  var g=$("rpGrid");g.innerHTML="";
+  if(!list.length){g.innerHTML='<div class="rpEmpty">No emoji found</div>';return}
+  var frag=document.createDocumentFragment();
+  list.forEach(function(item){
+    var sp=item.indexOf(" "),e=sp>0?item.slice(0,sp):item,nm=sp>0?item.slice(sp+1):"";
+    var b=document.createElement("button");b.type="button";b.textContent=e;b.title=nm;
+    b.onclick=function(){rpPick(e)};frag.appendChild(b);
+  });
+  g.appendChild(frag);g.scrollTop=0;
+}
+function rpShowCat(i){
+  rpCatIdx=i;
+  document.querySelectorAll("#rpCats button").forEach(function(x,j){x.classList.toggle("on",j===i)});
+  if(i===0){rpRender(emojiRecent());return}
+  var c=EMOJI_CATS[i-1];rpRender(c[2].split("|"));
+}
+function openReactPicker(id){
+  reactPickId=id;closeSheet();reactPickId=id;
+  var catsEl=$("rpCats");
+  if(!catsEl.children.length){
+    var all=[["Recent","🕘"]].concat(EMOJI_CATS.map(function(c){return[c[0],c[1]]}));
+    all.forEach(function(c,i){
+      var b=document.createElement("button");b.type="button";b.textContent=c[1]+" "+c[0];
+      b.onclick=function(){$("rpSearch").value="";rpShowCat(i)};catsEl.appendChild(b);
+    });
+  }
+  $("rpSearch").value="";
+  rpShowCat(1);
+  $("reactPicker").classList.add("show");
+}
+$("rpClose").onclick=closeReactPicker;
+$("reactPicker").addEventListener("click",function(e){if(e.target===$("reactPicker"))closeReactPicker()});
+$("rpSearch").addEventListener("input",function(){
+  var q=this.value.trim().toLowerCase();
+  if(!q){rpShowCat(rpCatIdx);return}
+  var out=[];
+  EMOJI_CATS.forEach(function(c){c[2].split("|").forEach(function(item){
+    if(item.toLowerCase().indexOf(q)>-1&&out.length<300)out.push(item)})});
+  rpRender(out);
+});
 /* forward */
 var fwdId=null;
 $("sheetForward").onclick=function(){var id=sheetId;closeSheet();if(id)openForward(id)};
