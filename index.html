@@ -486,6 +486,43 @@ body.adminListMode #alFab{display:grid}
 .alSub2 .alItem{padding:13px 20px 13px 59px;font-size:15px;color:#d1d7db}
 .alFoot{margin-top:auto;padding:16px 20px;font-size:12px;color:#8f87b8;border-top:1px solid rgba(255,255,255,.08)}
 .alDanger{color:#f15c6d}.alDanger svg{color:#f15c6d}
+
+/* reply / forward / reaction / search / typing / voice speed */
+#members.typing{color:#25d366;font-weight:700}
+.quoteBox{display:block;background:rgba(0,0,0,.22);border-left:3px solid #00a884;border-radius:6px;padding:5px 8px;margin:2px 0 5px;cursor:pointer;max-width:100%}
+.quoteBox b{display:block;font-size:12px;color:#7ee2b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quoteBox span{display:block;font-size:13px;color:rgba(233,237,239,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.fwdLbl{display:block;font-size:11.5px;font-style:italic;color:rgba(233,237,239,.6);margin:1px 0 3px}
+.reactRow{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.reactRow:empty{display:none}
+.reactChip{border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:#e9edef;border-radius:999px;padding:1px 7px;font-size:13px;cursor:pointer;font-family:inherit;line-height:1.5}
+.reactChip.mine{border-color:#00a884;background:rgba(0,168,132,.25)}
+.reactChip small{font-size:11px;color:#aebac1;margin-left:2px}
+#sheetReact{display:flex;justify-content:space-between;padding:2px 8px 8px}
+#sheetReact button{border:none;background:#1f2c34;width:46px;height:46px;border-radius:50%;font-size:24px;cursor:pointer}
+#sheetReact button.on{outline:2px solid #00a884}
+#replyBar{display:none;align-items:center;gap:10px;background:#1f2c34;border-left:3px solid #00a884;border-radius:10px;padding:8px 12px;margin:0 8px 6px;color:#e9edef}
+#replyBar.show{display:flex}
+#replyBar .rbMid{flex:1;min-width:0}
+#replyBar b{display:block;font-size:12.5px;color:#7ee2b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#replyBar span{display:block;font-size:13.5px;color:#aebac1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#replyCancel{border:none;background:none;color:#aebac1;font-size:20px;cursor:pointer;padding:4px}
+#chatSearchBar{display:none;align-items:center;gap:6px;background:#1f2c34;padding:8px 10px;border-bottom:1px solid #222d34}
+#chatSearchBar.show{display:flex}
+#chatSearchInput{flex:1;min-width:0;background:#2a3942;border:none;border-radius:999px;color:#e9edef;padding:9px 14px;font-size:14.5px;outline:none;font-family:inherit}
+#chatSearchCount{color:#8696a0;font-size:12.5px;white-space:nowrap;min-width:44px;text-align:center}
+.csBtn{border:none;background:none;color:#aebac1;font-size:18px;cursor:pointer;padding:6px;font-family:inherit}
+.row.searchHit .bubble{outline:2px solid #f7c948}
+.row.flash .bubble{outline:2px solid #00a884;transition:outline .3s}
+.vnSpeed{border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#e9edef;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;flex:none}
+#fwdPanel{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#fwdPanel.show{display:flex}
+#fwdCard{background:#111b21;color:#e9edef;width:min(520px,100%);max-height:72vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 10px calc(14px + env(safe-area-inset-bottom))}
+#fwdCard h3{margin:2px 8px 10px;font-size:16px}
+.fwdRow{display:flex;align-items:center;gap:12px;width:100%;border:none;background:none;color:#e9edef;padding:11px 10px;font-size:15.5px;font-weight:600;cursor:pointer;text-align:left;font-family:inherit;border-radius:12px}
+.fwdRow:active{background:#1f2c34}
+.fwdRow .fav{width:42px;height:42px;border-radius:50%;background:#2a3942;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.fwdRow .fav img{width:100%;height:100%;object-fit:cover}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -517,6 +554,9 @@ body.adminListMode #alFab{display:grid}
 <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 3.5 3.5L16 13l4.5 4.5"/></symbol>
 <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+<symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a7 7 0 0 1 7 7v1"/></symbol>
+<symbol id="i-forward" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12h-9a7 7 0 0 0-7 7v1"/></symbol>
 <symbol id="i-tick" viewBox="0 0 24 16"><path d="M1.5 9.5L6 13.5 14.5 3M9.5 12.8l1.6 1.4L20 3.5"/></symbol>
 <symbol id="i-tick1" viewBox="0 0 24 16"><path d="M4 9.5L9.5 13.5 19 3"/></symbol>
 </defs></svg>
@@ -538,10 +578,12 @@ body.adminListMode #alFab{display:grid}
     <button id="backBtn" type="button" title="Back to chats"><svg class="icn"><use href="#i-back"/></svg></button>
     <div id="myDp" title="DP"><svg class="icn"><use href="#i-user"/></svg></div>
     <div class="t"><b id="chatTitle">Moontalk</b><span id="members">Password protected</span></div>
+    <button class="ic" id="chatSearchBtn" type="button" title="Search in chat"><svg class="icn"><use href="#i-search"/></svg></button>
     <button class="ic" id="videoBtn" type="button" title="Video call"><svg class="icn"><use href="#i-video"/></svg></button><button class="ic" id="voiceBtn" type="button" title="Voice call"><svg class="icn"><use href="#i-phone"/></svg></button>
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
     <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
   </header>
+  <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Search in this chat" autocomplete="off" maxlength="60"><span id="chatSearchCount"></span><button class="csBtn" id="chatSearchPrev" type="button" title="Previous">↑</button><button class="csBtn" id="chatSearchNext" type="button" title="Next">↓</button><button class="csBtn" id="chatSearchClose" type="button" title="Close search">✕</button></div>
   <div id="chatList">
     <div class="alTop"><button id="alMenuBtn" type="button" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div class="alBrand">Moontalk</div></div>
     <section class="alProfile">
@@ -594,6 +636,7 @@ body.adminListMode #alFab{display:grid}
       <div class="grid gif" id="gridGif"></div>
     </div>
   </div>
+  <div id="replyBar"><div class="rbMid"><b id="replyName"></b><span id="replyText"></span></div><button id="replyCancel" type="button" title="Cancel reply">✕</button></div>
   <div id="recBar"><div id="recDot"></div><canvas id="recCanvas"></canvas><div id="recTime">0:00</div><button id="recStop" type="button" title="Stop and send"><svg class="icn"><use href="#i-stop"/></svg></button></div>
   <div id="bar">
     <div id="inputWrap">
@@ -657,11 +700,15 @@ body.adminListMode #alFab{display:grid}
 <input id="wallInput" type="file" accept="image/*" hidden>
 </div></div>
 <div id="sheet"><div id="sheetCard"><div class="grab"></div>
+<div id="sheetReact"></div>
+<button class="sheetBtn" id="sheetReply" type="button"><svg class="icn"><use href="#i-reply"/></svg>Reply</button>
+<button class="sheetBtn" id="sheetForward" type="button"><svg class="icn"><use href="#i-forward"/></svg>Forward</button>
 <button class="sheetBtn" id="sheetSave" type="button"><svg class="icn"><use href="#i-download"/></svg>Save / Download</button>
 <button class="sheetBtn danger" id="sheetDelMe" type="button"><svg class="icn"><use href="#i-trash"/></svg>Delete for me</button>
 <button class="sheetBtn danger" id="sheetDelAll" type="button"><svg class="icn"><use href="#i-trash"/></svg>Delete for everyone</button>
 <button class="sheetBtn cancel" id="sheetCancel" type="button">Cancel</button>
 </div></div>
+<div id="fwdPanel"><div id="fwdCard"><h3>Forward to</h3><div id="fwdList"></div><button class="sheetBtn cancel" id="fwdCancel" type="button">Cancel</button></div></div>
 <div id="viewer"><div id="viewerTop"><button id="viewerClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button><b id="viewerName">Photo</b><button id="viewerSave" type="button"><svg class="icn"><use href="#i-download"/></svg>Save</button></div><img id="viewerImg" alt="shared photo"></div>
 <div id="toast"></div>
 <script>
@@ -971,7 +1018,7 @@ async function sendPresence(online){
     await ensureDb();
     await FB.setDoc(FB.doc(msgsCol,presenceDocId()),{
       kind:"user-presence",nameLower:userKey(myName),userName:myName,uid:myUid,
-      isAdmin:!!isAdmin,online:!!online,lastSeen:Date.now(),ts:FB.serverTimestamp()
+      isAdmin:!!isAdmin,online:!!online,lastSeen:Date.now(),typingRoom:(online&&typingState)?currentRoom:"",typingAt:(online&&typingState)?Date.now():0,ts:FB.serverTimestamp()
     },{merge:true});
   }catch(e){}
 }
@@ -1013,7 +1060,9 @@ function refreshPresenceUI(){
   if(!entered)return;
   if(isAdmin&&!currentRoom){renderChatList();return}
   if(currentRoom){
-    $("members").textContent=isAdmin?lastSeenText(userKey(currentRoomName)):adminPresenceText();
+    var typing=otherTyping();
+    $("members").textContent=typing?"typing...":(isAdmin?lastSeenText(userKey(currentRoomName)):adminPresenceText());
+    $("members").classList.toggle("typing",!!typing);
   }
 }
 function logOff(){
@@ -1046,6 +1095,8 @@ function setChatChrome(inRoom){
   $("bar").style.display=inRoom?"flex":"none";
   if(!inRoom)$("panel").style.display="none";
   $("videoBtn").style.display=inRoom?"flex":"none";
+  $("chatSearchBtn").style.display=inRoom?"flex":"none";
+  if(!inRoom){closeChatSearch();cancelReply()}
   $("voiceBtn").style.display=inRoom?"flex":"none";
   $("backBtn").style.display=(inRoom&&isAdmin)?"block":"none";
   $("clearChatBtn").style.display=(isAdmin&&inRoom)?"flex":"none";
@@ -1063,7 +1114,7 @@ function openRoom(ownerName,focus){
   loadRoomWallpaper(ownerName);
   $("chatTitle").textContent=isAdmin?ownerName:"Moontalk";
   setHeaderDp();
-  $("members").textContent=isAdmin?lastSeenText(userKey(ownerName)):adminPresenceText();
+  refreshPresenceUI();
   setChatChrome(true);
   renderRoomMessages();
   markRoomRead();
@@ -1222,7 +1273,10 @@ function buildVoiceNote(slot,st){
   for(var i=0;i<36;i++){var b=document.createElement("i");b.style.height=(5+Math.abs(Math.sin(i*1.7))*13)+"px";wave.appendChild(b);bars.push(b)}
   var time=document.createElement("span");time.className="vnTime";time.textContent="0:00";
   var au=document.createElement("audio");au.preload="metadata";au.src=st.url;
-  wrap.appendChild(btn);wrap.appendChild(wave);wrap.appendChild(time);wrap.appendChild(au);
+  var spd=document.createElement("button");spd.type="button";spd.className="vnSpeed";spd.title="Playback speed";spd.textContent="1x";
+  var speeds=[1,1.5,2],spdIdx=0;
+  spd.onclick=function(e){e.stopPropagation();spdIdx=(spdIdx+1)%speeds.length;au.playbackRate=speeds[spdIdx];spd.textContent=speeds[spdIdx]+"x"};
+  wrap.appendChild(btn);wrap.appendChild(wave);wrap.appendChild(time);wrap.appendChild(spd);wrap.appendChild(au);
   slot.appendChild(wrap);
   var dur=0;
   function paint(){
@@ -1298,8 +1352,8 @@ function canDelete(){return !!isAdmin}
 function openSheet(id){
   var meta=msgMeta.get(id)||{};
   var hasSave=!!(meta.kind&&meta.kind!=="text");
-  if(!isAdmin&&!hasSave)return; /* normal user-ku text/emoji/sticker-la options-e illa */
   sheetId=id;
+  buildSheetReactions(id);
   $("sheetSave").style.display=hasSave?"flex":"none";
   $("sheetDelMe").style.display=canDelete()?"flex":"none";
   $("sheetDelAll").style.display=canDelete()?"flex":"none";
@@ -1435,13 +1489,20 @@ function renderMessage(id,m){
   b.className="bubble"+(m.sticker?" sticker":"")+((m.kind&&m.kind!=="text")?" media":"");
   var nmRow=document.createElement("div");nmRow.className="nmRow";
   var nm=document.createElement("div");nm.className="nm";nm.style.color=nameColor(m.name);nm.textContent=m.name||"Guest";nmRow.appendChild(nm);
-  if(isAdmin||(m.kind&&m.kind!=="text")){
+  if(true){
     var menuBtn=document.createElement("button");menuBtn.type="button";menuBtn.className="msgMenu";menuBtn.title="Options";
     menuBtn.innerHTML=icon("chev");
     menuBtn.onclick=function(e){e.stopPropagation();openSheet(id)};
     nmRow.appendChild(menuBtn);
   }
   b.appendChild(nmRow);
+  if(m.forwarded){var fl=document.createElement("span");fl.className="fwdLbl";fl.textContent="Forwarded";b.appendChild(fl)}
+  if(m.replyTo){var qb=document.createElement("div");qb.className="quoteBox";
+    var qbn=document.createElement("b");qbn.textContent=m.replyTo.name||"";
+    var qbt=document.createElement("span");qbt.textContent=m.replyTo.text||"";
+    qb.appendChild(qbn);qb.appendChild(qbt);
+    qb.onclick=function(e){e.stopPropagation();jumpToMsg(m.replyTo.id)};
+    b.appendChild(qb)}
   if(m.kind==="text"){
     if(m.gif){var g=document.createElement("span");g.className="gifBig";g.textContent=m.text||"";b.appendChild(g);
       if(m.label){var l=document.createElement("span");l.className="gifLbl";l.textContent="GIF · "+m.label;b.appendChild(l)}}
@@ -1460,6 +1521,8 @@ function renderMessage(id,m){
       tryAssemble(id);
     }
   }
+  var rr=document.createElement("div");rr.className="reactRow";rr.dataset.react=id;b.appendChild(rr);
+  paintReactions(id,m,rr);
   var meta=document.createElement("span");meta.className="meta";
   meta.innerHTML=fmtTime(m.ts)+(mine?' <span class="tickWrap">'+tickHtml(m)+"</span>":"");
   b.appendChild(meta);row.appendChild(av);row.appendChild(b);
@@ -1494,7 +1557,7 @@ async function startListening(){
         if(mm.kind==="room-wallpaper"){
           if(mm.room&&mm.room===currentRoom&&(!roomWallKnown||(mm.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(mm.wallpaper,mm.updatedAt,ch.doc.id);
           return}
-        if(allMsgs.has(ch.doc.id)){allMsgs.set(ch.doc.id,mm);refreshTick(ch.doc.id,mm)}
+        if(allMsgs.has(ch.doc.id)){allMsgs.set(ch.doc.id,mm);refreshTick(ch.doc.id,mm);paintReactions(ch.doc.id,mm)}
         return;
       }
       if(ch.type!=="added")return;
@@ -1643,17 +1706,19 @@ $("createUserBtn").onclick=async function(){
   }catch(e){toast("Could not create the user — check your internet connection and try again.")}
   finally{btn.disabled=false}
 };
-async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=userKey(myName);if(myDp)obj.dp=myDp;if(obj.kind!=="gif-config"&&currentRoom)obj.room=currentRoom;obj.ts=FB.serverTimestamp();return FB.addDoc(msgsCol,obj)}
+async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=userKey(myName);if(myDp)obj.dp=myDp;if(obj.kind!=="gif-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();return FB.addDoc(msgsCol,obj)}
 async function sendTextMsg(text,extra){
   if(!currentRoom){toast("Open a chat first");throw new Error("no-room")}
   var o={kind:"text",text:text};if(extra)for(var k in extra)o[k]=extra[k];
-  try{await postDoc(o)}catch(e){toast("Send failed — check your internet connection and try again.");throw e}
+  if(replyTarget&&!o.replyTo)o.replyTo=replyTarget;
+  try{await postDoc(o);cancelReply()}catch(e){toast("Send failed — check your internet connection and try again.");throw e}
 }
-function sendText(){var t=$("textBox").value.trim();if(!t)return;$("textBox").value="";$("textBox").style.height="auto";
+function sendText(){var t=$("textBox").value.trim();if(!t)return;stopTyping();$("textBox").value="";$("textBox").style.height="auto";
   sendTextMsg(t).catch(function(){$("textBox").value=t})}
 $("sendBtn").onclick=sendText;
 $("textBox").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendText()}});
-$("textBox").addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(100,this.scrollHeight)+"px"});
+$("textBox").addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(100,this.scrollHeight)+"px";noteTyping()});
+$("textBox").addEventListener("blur",function(){stopTyping()});
 var EMOJI_CATS=[["Smileys","😀","😀 grinning face|😃 grinning face with big eyes|😄 grinning face with smiling eyes|😁 beaming face with smiling eyes|😆 grinning squinting face|😅 grinning face with sweat|🤣 rolling on the floor laughing|😂 face with tears of joy|🙂 slightly smiling face|🙃 upside-down face|🫠 melting face|😉 winking face|😊 smiling face with smiling eyes|😇 smiling face with halo|🥰 smiling face with hearts|😍 smiling face with heart-eyes|🤩 star-struck|😘 face blowing a kiss|😗 kissing face|☺️ smiling face|😚 kissing face with closed eyes|😙 kissing face with smiling eyes|🥲 smiling face with tear|😋 face savoring food|😛 face with tongue|😜 winking face with tongue|🤪 zany face|😝 squinting face with tongue|🤑 money-mouth face|🤗 smiling face with open hands|🤭 face with hand over mouth|🫢 face with open eyes and hand over mouth|🫣 face with peeking eye|🤫 shushing face|🤔 thinking face|🫡 saluting face|🤐 zipper-mouth face|🤨 face with raised eyebrow|😐 neutral face|😑 expressionless face|😶 face without mouth|🫥 dotted line face|😶‍🌫️ face in clouds|😏 smirking face|😒 unamused face|🙄 face with rolling eyes|😬 grimacing face|😮‍💨 face exhaling|🤥 lying face|🫨 shaking face|🙂‍↔️ head shaking horizontally|🙂‍↕️ head shaking vertically|😌 relieved face|😔 pensive face|😪 sleepy face|🤤 drooling face|😴 sleeping face|😷 face with medical mask|🤒 face with thermometer|🤕 face with head-bandage|🤢 nauseated face|🤮 face vomiting|🤧 sneezing face|🥵 hot face|🥶 cold face|🥴 woozy face|😵 face with crossed-out eyes|😵‍💫 face with spiral eyes|🤯 exploding head|🤠 cowboy hat face|🥳 partying face|🥸 disguised face|😎 smiling face with sunglasses|🤓 nerd face|🧐 face with monocle|😕 confused face|🫤 face with diagonal mouth|😟 worried face|🙁 slightly frowning face|☹️ frowning face|😮 face with open mouth|😯 hushed face|😲 astonished face|😳 flushed face|🥺 pleading face|🥹 face holding back tears|😦 frowning face with open mouth|😧 anguished face|😨 fearful face|😰 anxious face with sweat|😥 sad but relieved face|😢 crying face|😭 loudly crying face|😱 face screaming in fear|😖 confounded face|😣 persevering face|😞 disappointed face|😓 downcast face with sweat|😩 weary face|😫 tired face|🥱 yawning face|😤 face with steam from nose|😡 enraged face|😠 angry face|🤬 face with symbols on mouth|😈 smiling face with horns|👿 angry face with horns|💀 skull|☠️ skull and crossbones|💩 pile of poo|🤡 clown face|👹 ogre|👺 goblin|👻 ghost|👽 alien|👾 alien monster|🤖 robot|😺 grinning cat|😸 grinning cat with smiling eyes|😹 cat with tears of joy|😻 smiling cat with heart-eyes|😼 cat with wry smile|😽 kissing cat|🙀 weary cat|😿 crying cat|😾 pouting cat|🙈 see-no-evil monkey|🙉 hear-no-evil monkey|🙊 speak-no-evil monkey|💌 love letter|💘 heart with arrow|💝 heart with ribbon|💖 sparkling heart|💗 growing heart|💓 beating heart|💞 revolving hearts|💕 two hearts|💟 heart decoration|❣️ heart exclamation|💔 broken heart|❤️‍🔥 heart on fire|❤️‍🩹 mending heart|❤️ red heart|🩷 pink heart|🧡 orange heart|💛 yellow heart|💚 green heart|💙 blue heart|🩵 light blue heart|💜 purple heart|🤎 brown heart|🖤 black heart|🩶 grey heart|🤍 white heart|💋 kiss mark|💯 hundred points|💢 anger symbol|💥 collision|💫 dizzy|💦 sweat droplets|💨 dashing away|🕳️ hole|💬 speech balloon|👁️‍🗨️ eye in speech bubble|🗨️ left speech bubble|🗯️ right anger bubble|💭 thought balloon|💤 ZZZ"],["People","👋","👋 waving hand|🤚 raised back of hand|🖐️ hand with fingers splayed|✋ raised hand|🖖 vulcan salute|🫱 rightwards hand|🫲 leftwards hand|🫳 palm down hand|🫴 palm up hand|🫷 leftwards pushing hand|🫸 rightwards pushing hand|👌 OK hand|🤌 pinched fingers|🤏 pinching hand|✌️ victory hand|🤞 crossed fingers|🫰 hand with index finger and thumb crossed|🤟 love-you gesture|🤘 sign of the horns|🤙 call me hand|👈 backhand index pointing left|👉 backhand index pointing right|👆 backhand index pointing up|🖕 middle finger|👇 backhand index pointing down|☝️ index pointing up|🫵 index pointing at the viewer|👍 thumbs up|👎 thumbs down|✊ raised fist|👊 oncoming fist|🤛 left-facing fist|🤜 right-facing fist|👏 clapping hands|🙌 raising hands|🫶 heart hands|👐 open hands|🤲 palms up together|🤝 handshake|🙏 folded hands|✍️ writing hand|💅 nail polish|🤳 selfie|💪 flexed biceps|🦾 mechanical arm|🦿 mechanical leg|🦵 leg|🦶 foot|👂 ear|🦻 ear with hearing aid|👃 nose|🧠 brain|🫀 anatomical heart|🫁 lungs|🦷 tooth|🦴 bone|👀 eyes|👁️ eye|👅 tongue|👄 mouth|🫦 biting lip|👶 baby|🧒 child|👦 boy|👧 girl|🧑 person|👱 person: blond hair|👨 man|🧔 person: beard|🧔‍♂️ man: beard|🧔‍♀️ woman: beard|👨‍🦰 man: red hair|👨‍🦱 man: curly hair|👨‍🦳 man: white hair|👨‍🦲 man: bald|👩 woman|👩‍🦰 woman: red hair|🧑‍🦰 person: red hair|👩‍🦱 woman: curly hair|🧑‍🦱 person: curly hair|👩‍🦳 woman: white hair|🧑‍🦳 person: white hair|👩‍🦲 woman: bald|🧑‍🦲 person: bald|👱‍♀️ woman: blond hair|👱‍♂️ man: blond hair|🧓 older person|👴 old man|👵 old woman|🙍 person frowning|🙍‍♂️ man frowning|🙍‍♀️ woman frowning|🙎 person pouting|🙎‍♂️ man pouting|🙎‍♀️ woman pouting|🙅 person gesturing NO|🙅‍♂️ man gesturing NO|🙅‍♀️ woman gesturing NO|🙆 person gesturing OK|🙆‍♂️ man gesturing OK|🙆‍♀️ woman gesturing OK|💁 person tipping hand|💁‍♂️ man tipping hand|💁‍♀️ woman tipping hand|🙋 person raising hand|🙋‍♂️ man raising hand|🙋‍♀️ woman raising hand|🧏 deaf person|🧏‍♂️ deaf man|🧏‍♀️ deaf woman|🙇 person bowing|🙇‍♂️ man bowing|🙇‍♀️ woman bowing|🤦 person facepalming|🤦‍♂️ man facepalming|🤦‍♀️ woman facepalming|🤷 person shrugging|🤷‍♂️ man shrugging|🤷‍♀️ woman shrugging|🧑‍⚕️ health worker|👨‍⚕️ man health worker|👩‍⚕️ woman health worker|🧑‍🎓 student|👨‍🎓 man student|👩‍🎓 woman student|🧑‍🏫 teacher|👨‍🏫 man teacher|👩‍🏫 woman teacher|🧑‍⚖️ judge|👨‍⚖️ man judge|👩‍⚖️ woman judge|🧑‍🌾 farmer|👨‍🌾 man farmer|👩‍🌾 woman farmer|🧑‍🍳 cook|👨‍🍳 man cook|👩‍🍳 woman cook|🧑‍🔧 mechanic|👨‍🔧 man mechanic|👩‍🔧 woman mechanic|🧑‍🏭 factory worker|👨‍🏭 man factory worker|👩‍🏭 woman factory worker|🧑‍💼 office worker|👨‍💼 man office worker|👩‍💼 woman office worker|🧑‍🔬 scientist|👨‍🔬 man scientist|👩‍🔬 woman scientist|🧑‍💻 technologist|👨‍💻 man technologist|👩‍💻 woman technologist|🧑‍🎤 singer|👨‍🎤 man singer|👩‍🎤 woman singer|🧑‍🎨 artist|👨‍🎨 man artist|👩‍🎨 woman artist|🧑‍✈️ pilot|👨‍✈️ man pilot|👩‍✈️ woman pilot|🧑‍🚀 astronaut|👨‍🚀 man astronaut|👩‍🚀 woman astronaut|🧑‍🚒 firefighter|👨‍🚒 man firefighter|👩‍🚒 woman firefighter|👮 police officer|👮‍♂️ man police officer|👮‍♀️ woman police officer|🕵️ detective|🕵️‍♂️ man detective|🕵️‍♀️ woman detective|💂 guard|💂‍♂️ man guard|💂‍♀️ woman guard|🥷 ninja|👷 construction worker|👷‍♂️ man construction worker|👷‍♀️ woman construction worker|🫅 person with crown|🤴 prince|👸 princess|👳 person wearing turban|👳‍♂️ man wearing turban|👳‍♀️ woman wearing turban|👲 person with skullcap|🧕 woman with headscarf|🤵 person in tuxedo|🤵‍♂️ man in tuxedo|🤵‍♀️ woman in tuxedo|👰 person with veil|👰‍♂️ man with veil|👰‍♀️ woman with veil|🤰 pregnant woman|🫃 pregnant man|🫄 pregnant person|🤱 breast-feeding|👩‍🍼 woman feeding baby|👨‍🍼 man feeding baby|🧑‍🍼 person feeding baby|👼 baby angel|🎅 Santa Claus|🤶 Mrs. Claus|🧑‍🎄 mx claus|🦸 superhero|🦸‍♂️ man superhero|🦸‍♀️ woman superhero|🦹 supervillain|🦹‍♂️ man supervillain|🦹‍♀️ woman supervillain|🧙 mage|🧙‍♂️ man mage|🧙‍♀️ woman mage|🧚 fairy|🧚‍♂️ man fairy|🧚‍♀️ woman fairy|🧛 vampire|🧛‍♂️ man vampire|🧛‍♀️ woman vampire|🧜 merperson|🧜‍♂️ merman|🧜‍♀️ mermaid|🧝 elf|🧝‍♂️ man elf|🧝‍♀️ woman elf|🧞 genie|🧞‍♂️ man genie|🧞‍♀️ woman genie|🧟 zombie|🧟‍♂️ man zombie|🧟‍♀️ woman zombie|🧌 troll|💆 person getting massage|💆‍♂️ man getting massage|💆‍♀️ woman getting massage|💇 person getting haircut|💇‍♂️ man getting haircut|💇‍♀️ woman getting haircut|🚶 person walking|🚶‍♂️ man walking|🚶‍♀️ woman walking|🚶‍➡️ person walking facing right|🚶‍♀️‍➡️ woman walking facing right|🚶‍♂️‍➡️ man walking facing right|🧍 person standing|🧍‍♂️ man standing|🧍‍♀️ woman standing|🧎 person kneeling|🧎‍♂️ man kneeling|🧎‍♀️ woman kneeling|🧎‍➡️ person kneeling facing right|🧎‍♀️‍➡️ woman kneeling facing right|🧎‍♂️‍➡️ man kneeling facing right|🧑‍🦯 person with white cane|🧑‍🦯‍➡️ person with white cane facing right|👨‍🦯 man with white cane|👨‍🦯‍➡️ man with white cane facing right|👩‍🦯 woman with white cane|👩‍🦯‍➡️ woman with white cane facing right|🧑‍🦼 person in motorized wheelchair|🧑‍🦼‍➡️ person in motorized wheelchair facing right|👨‍🦼 man in motorized wheelchair|👨‍🦼‍➡️ man in motorized wheelchair facing right|👩‍🦼 woman in motorized wheelchair|👩‍🦼‍➡️ woman in motorized wheelchair facing right|🧑‍🦽 person in manual wheelchair|🧑‍🦽‍➡️ person in manual wheelchair facing right|👨‍🦽 man in manual wheelchair|👨‍🦽‍➡️ man in manual wheelchair facing right|👩‍🦽 woman in manual wheelchair|👩‍🦽‍➡️ woman in manual wheelchair facing right|🏃 person running|🏃‍♂️ man running|🏃‍♀️ woman running|🏃‍➡️ person running facing right|🏃‍♀️‍➡️ woman running facing right|🏃‍♂️‍➡️ man running facing right|💃 woman dancing|🕺 man dancing|🕴️ person in suit levitating|👯 people with bunny ears|👯‍♂️ men with bunny ears|👯‍♀️ women with bunny ears|🧖 person in steamy room|🧖‍♂️ man in steamy room|🧖‍♀️ woman in steamy room|🧗 person climbing|🧗‍♂️ man climbing|🧗‍♀️ woman climbing|🤺 person fencing|🏇 horse racing|⛷️ skier|🏂 snowboarder|🏌️ person golfing|🏌️‍♂️ man golfing|🏌️‍♀️ woman golfing|🏄 person surfing|🏄‍♂️ man surfing|🏄‍♀️ woman surfing|🚣 person rowing boat|🚣‍♂️ man rowing boat|🚣‍♀️ woman rowing boat|🏊 person swimming|🏊‍♂️ man swimming|🏊‍♀️ woman swimming|⛹️ person bouncing ball|⛹️‍♂️ man bouncing ball|⛹️‍♀️ woman bouncing ball|🏋️ person lifting weights|🏋️‍♂️ man lifting weights|🏋️‍♀️ woman lifting weights|🚴 person biking|🚴‍♂️ man biking|🚴‍♀️ woman biking|🚵 person mountain biking|🚵‍♂️ man mountain biking|🚵‍♀️ woman mountain biking|🤸 person cartwheeling|🤸‍♂️ man cartwheeling|🤸‍♀️ woman cartwheeling|🤼 people wrestling|🤼‍♂️ men wrestling|🤼‍♀️ women wrestling|🤽 person playing water polo|🤽‍♂️ man playing water polo|🤽‍♀️ woman playing water polo|🤾 person playing handball|🤾‍♂️ man playing handball|🤾‍♀️ woman playing handball|🤹 person juggling|🤹‍♂️ man juggling|🤹‍♀️ woman juggling|🧘 person in lotus position|🧘‍♂️ man in lotus position|🧘‍♀️ woman in lotus position|🛀 person taking bath|🛌 person in bed|🧑‍🤝‍🧑 people holding hands|👭 women holding hands|👫 woman and man holding hands|👬 men holding hands|💏 kiss|👩‍❤️‍💋‍👨 kiss: woman, man|👨‍❤️‍💋‍👨 kiss: man, man|👩‍❤️‍💋‍👩 kiss: woman, woman|💑 couple with heart|👩‍❤️‍👨 couple with heart: woman, man|👨‍❤️‍👨 couple with heart: man, man|👩‍❤️‍👩 couple with heart: woman, woman|👨‍👩‍👦 family: man, woman, boy|👨‍👩‍👧 family: man, woman, girl|👨‍👩‍👧‍👦 family: man, woman, girl, boy|👨‍👩‍👦‍👦 family: man, woman, boy, boy|👨‍👩‍👧‍👧 family: man, woman, girl, girl|👨‍👨‍👦 family: man, man, boy|👨‍👨‍👧 family: man, man, girl|👨‍👨‍👧‍👦 family: man, man, girl, boy|👨‍👨‍👦‍👦 family: man, man, boy, boy|👨‍👨‍👧‍👧 family: man, man, girl, girl|👩‍👩‍👦 family: woman, woman, boy|👩‍👩‍👧 family: woman, woman, girl|👩‍👩‍👧‍👦 family: woman, woman, girl, boy|👩‍👩‍👦‍👦 family: woman, woman, boy, boy|👩‍👩‍👧‍👧 family: woman, woman, girl, girl|👨‍👦 family: man, boy|👨‍👦‍👦 family: man, boy, boy|👨‍👧 family: man, girl|👨‍👧‍👦 family: man, girl, boy|👨‍👧‍👧 family: man, girl, girl|👩‍👦 family: woman, boy|👩‍👦‍👦 family: woman, boy, boy|👩‍👧 family: woman, girl|👩‍👧‍👦 family: woman, girl, boy|👩‍👧‍👧 family: woman, girl, girl|🗣️ speaking head|👤 bust in silhouette|👥 busts in silhouette|🫂 people hugging|👪 family|🧑‍🧑‍🧒 family: adult, adult, child|🧑‍🧑‍🧒‍🧒 family: adult, adult, child, child|🧑‍🧒 family: adult, child|🧑‍🧒‍🧒 family: adult, child, child|👣 footprints"],["Animals","🐶","🐵 monkey face|🐒 monkey|🦍 gorilla|🦧 orangutan|🐶 dog face|🐕 dog|🦮 guide dog|🐕‍🦺 service dog|🐩 poodle|🐺 wolf|🦊 fox|🦝 raccoon|🐱 cat face|🐈 cat|🐈‍⬛ black cat|🦁 lion|🐯 tiger face|🐅 tiger|🐆 leopard|🐴 horse face|🫎 moose|🫏 donkey|🐎 horse|🦄 unicorn|🦓 zebra|🦌 deer|🦬 bison|🐮 cow face|🐂 ox|🐃 water buffalo|🐄 cow|🐷 pig face|🐖 pig|🐗 boar|🐽 pig nose|🐏 ram|🐑 ewe|🐐 goat|🐪 camel|🐫 two-hump camel|🦙 llama|🦒 giraffe|🐘 elephant|🦣 mammoth|🦏 rhinoceros|🦛 hippopotamus|🐭 mouse face|🐁 mouse|🐀 rat|🐹 hamster|🐰 rabbit face|🐇 rabbit|🐿️ chipmunk|🦫 beaver|🦔 hedgehog|🦇 bat|🐻 bear|🐻‍❄️ polar bear|🐨 koala|🐼 panda|🦥 sloth|🦦 otter|🦨 skunk|🦘 kangaroo|🦡 badger|🐾 paw prints|🦃 turkey|🐔 chicken|🐓 rooster|🐣 hatching chick|🐤 baby chick|🐥 front-facing baby chick|🐦 bird|🐧 penguin|🕊️ dove|🦅 eagle|🦆 duck|🦢 swan|🦉 owl|🦤 dodo|🪶 feather|🦩 flamingo|🦚 peacock|🦜 parrot|🪽 wing|🐦‍⬛ black bird|🪿 goose|🐦‍🔥 phoenix|🐸 frog|🐊 crocodile|🐢 turtle|🦎 lizard|🐍 snake|🐲 dragon face|🐉 dragon|🦕 sauropod|🦖 T-Rex|🐳 spouting whale|🐋 whale|🐬 dolphin|🦭 seal|🐟 fish|🐠 tropical fish|🐡 blowfish|🦈 shark|🐙 octopus|🐚 spiral shell|🪸 coral|🪼 jellyfish|🐌 snail|🦋 butterfly|🐛 bug|🐜 ant|🐝 honeybee|🪲 beetle|🐞 lady beetle|🦗 cricket|🪳 cockroach|🕷️ spider|🕸️ spider web|🦂 scorpion|🦟 mosquito|🪰 fly|🪱 worm|🦠 microbe|💐 bouquet|🌸 cherry blossom|💮 white flower|🪷 lotus|🏵️ rosette|🌹 rose|🥀 wilted flower|🌺 hibiscus|🌻 sunflower|🌼 blossom|🌷 tulip|🪻 hyacinth|🌱 seedling|🪴 potted plant|🌲 evergreen tree|🌳 deciduous tree|🌴 palm tree|🌵 cactus|🌾 sheaf of rice|🌿 herb|☘️ shamrock|🍀 four leaf clover|🍁 maple leaf|🍂 fallen leaf|🍃 leaf fluttering in wind|🪹 empty nest|🪺 nest with eggs|🍄 mushroom"],["Food","🍔","🍇 grapes|🍈 melon|🍉 watermelon|🍊 tangerine|🍋 lemon|🍋‍🟩 lime|🍌 banana|🍍 pineapple|🥭 mango|🍎 red apple|🍏 green apple|🍐 pear|🍑 peach|🍒 cherries|🍓 strawberry|🫐 blueberries|🥝 kiwi fruit|🍅 tomato|🫒 olive|🥥 coconut|🥑 avocado|🍆 eggplant|🥔 potato|🥕 carrot|🌽 ear of corn|🌶️ hot pepper|🫑 bell pepper|🥒 cucumber|🥬 leafy green|🥦 broccoli|🧄 garlic|🧅 onion|🥜 peanuts|🫘 beans|🌰 chestnut|🫚 ginger root|🫛 pea pod|🍄‍🟫 brown mushroom|🍞 bread|🥐 croissant|🥖 baguette bread|🫓 flatbread|🥨 pretzel|🥯 bagel|🥞 pancakes|🧇 waffle|🧀 cheese wedge|🍖 meat on bone|🍗 poultry leg|🥩 cut of meat|🥓 bacon|🍔 hamburger|🍟 french fries|🍕 pizza|🌭 hot dog|🥪 sandwich|🌮 taco|🌯 burrito|🫔 tamale|🥙 stuffed flatbread|🧆 falafel|🥚 egg|🍳 cooking|🥘 shallow pan of food|🍲 pot of food|🫕 fondue|🥣 bowl with spoon|🥗 green salad|🍿 popcorn|🧈 butter|🧂 salt|🥫 canned food|🍱 bento box|🍘 rice cracker|🍙 rice ball|🍚 cooked rice|🍛 curry rice|🍜 steaming bowl|🍝 spaghetti|🍠 roasted sweet potato|🍢 oden|🍣 sushi|🍤 fried shrimp|🍥 fish cake with swirl|🥮 moon cake|🍡 dango|🥟 dumpling|🥠 fortune cookie|🥡 takeout box|🦀 crab|🦞 lobster|🦐 shrimp|🦑 squid|🦪 oyster|🍦 soft ice cream|🍧 shaved ice|🍨 ice cream|🍩 doughnut|🍪 cookie|🎂 birthday cake|🍰 shortcake|🧁 cupcake|🥧 pie|🍫 chocolate bar|🍬 candy|🍭 lollipop|🍮 custard|🍯 honey pot|🍼 baby bottle|🥛 glass of milk|☕ hot beverage|🫖 teapot|🍵 teacup without handle|🍶 sake|🍾 bottle with popping cork|🍷 wine glass|🍸 cocktail glass|🍹 tropical drink|🍺 beer mug|🍻 clinking beer mugs|🥂 clinking glasses|🥃 tumbler glass|🫗 pouring liquid|🥤 cup with straw|🧋 bubble tea|🧃 beverage box|🧉 mate|🧊 ice|🥢 chopsticks|🍽️ fork and knife with plate|🍴 fork and knife|🥄 spoon|🔪 kitchen knife|🫙 jar|🏺 amphora"],["Travel","✈️","🌍 globe showing Europe-Africa|🌎 globe showing Americas|🌏 globe showing Asia-Australia|🌐 globe with meridians|🗺️ world map|🗾 map of Japan|🧭 compass|🏔️ snow-capped mountain|⛰️ mountain|🌋 volcano|🗻 mount fuji|🏕️ camping|🏖️ beach with umbrella|🏜️ desert|🏝️ desert island|🏞️ national park|🏟️ stadium|🏛️ classical building|🏗️ building construction|🧱 brick|🪨 rock|🪵 wood|🛖 hut|🏘️ houses|🏚️ derelict house|🏠 house|🏡 house with garden|🏢 office building|🏣 Japanese post office|🏤 post office|🏥 hospital|🏦 bank|🏨 hotel|🏩 love hotel|🏪 convenience store|🏫 school|🏬 department store|🏭 factory|🏯 Japanese castle|🏰 castle|💒 wedding|🗼 Tokyo tower|🗽 Statue of Liberty|⛪ church|🕌 mosque|🛕 hindu temple|🕍 synagogue|⛩️ shinto shrine|🕋 kaaba|⛲ fountain|⛺ tent|🌁 foggy|🌃 night with stars|🏙️ cityscape|🌄 sunrise over mountains|🌅 sunrise|🌆 cityscape at dusk|🌇 sunset|🌉 bridge at night|♨️ hot springs|🎠 carousel horse|🛝 playground slide|🎡 ferris wheel|🎢 roller coaster|💈 barber pole|🎪 circus tent|🚂 locomotive|🚃 railway car|🚄 high-speed train|🚅 bullet train|🚆 train|🚇 metro|🚈 light rail|🚉 station|🚊 tram|🚝 monorail|🚞 mountain railway|🚋 tram car|🚌 bus|🚍 oncoming bus|🚎 trolleybus|🚐 minibus|🚑 ambulance|🚒 fire engine|🚓 police car|🚔 oncoming police car|🚕 taxi|🚖 oncoming taxi|🚗 automobile|🚘 oncoming automobile|🚙 sport utility vehicle|🛻 pickup truck|🚚 delivery truck|🚛 articulated lorry|🚜 tractor|🏎️ racing car|🏍️ motorcycle|🛵 motor scooter|🦽 manual wheelchair|🦼 motorized wheelchair|🛺 auto rickshaw|🚲 bicycle|🛴 kick scooter|🛹 skateboard|🛼 roller skate|🚏 bus stop|🛣️ motorway|🛤️ railway track|🛢️ oil drum|⛽ fuel pump|🛞 wheel|🚨 police car light|🚥 horizontal traffic light|🚦 vertical traffic light|🛑 stop sign|🚧 construction|⚓ anchor|🛟 ring buoy|⛵ sailboat|🛶 canoe|🚤 speedboat|🛳️ passenger ship|⛴️ ferry|🛥️ motor boat|🚢 ship|✈️ airplane|🛩️ small airplane|🛫 airplane departure|🛬 airplane arrival|🪂 parachute|💺 seat|🚁 helicopter|🚟 suspension railway|🚠 mountain cableway|🚡 aerial tramway|🛰️ satellite|🚀 rocket|🛸 flying saucer|🛎️ bellhop bell|🧳 luggage|⌛ hourglass done|⏳ hourglass not done|⌚ watch|⏰ alarm clock|⏱️ stopwatch|⏲️ timer clock|🕰️ mantelpiece clock|🕛 twelve o’clock|🕧 twelve-thirty|🕐 one o’clock|🕜 one-thirty|🕑 two o’clock|🕝 two-thirty|🕒 three o’clock|🕞 three-thirty|🕓 four o’clock|🕟 four-thirty|🕔 five o’clock|🕠 five-thirty|🕕 six o’clock|🕡 six-thirty|🕖 seven o’clock|🕢 seven-thirty|🕗 eight o’clock|🕣 eight-thirty|🕘 nine o’clock|🕤 nine-thirty|🕙 ten o’clock|🕥 ten-thirty|🕚 eleven o’clock|🕦 eleven-thirty|🌑 new moon|🌒 waxing crescent moon|🌓 first quarter moon|🌔 waxing gibbous moon|🌕 full moon|🌖 waning gibbous moon|🌗 last quarter moon|🌘 waning crescent moon|🌙 crescent moon|🌚 new moon face|🌛 first quarter moon face|🌜 last quarter moon face|🌡️ thermometer|☀️ sun|🌝 full moon face|🌞 sun with face|🪐 ringed planet|⭐ star|🌟 glowing star|🌠 shooting star|🌌 milky way|☁️ cloud|⛅ sun behind cloud|⛈️ cloud with lightning and rain|🌤️ sun behind small cloud|🌥️ sun behind large cloud|🌦️ sun behind rain cloud|🌧️ cloud with rain|🌨️ cloud with snow|🌩️ cloud with lightning|🌪️ tornado|🌫️ fog|🌬️ wind face|🌀 cyclone|🌈 rainbow|🌂 closed umbrella|☂️ umbrella|☔ umbrella with rain drops|⛱️ umbrella on ground|⚡ high voltage|❄️ snowflake|☃️ snowman|⛄ snowman without snow|☄️ comet|🔥 fire|💧 droplet|🌊 water wave"],["Activity","⚽","🎃 jack-o-lantern|🎄 Christmas tree|🎆 fireworks|🎇 sparkler|🧨 firecracker|✨ sparkles|🎈 balloon|🎉 party popper|🎊 confetti ball|🎋 tanabata tree|🎍 pine decoration|🎎 Japanese dolls|🎏 carp streamer|🎐 wind chime|🎑 moon viewing ceremony|🧧 red envelope|🎀 ribbon|🎁 wrapped gift|🎗️ reminder ribbon|🎟️ admission tickets|🎫 ticket|🎖️ military medal|🏆 trophy|🏅 sports medal|🥇 1st place medal|🥈 2nd place medal|🥉 3rd place medal|⚽ soccer ball|⚾ baseball|🥎 softball|🏀 basketball|🏐 volleyball|🏈 american football|🏉 rugby football|🎾 tennis|🥏 flying disc|🎳 bowling|🏏 cricket game|🏑 field hockey|🏒 ice hockey|🥍 lacrosse|🏓 ping pong|🏸 badminton|🥊 boxing glove|🥋 martial arts uniform|🥅 goal net|⛳ flag in hole|⛸️ ice skate|🎣 fishing pole|🤿 diving mask|🎽 running shirt|🎿 skis|🛷 sled|🥌 curling stone|🎯 bullseye|🪀 yo-yo|🪁 kite|🔫 water pistol|🎱 pool 8 ball|🔮 crystal ball|🪄 magic wand|🎮 video game|🕹️ joystick|🎰 slot machine|🎲 game die|🧩 puzzle piece|🧸 teddy bear|🪅 piñata|🪩 mirror ball|🪆 nesting dolls|♠️ spade suit|♥️ heart suit|♦️ diamond suit|♣️ club suit|♟️ chess pawn|🃏 joker|🀄 mahjong red dragon|🎴 flower playing cards|🎭 performing arts|🖼️ framed picture|🎨 artist palette|🧵 thread|🪡 sewing needle|🧶 yarn|🪢 knot"],["Objects","💡","👓 glasses|🕶️ sunglasses|🥽 goggles|🥼 lab coat|🦺 safety vest|👔 necktie|👕 t-shirt|👖 jeans|🧣 scarf|🧤 gloves|🧥 coat|🧦 socks|👗 dress|👘 kimono|🥻 sari|🩱 one-piece swimsuit|🩲 briefs|🩳 shorts|👙 bikini|👚 woman’s clothes|🪭 folding hand fan|👛 purse|👜 handbag|👝 clutch bag|🛍️ shopping bags|🎒 backpack|🩴 thong sandal|👞 man’s shoe|👟 running shoe|🥾 hiking boot|🥿 flat shoe|👠 high-heeled shoe|👡 woman’s sandal|🩰 ballet shoes|👢 woman’s boot|🪮 hair pick|👑 crown|👒 woman’s hat|🎩 top hat|🎓 graduation cap|🧢 billed cap|🪖 military helmet|⛑️ rescue worker’s helmet|📿 prayer beads|💄 lipstick|💍 ring|💎 gem stone|🔇 muted speaker|🔈 speaker low volume|🔉 speaker medium volume|🔊 speaker high volume|📢 loudspeaker|📣 megaphone|📯 postal horn|🔔 bell|🔕 bell with slash|🎼 musical score|🎵 musical note|🎶 musical notes|🎙️ studio microphone|🎚️ level slider|🎛️ control knobs|🎤 microphone|🎧 headphone|📻 radio|🎷 saxophone|🪗 accordion|🎸 guitar|🎹 musical keyboard|🎺 trumpet|🎻 violin|🪕 banjo|🥁 drum|🪘 long drum|🪇 maracas|🪈 flute|📱 mobile phone|📲 mobile phone with arrow|☎️ telephone|📞 telephone receiver|📟 pager|📠 fax machine|🔋 battery|🪫 low battery|🔌 electric plug|💻 laptop|🖥️ desktop computer|🖨️ printer|⌨️ keyboard|🖱️ computer mouse|🖲️ trackball|💽 computer disk|💾 floppy disk|💿 optical disk|📀 dvd|🧮 abacus|🎥 movie camera|🎞️ film frames|📽️ film projector|🎬 clapper board|📺 television|📷 camera|📸 camera with flash|📹 video camera|📼 videocassette|🔍 magnifying glass tilted left|🔎 magnifying glass tilted right|🕯️ candle|💡 light bulb|🔦 flashlight|🏮 red paper lantern|🪔 diya lamp|📔 notebook with decorative cover|📕 closed book|📖 open book|📗 green book|📘 blue book|📙 orange book|📚 books|📓 notebook|📒 ledger|📃 page with curl|📜 scroll|📄 page facing up|📰 newspaper|🗞️ rolled-up newspaper|📑 bookmark tabs|🔖 bookmark|🏷️ label|💰 money bag|🪙 coin|💴 yen banknote|💵 dollar banknote|💶 euro banknote|💷 pound banknote|💸 money with wings|💳 credit card|🧾 receipt|💹 chart increasing with yen|✉️ envelope|📧 e-mail|📨 incoming envelope|📩 envelope with arrow|📤 outbox tray|📥 inbox tray|📦 package|📫 closed mailbox with raised flag|📪 closed mailbox with lowered flag|📬 open mailbox with raised flag|📭 open mailbox with lowered flag|📮 postbox|🗳️ ballot box with ballot|✏️ pencil|✒️ black nib|🖋️ fountain pen|🖊️ pen|🖌️ paintbrush|🖍️ crayon|📝 memo|💼 briefcase|📁 file folder|📂 open file folder|🗂️ card index dividers|📅 calendar|📆 tear-off calendar|🗒️ spiral notepad|🗓️ spiral calendar|📇 card index|📈 chart increasing|📉 chart decreasing|📊 bar chart|📋 clipboard|📌 pushpin|📍 round pushpin|📎 paperclip|🖇️ linked paperclips|📏 straight ruler|📐 triangular ruler|✂️ scissors|🗃️ card file box|🗄️ file cabinet|🗑️ wastebasket|🔒 locked|🔓 unlocked|🔏 locked with pen|🔐 locked with key|🔑 key|🗝️ old key|🔨 hammer|🪓 axe|⛏️ pick|⚒️ hammer and pick|🛠️ hammer and wrench|🗡️ dagger|⚔️ crossed swords|💣 bomb|🪃 boomerang|🏹 bow and arrow|🛡️ shield|🪚 carpentry saw|🔧 wrench|🪛 screwdriver|🔩 nut and bolt|⚙️ gear|🗜️ clamp|⚖️ balance scale|🦯 white cane|🔗 link|⛓️‍💥 broken chain|⛓️ chains|🪝 hook|🧰 toolbox|🧲 magnet|🪜 ladder|⚗️ alembic|🧪 test tube|🧫 petri dish|🧬 dna|🔬 microscope|🔭 telescope|📡 satellite antenna|💉 syringe|🩸 drop of blood|💊 pill|🩹 adhesive bandage|🩼 crutch|🩺 stethoscope|🩻 x-ray|🚪 door|🛗 elevator|🪞 mirror|🪟 window|🛏️ bed|🛋️ couch and lamp|🪑 chair|🚽 toilet|🪠 plunger|🚿 shower|🛁 bathtub|🪤 mouse trap|🪒 razor|🧴 lotion bottle|🧷 safety pin|🧹 broom|🧺 basket|🧻 roll of paper|🪣 bucket|🧼 soap|🫧 bubbles|🪥 toothbrush|🧽 sponge|🧯 fire extinguisher|🛒 shopping cart|🚬 cigarette|⚰️ coffin|🪦 headstone|⚱️ funeral urn|🧿 nazar amulet|🪬 hamsa|🗿 moai|🪧 placard|🪪 identification card"],["Symbols","❤️","🏧 ATM sign|🚮 litter in bin sign|🚰 potable water|♿ wheelchair symbol|🚹 men’s room|🚺 women’s room|🚻 restroom|🚼 baby symbol|🚾 water closet|🛂 passport control|🛃 customs|🛄 baggage claim|🛅 left luggage|⚠️ warning|🚸 children crossing|⛔ no entry|🚫 prohibited|🚳 no bicycles|🚭 no smoking|🚯 no littering|🚱 non-potable water|🚷 no pedestrians|📵 no mobile phones|🔞 no one under eighteen|☢️ radioactive|☣️ biohazard|⬆️ up arrow|↗️ up-right arrow|➡️ right arrow|↘️ down-right arrow|⬇️ down arrow|↙️ down-left arrow|⬅️ left arrow|↖️ up-left arrow|↕️ up-down arrow|↔️ left-right arrow|↩️ right arrow curving left|↪️ left arrow curving right|⤴️ right arrow curving up|⤵️ right arrow curving down|🔃 clockwise vertical arrows|🔄 counterclockwise arrows button|🔙 BACK arrow|🔚 END arrow|🔛 ON! arrow|🔜 SOON arrow|🔝 TOP arrow|🛐 place of worship|⚛️ atom symbol|🕉️ om|✡️ star of David|☸️ wheel of dharma|☯️ yin yang|✝️ latin cross|☦️ orthodox cross|☪️ star and crescent|☮️ peace symbol|🕎 menorah|🔯 dotted six-pointed star|🪯 khanda|♈ Aries|♉ Taurus|♊ Gemini|♋ Cancer|♌ Leo|♍ Virgo|♎ Libra|♏ Scorpio|♐ Sagittarius|♑ Capricorn|♒ Aquarius|♓ Pisces|⛎ Ophiuchus|🔀 shuffle tracks button|🔁 repeat button|🔂 repeat single button|▶️ play button|⏩ fast-forward button|⏭️ next track button|⏯️ play or pause button|◀️ reverse button|⏪ fast reverse button|⏮️ last track button|🔼 upwards button|⏫ fast up button|🔽 downwards button|⏬ fast down button|⏸️ pause button|⏹️ stop button|⏺️ record button|⏏️ eject button|🎦 cinema|🔅 dim button|🔆 bright button|📶 antenna bars|🛜 wireless|📳 vibration mode|📴 mobile phone off|♀️ female sign|♂️ male sign|⚧️ transgender symbol|✖️ multiply|➕ plus|➖ minus|➗ divide|🟰 heavy equals sign|♾️ infinity|‼️ double exclamation mark|⁉️ exclamation question mark|❓ red question mark|❔ white question mark|❕ white exclamation mark|❗ red exclamation mark|〰️ wavy dash|💱 currency exchange|💲 heavy dollar sign|⚕️ medical symbol|♻️ recycling symbol|⚜️ fleur-de-lis|🔱 trident emblem|📛 name badge|🔰 Japanese symbol for beginner|⭕ hollow red circle|✅ check mark button|☑️ check box with check|✔️ check mark|❌ cross mark|❎ cross mark button|➰ curly loop|➿ double curly loop|〽️ part alternation mark|✳️ eight-spoked asterisk|✴️ eight-pointed star|❇️ sparkle|©️ copyright|®️ registered|™️ trade mark|#️⃣ keycap: #|*️⃣ keycap: *|0️⃣ keycap: 0|1️⃣ keycap: 1|2️⃣ keycap: 2|3️⃣ keycap: 3|4️⃣ keycap: 4|5️⃣ keycap: 5|6️⃣ keycap: 6|7️⃣ keycap: 7|8️⃣ keycap: 8|9️⃣ keycap: 9|🔟 keycap: 10|🔠 input latin uppercase|🔡 input latin lowercase|🔢 input numbers|🔣 input symbols|🔤 input latin letters|🅰️ A button (blood type)|🆎 AB button (blood type)|🅱️ B button (blood type)|🆑 CL button|🆒 COOL button|🆓 FREE button|ℹ️ information|🆔 ID button|Ⓜ️ circled M|🆕 NEW button|🆖 NG button|🅾️ O button (blood type)|🆗 OK button|🅿️ P button|🆘 SOS button|🆙 UP! button|🆚 VS button|🈁 Japanese “here” button|🈂️ Japanese “service charge” button|🈷️ Japanese “monthly amount” button|🈶 Japanese “not free of charge” button|🈯 Japanese “reserved” button|🉐 Japanese “bargain” button|🈹 Japanese “discount” button|🈚 Japanese “free of charge” button|🈲 Japanese “prohibited” button|🉑 Japanese “acceptable” button|🈸 Japanese “application” button|🈴 Japanese “passing grade” button|🈳 Japanese “vacancy” button|㊗️ Japanese “congratulations” button|㊙️ Japanese “secret” button|🈺 Japanese “open for business” button|🈵 Japanese “no vacancy” button|🔴 red circle|🟠 orange circle|🟡 yellow circle|🟢 green circle|🔵 blue circle|🟣 purple circle|🟤 brown circle|⚫ black circle|⚪ white circle|🟥 red square|🟧 orange square|🟨 yellow square|🟩 green square|🟦 blue square|🟪 purple square|🟫 brown square|⬛ black large square|⬜ white large square|◼️ black medium square|◻️ white medium square|◾ black medium-small square|◽ white medium-small square|▪️ black small square|▫️ white small square|🔶 large orange diamond|🔷 large blue diamond|🔸 small orange diamond|🔹 small blue diamond|🔺 red triangle pointed up|🔻 red triangle pointed down|💠 diamond with a dot|🔘 radio button|🔳 white square button|🔲 black square button"],["Flags","🏳️","🏁 chequered flag|🚩 triangular flag|🎌 crossed flags|🏴 black flag|🏳️ white flag|🏳️‍🌈 rainbow flag|🏳️‍⚧️ transgender flag|🏴‍☠️ pirate flag|🇦🇨 flag: Ascension Island|🇦🇩 flag: Andorra|🇦🇪 flag: United Arab Emirates|🇦🇫 flag: Afghanistan|🇦🇬 flag: Antigua & Barbuda|🇦🇮 flag: Anguilla|🇦🇱 flag: Albania|🇦🇲 flag: Armenia|🇦🇴 flag: Angola|🇦🇶 flag: Antarctica|🇦🇷 flag: Argentina|🇦🇸 flag: American Samoa|🇦🇹 flag: Austria|🇦🇺 flag: Australia|🇦🇼 flag: Aruba|🇦🇽 flag: Åland Islands|🇦🇿 flag: Azerbaijan|🇧🇦 flag: Bosnia & Herzegovina|🇧🇧 flag: Barbados|🇧🇩 flag: Bangladesh|🇧🇪 flag: Belgium|🇧🇫 flag: Burkina Faso|🇧🇬 flag: Bulgaria|🇧🇭 flag: Bahrain|🇧🇮 flag: Burundi|🇧🇯 flag: Benin|🇧🇱 flag: St. Barthélemy|🇧🇲 flag: Bermuda|🇧🇳 flag: Brunei|🇧🇴 flag: Bolivia|🇧🇶 flag: Caribbean Netherlands|🇧🇷 flag: Brazil|🇧🇸 flag: Bahamas|🇧🇹 flag: Bhutan|🇧🇻 flag: Bouvet Island|🇧🇼 flag: Botswana|🇧🇾 flag: Belarus|🇧🇿 flag: Belize|🇨🇦 flag: Canada|🇨🇨 flag: Cocos (Keeling) Islands|🇨🇩 flag: Congo - Kinshasa|🇨🇫 flag: Central African Republic|🇨🇬 flag: Congo - Brazzaville|🇨🇭 flag: Switzerland|🇨🇮 flag: Côte d’Ivoire|🇨🇰 flag: Cook Islands|🇨🇱 flag: Chile|🇨🇲 flag: Cameroon|🇨🇳 flag: China|🇨🇴 flag: Colombia|🇨🇵 flag: Clipperton Island|🇨🇷 flag: Costa Rica|🇨🇺 flag: Cuba|🇨🇻 flag: Cape Verde|🇨🇼 flag: Curaçao|🇨🇽 flag: Christmas Island|🇨🇾 flag: Cyprus|🇨🇿 flag: Czechia|🇩🇪 flag: Germany|🇩🇬 flag: Diego Garcia|🇩🇯 flag: Djibouti|🇩🇰 flag: Denmark|🇩🇲 flag: Dominica|🇩🇴 flag: Dominican Republic|🇩🇿 flag: Algeria|🇪🇦 flag: Ceuta & Melilla|🇪🇨 flag: Ecuador|🇪🇪 flag: Estonia|🇪🇬 flag: Egypt|🇪🇭 flag: Western Sahara|🇪🇷 flag: Eritrea|🇪🇸 flag: Spain|🇪🇹 flag: Ethiopia|🇪🇺 flag: European Union|🇫🇮 flag: Finland|🇫🇯 flag: Fiji|🇫🇰 flag: Falkland Islands|🇫🇲 flag: Micronesia|🇫🇴 flag: Faroe Islands|🇫🇷 flag: France|🇬🇦 flag: Gabon|🇬🇧 flag: United Kingdom|🇬🇩 flag: Grenada|🇬🇪 flag: Georgia|🇬🇫 flag: French Guiana|🇬🇬 flag: Guernsey|🇬🇭 flag: Ghana|🇬🇮 flag: Gibraltar|🇬🇱 flag: Greenland|🇬🇲 flag: Gambia|🇬🇳 flag: Guinea|🇬🇵 flag: Guadeloupe|🇬🇶 flag: Equatorial Guinea|🇬🇷 flag: Greece|🇬🇸 flag: South Georgia & South Sandwich Islands|🇬🇹 flag: Guatemala|🇬🇺 flag: Guam|🇬🇼 flag: Guinea-Bissau|🇬🇾 flag: Guyana|🇭🇰 flag: Hong Kong SAR China|🇭🇲 flag: Heard & McDonald Islands|🇭🇳 flag: Honduras|🇭🇷 flag: Croatia|🇭🇹 flag: Haiti|🇭🇺 flag: Hungary|🇮🇨 flag: Canary Islands|🇮🇩 flag: Indonesia|🇮🇪 flag: Ireland|🇮🇱 flag: Israel|🇮🇲 flag: Isle of Man|🇮🇳 flag: India|🇮🇴 flag: British Indian Ocean Territory|🇮🇶 flag: Iraq|🇮🇷 flag: Iran|🇮🇸 flag: Iceland|🇮🇹 flag: Italy|🇯🇪 flag: Jersey|🇯🇲 flag: Jamaica|🇯🇴 flag: Jordan|🇯🇵 flag: Japan|🇰🇪 flag: Kenya|🇰🇬 flag: Kyrgyzstan|🇰🇭 flag: Cambodia|🇰🇮 flag: Kiribati|🇰🇲 flag: Comoros|🇰🇳 flag: St. Kitts & Nevis|🇰🇵 flag: North Korea|🇰🇷 flag: South Korea|🇰🇼 flag: Kuwait|🇰🇾 flag: Cayman Islands|🇰🇿 flag: Kazakhstan|🇱🇦 flag: Laos|🇱🇧 flag: Lebanon|🇱🇨 flag: St. Lucia|🇱🇮 flag: Liechtenstein|🇱🇰 flag: Sri Lanka|🇱🇷 flag: Liberia|🇱🇸 flag: Lesotho|🇱🇹 flag: Lithuania|🇱🇺 flag: Luxembourg|🇱🇻 flag: Latvia|🇱🇾 flag: Libya|🇲🇦 flag: Morocco|🇲🇨 flag: Monaco|🇲🇩 flag: Moldova|🇲🇪 flag: Montenegro|🇲🇫 flag: St. Martin|🇲🇬 flag: Madagascar|🇲🇭 flag: Marshall Islands|🇲🇰 flag: North Macedonia|🇲🇱 flag: Mali|🇲🇲 flag: Myanmar (Burma)|🇲🇳 flag: Mongolia|🇲🇴 flag: Macao SAR China|🇲🇵 flag: Northern Mariana Islands|🇲🇶 flag: Martinique|🇲🇷 flag: Mauritania|🇲🇸 flag: Montserrat|🇲🇹 flag: Malta|🇲🇺 flag: Mauritius|🇲🇻 flag: Maldives|🇲🇼 flag: Malawi|🇲🇽 flag: Mexico|🇲🇾 flag: Malaysia|🇲🇿 flag: Mozambique|🇳🇦 flag: Namibia|🇳🇨 flag: New Caledonia|🇳🇪 flag: Niger|🇳🇫 flag: Norfolk Island|🇳🇬 flag: Nigeria|🇳🇮 flag: Nicaragua|🇳🇱 flag: Netherlands|🇳🇴 flag: Norway|🇳🇵 flag: Nepal|🇳🇷 flag: Nauru|🇳🇺 flag: Niue|🇳🇿 flag: New Zealand|🇴🇲 flag: Oman|🇵🇦 flag: Panama|🇵🇪 flag: Peru|🇵🇫 flag: French Polynesia|🇵🇬 flag: Papua New Guinea|🇵🇭 flag: Philippines|🇵🇰 flag: Pakistan|🇵🇱 flag: Poland|🇵🇲 flag: St. Pierre & Miquelon|🇵🇳 flag: Pitcairn Islands|🇵🇷 flag: Puerto Rico|🇵🇸 flag: Palestinian Territories|🇵🇹 flag: Portugal|🇵🇼 flag: Palau|🇵🇾 flag: Paraguay|🇶🇦 flag: Qatar|🇷🇪 flag: Réunion|🇷🇴 flag: Romania|🇷🇸 flag: Serbia|🇷🇺 flag: Russia|🇷🇼 flag: Rwanda|🇸🇦 flag: Saudi Arabia|🇸🇧 flag: Solomon Islands|🇸🇨 flag: Seychelles|🇸🇩 flag: Sudan|🇸🇪 flag: Sweden|🇸🇬 flag: Singapore|🇸🇭 flag: St. Helena|🇸🇮 flag: Slovenia|🇸🇯 flag: Svalbard & Jan Mayen|🇸🇰 flag: Slovakia|🇸🇱 flag: Sierra Leone|🇸🇲 flag: San Marino|🇸🇳 flag: Senegal|🇸🇴 flag: Somalia|🇸🇷 flag: Suriname|🇸🇸 flag: South Sudan|🇸🇹 flag: São Tomé & Príncipe|🇸🇻 flag: El Salvador|🇸🇽 flag: Sint Maarten|🇸🇾 flag: Syria|🇸🇿 flag: Eswatini|🇹🇦 flag: Tristan da Cunha|🇹🇨 flag: Turks & Caicos Islands|🇹🇩 flag: Chad|🇹🇫 flag: French Southern Territories|🇹🇬 flag: Togo|🇹🇭 flag: Thailand|🇹🇯 flag: Tajikistan|🇹🇰 flag: Tokelau|🇹🇱 flag: Timor-Leste|🇹🇲 flag: Turkmenistan|🇹🇳 flag: Tunisia|🇹🇴 flag: Tonga|🇹🇷 flag: Türkiye|🇹🇹 flag: Trinidad & Tobago|🇹🇻 flag: Tuvalu|🇹🇼 flag: Taiwan|🇹🇿 flag: Tanzania|🇺🇦 flag: Ukraine|🇺🇬 flag: Uganda|🇺🇲 flag: U.S. Outlying Islands|🇺🇳 flag: United Nations|🇺🇸 flag: United States|🇺🇾 flag: Uruguay|🇺🇿 flag: Uzbekistan|🇻🇦 flag: Vatican City|🇻🇨 flag: St. Vincent & Grenadines|🇻🇪 flag: Venezuela|🇻🇬 flag: British Virgin Islands|🇻🇮 flag: U.S. Virgin Islands|🇻🇳 flag: Vietnam|🇻🇺 flag: Vanuatu|🇼🇫 flag: Wallis & Futuna|🇼🇸 flag: Samoa|🇽🇰 flag: Kosovo|🇾🇪 flag: Yemen|🇾🇹 flag: Mayotte|🇿🇦 flag: South Africa|🇿🇲 flag: Zambia|🇿🇼 flag: Zimbabwe|🏴󠁧󠁢󠁥󠁮󠁧󠁿 flag: England|🏴󠁧󠁢󠁳󠁣󠁴󠁿 flag: Scotland|🏴󠁧󠁢󠁷󠁬󠁳󠁿 flag: Wales"]];
 var EMOJI_TONE_BASES=new Set("☝ ⛹ ✊ ✋ ✌ ✍ 🎅 🏂 🏃 🏄 🏇 🏊 🏋 🏌 👂 👃 👆 👇 👈 👉 👊 👋 👌 👍 👎 👏 👐 👦 👧 👨 👩 👪 👫 👬 👭 👮 👯 👰 👱 👲 👳 👴 👵 👶 👷 👸 👼 💁 💂 💃 💅 💆 💇 💏 💑 💪 🕴 🕵 🕺 🖐 🖕 🖖 🙅 🙆 🙇 🙋 🙌 🙍 🙎 🙏 🚣 🚴 🚵 🚶 🛀 🛌 🤌 🤏 🤘 🤙 🤚 🤛 🤜 🤝 🤞 🤟 🤦 🤰 🤱 🤲 🤳 🤴 🤵 🤶 🤷 🤸 🤹 🤼 🤽 🤾 🥷 🦵 🦶 🦸 🦹 🦻 🧍 🧎 🧏 🧑 🧒 🧓 🧔 🧕 🧖 🧗 🧘 🧙 🧚 🧛 🧜 🧝 🫃 🫄 🫅 🫰 🫱 🫲 🫳 🫴 🫵 🫶 🫷 🫸".split(" "));
 var STICK="🐶 🐱 🐰 🦁 🐼 🦊 🐸 🐵 🌈 🍕 🎂 🚀 ⚽ 🎸 🏆 💖".split(" ");
@@ -1837,7 +1902,7 @@ async function searchGifs(q){
 async function sendGifUrl(g){
   toast("Sending GIF…");
   try{
-    await postDoc({kind:"gif-url",url:g.url,preview:g.preview,provider:g.provider,title:g.title||""});
+    var go={kind:"gif-url",url:g.url,preview:g.preview,provider:g.provider,title:g.title||""};if(replyTarget)go.replyTo=replyTarget;await postDoc(go);cancelReply();
     $("panel").style.display="none";scrollDown();
   }catch(e){toast("Send failed — check your internet connection and try again.")}
 }
@@ -1882,7 +1947,7 @@ function compressImage(file){return new Promise(function(res,rej){var url=URL.cr
   img.onerror=rej;img.src=url})}
 async function sendMediaB64(kind,mime,b64){
   var total=Math.max(1,Math.ceil(b64.length/CHUNK));
-  var ref=await postDoc({kind:kind,mime:mime,chunks:total});
+  var mo={kind:kind,mime:mime,chunks:total};if(replyTarget)mo.replyTo=replyTarget;var ref=await postDoc(mo);cancelReply();
   for(var i=0;i<total;i++)await FB.addDoc(msgsCol,{kind:"part",partOf:ref.id,idx:i,data:b64.slice(i*CHUNK,(i+1)*CHUNK),room:currentRoom,ts:FB.serverTimestamp()});
 }
 async function handleFile(file){
@@ -1920,6 +1985,207 @@ document.addEventListener("paste",function(e){
   toast(files.some(function(f){return (f.type||"")==="image/gif"||/\.gif$/i.test(f.name||"")})?"GIF pasted — sending…":"Photo pasted — sending…");
   handleFiles(files);
 });
+
+/* ---------- reply / forward / reaction / search / typing ---------- */
+var replyTarget=null;
+function msgPreview(m){
+  if(!m)return "Message";
+  if(m.kind==="text")return m.sticker?"Sticker":(m.gif?"GIF":(m.text||"Message"));
+  if(m.kind==="gif-url"||m.kind==="gif")return "GIF";
+  if(m.kind==="image")return "Photo";
+  if(m.kind==="video")return "Video";
+  if(m.kind==="audio")return "Voice note";
+  return "Message";
+}
+function startReply(id){
+  var m=allMsgs.get(id);if(!m)return;
+  replyTarget={id:id,name:m.name||"",text:msgPreview(m).slice(0,120)};
+  $("replyName").textContent=replyTarget.name;
+  $("replyText").textContent=replyTarget.text;
+  $("replyBar").classList.add("show");
+  $("textBox").focus();
+}
+function cancelReply(){replyTarget=null;var rb=$("replyBar");if(rb)rb.classList.remove("show")}
+$("replyCancel").onclick=cancelReply;
+$("sheetReply").onclick=function(){var id=sheetId;closeSheet();if(id)startReply(id)};
+function jumpToMsg(id){
+  var row=document.querySelector('[data-mid="'+id+'"]');
+  if(!row){toast("Original message is not loaded");return}
+  row.scrollIntoView({behavior:"smooth",block:"center"});
+  row.classList.add("flash");setTimeout(function(){row.classList.remove("flash")},1600);
+}
+/* reactions */
+var REACT_EMOJIS=["❤️","😂","😮","😢","🙏","👍"];
+function paintReactions(id,m,el){
+  el=el||document.querySelector('[data-react="'+id+'"]');
+  if(!el)return;
+  el.innerHTML="";
+  var r=(m&&m.reactions)||{},groups={},order=[];
+  Object.keys(r).forEach(function(k){
+    var e=r[k]&&r[k].emoji;if(!e)return;
+    if(!groups[e]){groups[e]={n:0,mine:false};order.push(e)}
+    groups[e].n++;if(k===userKey(myName))groups[e].mine=true;
+  });
+  order.forEach(function(e){
+    var c=document.createElement("button");c.type="button";
+    c.className="reactChip"+(groups[e].mine?" mine":"");
+    c.innerHTML="";c.textContent=e;
+    if(groups[e].n>1){var sm=document.createElement("small");sm.textContent=groups[e].n;c.appendChild(sm)}
+    c.title="React";
+    c.onclick=function(ev){ev.stopPropagation();openSheet(id)};
+    el.appendChild(c);
+  });
+}
+function buildSheetReactions(id){
+  var box=$("sheetReact");box.innerHTML="";
+  var m=allMsgs.get(id)||{},mine=((m.reactions||{})[userKey(myName)]||{}).emoji||"";
+  REACT_EMOJIS.forEach(function(e){
+    var b=document.createElement("button");b.type="button";b.textContent=e;
+    if(e===mine)b.classList.add("on");
+    b.onclick=function(){closeSheet();setReaction(id,e)};
+    box.appendChild(b);
+  });
+}
+async function setReaction(id,emoji){
+  try{
+    await ensureDb();
+    var m=allMsgs.get(id)||{};
+    var r=Object.assign({},m.reactions||{});
+    var k=userKey(myName);
+    if(r[k]&&r[k].emoji===emoji)delete r[k];
+    else r[k]={emoji:emoji,name:myName};
+    await FB.updateDoc(FB.doc(msgsCol,id),{reactions:r});
+    m.reactions=r;allMsgs.set(id,m);paintReactions(id,m);
+  }catch(e){toast("Could not react — check your internet connection and try again.")}
+}
+/* forward */
+var fwdId=null;
+$("sheetForward").onclick=function(){var id=sheetId;closeSheet();if(id)openForward(id)};
+$("fwdCancel").onclick=function(){$("fwdPanel").classList.remove("show");fwdId=null};
+$("fwdPanel").addEventListener("click",function(e){if(e.target===$("fwdPanel"))$("fwdCancel").click()});
+async function openForward(id){
+  fwdId=id;
+  var list=$("fwdList");list.innerHTML="";
+  function addRow(label,dp,room){
+    var b=document.createElement("button");b.type="button";b.className="fwdRow";
+    var av=document.createElement("span");av.className="fav";av.innerHTML=dpHtml(dp,label);
+    var t=document.createElement("span");t.textContent=label;
+    b.appendChild(av);b.appendChild(t);
+    b.onclick=function(){$("fwdPanel").classList.remove("show");doForward(id,room,label)};
+    list.appendChild(b);
+  }
+  if(isAdmin){
+    var users=knownUsers;
+    if(!users.length){try{users=await fetchUsers();knownUsers=users}catch(e){}}
+    var seen={};
+    users.forEach(function(u){
+      var nl=u.nameLower||userKey(u.userName||"");if(!nl||seen[nl])return;seen[nl]=1;
+      var pr=prefsByName[nl];
+      addRow(u.userName||nl,pr?pr.dp:"",roomIdFor(u.userName||nl));
+    });
+    if(!list.children.length)addRow(currentRoomName||"This chat","",currentRoom);
+  }else{
+    addRow("This chat","",currentRoom);
+  }
+  $("fwdPanel").classList.add("show");
+}
+async function doForward(id,targetRoom,label){
+  var m=allMsgs.get(id);if(!m||!targetRoom)return;
+  toast("Forwarding…");
+  try{
+    var o={kind:m.kind,forwarded:true,room:targetRoom};
+    ["text","sticker","gif","label","url","preview","provider","title","mime","chunks"].forEach(function(k){
+      if(m[k]!==undefined)o[k]=m[k];
+    });
+    var ref=await postDoc(o);
+    if(m.chunks){
+      var parts=await FB.getDocs(FB.query(msgsCol,FB.where("partOf","==",id)));
+      var docs=parts.docs.slice().sort(function(a,b){return (a.data().idx||0)-(b.data().idx||0)});
+      for(var i=0;i<docs.length;i++){
+        var d=docs[i].data();
+        await FB.addDoc(msgsCol,{kind:"part",partOf:ref.id,idx:d.idx,data:d.data,room:targetRoom,ts:FB.serverTimestamp()});
+      }
+    }
+    toast("Forwarded to "+label);
+  }catch(e){toast("Forward failed — check your internet connection and try again.")}
+}
+/* search inside chat */
+var csMatches=[],csIdx=-1;
+function closeChatSearch(){
+  var bar=$("chatSearchBar");if(bar)bar.classList.remove("show");
+  document.querySelectorAll(".row.searchHit").forEach(function(el){el.classList.remove("searchHit")});
+  csMatches=[];csIdx=-1;
+}
+function runChatSearch(){
+  var q=$("chatSearchInput").value.trim().toLowerCase();
+  document.querySelectorAll(".row.searchHit").forEach(function(el){el.classList.remove("searchHit")});
+  csMatches=[];csIdx=-1;
+  if(q){
+    var items=[];
+    allMsgs.forEach(function(m,id){
+      if(m.room!==currentRoom||m.kind!=="text")return;
+      if((m.text||"").toLowerCase().indexOf(q)>-1)items.push([id,tsMs(m.ts)]);
+    });
+    items.sort(function(a,b){return a[1]-b[1]});
+    csMatches=items.map(function(x){return x[0]}).filter(function(id){
+      return !!document.querySelector('[data-mid="'+id+'"]');
+    });
+  }
+  $("chatSearchCount").textContent=q?(csMatches.length?("0 / "+csMatches.length):"No results"):"";
+  if(csMatches.length)csGo(1);
+}
+function csGo(dir){
+  if(!csMatches.length)return;
+  document.querySelectorAll(".row.searchHit").forEach(function(el){el.classList.remove("searchHit")});
+  csIdx=(csIdx+dir+csMatches.length)%csMatches.length;
+  var row=document.querySelector('[data-mid="'+csMatches[csIdx]+'"]');
+  if(row){row.classList.add("searchHit");row.scrollIntoView({behavior:"smooth",block:"center"})}
+  $("chatSearchCount").textContent=(csIdx+1)+" / "+csMatches.length;
+}
+$("chatSearchBtn").onclick=function(){
+  var bar=$("chatSearchBar");
+  if(bar.classList.contains("show")){closeChatSearch();return}
+  bar.classList.add("show");$("chatSearchInput").value="";$("chatSearchCount").textContent="";
+  setTimeout(function(){$("chatSearchInput").focus()},60);
+};
+$("chatSearchInput").addEventListener("input",runChatSearch);
+$("chatSearchInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();csGo(1)}});
+$("chatSearchNext").onclick=function(){csGo(1)};
+$("chatSearchPrev").onclick=function(){csGo(-1)};
+$("chatSearchClose").onclick=closeChatSearch;
+/* typing status */
+var typingState=false,typingTimer=0,typingSentAt=0;
+function noteTyping(){
+  if(!entered||!currentRoom)return;
+  var has=$("textBox").value.trim().length>0;
+  if(!has){stopTyping();return}
+  var was=typingState;typingState=true;
+  if(!was||Date.now()-typingSentAt>2500){typingSentAt=Date.now();sendPresence(true)}
+  clearTimeout(typingTimer);
+  typingTimer=setTimeout(stopTyping,3500);
+}
+function stopTyping(){
+  clearTimeout(typingTimer);
+  if(!typingState)return;
+  typingState=false;
+  if(entered)sendPresence(true);
+}
+function otherTyping(){
+  if(!currentRoom)return false;
+  var found=false;
+  Object.keys(presenceByName).forEach(function(k){
+    var pr=presenceByName[k];
+    if(!pr||pr.uid===myUid)return;
+    if(pr.typingRoom!==currentRoom)return;
+    if(!pr.typingAt||Date.now()-pr.typingAt>6000)return;
+    /* admin sees the room owner typing; user sees an admin typing */
+    if(isAdmin){if(k===userKey(currentRoomName))found=true}
+    else if(pr.isAdmin)found=true;
+  });
+  return found;
+}
+setInterval(function(){if(entered&&currentRoom)refreshPresenceUI()},2000);
+
 /* ---------- voice note ---------- */
 var rec=null,recChunks=[];
 var recViz={ctx:null,src:null,an:null,raf:0,timer:0,levels:[],started:0};
