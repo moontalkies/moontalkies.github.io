@@ -605,8 +605,25 @@ var myDp="",myWall=null,prefsUpdatedAt=0,prefsDocId="",pendingDp=false;
 var roomWallUpdatedAt=0,roomWallDocId="",roomWallKnown=false;
 function userKey(n){return (n||"").trim().toLowerCase()}
 function prefsLocalKey(n){return "moontalkPrefs:"+userKey(n)}
+function dpLocalKey(n){return "moontalkDp:"+userKey(n)}
+function loadSavedDp(n){
+  try{var raw=localStorage.getItem(dpLocalKey(n));if(raw){var o=JSON.parse(raw);if(o&&o.dp)return o}}catch(e){}
+  return null;
+}
+function saveSavedDp(n,dp,updatedAt){
+  if(!n)return;
+  try{localStorage.setItem(dpLocalKey(n),JSON.stringify({dp:dp||"",updatedAt:updatedAt||Date.now()}))}catch(e){}
+}
 function loadLocalPrefs(n){
-  try{var raw=localStorage.getItem(prefsLocalKey(n));if(raw)return JSON.parse(raw)}catch(e){}
+  var pr=null;
+  try{var raw=localStorage.getItem(prefsLocalKey(n));if(raw)pr=JSON.parse(raw)}catch(e){}
+  /* DP is also saved on its own small key, so a big wallpaper photo can
+     never block the DP save; the gate shows it with the remembered name */
+  var sd=loadSavedDp(n);
+  if(sd&&( !pr||(sd.updatedAt||0)>=(pr.updatedAt||0))){
+    pr=pr||{wallpaper:null};pr.dp=sd.dp;pr.updatedAt=Math.max(pr.updatedAt||0,sd.updatedAt||0);
+  }
+  if(pr)return pr;
   /* migrate old single DP for the last-used name */
   if(n&&userKey(n)===userKey(myName)){var old="";try{old=localStorage.getItem("uvChatDp")||""}catch(e){}
     if(old)return {dp:old,wallpaper:null,updatedAt:1}}
@@ -614,6 +631,7 @@ function loadLocalPrefs(n){
 }
 function saveLocalPrefs(){
   if(!myName)return;
+  saveSavedDp(myName,myDp,prefsUpdatedAt||Date.now());
   try{localStorage.setItem(prefsLocalKey(myName),JSON.stringify({dp:myDp,wallpaper:myWall,updatedAt:prefsUpdatedAt}))}catch(e){}
 }
 async function syncPrefsRemote(){
@@ -709,7 +727,21 @@ function fmtTime(ts){if(!ts)return"";var d=ts.toDate?ts.toDate():new Date(ts);re
 function nearBottom(){var m=$("msgs");return m.scrollHeight-m.scrollTop-m.clientHeight<180}
 function scrollDown(){$("msgs").scrollTop=$("msgs").scrollHeight}
 function dpHtml(dp,name){return dp?'<img src="'+dp+'">':((name||"?").trim().charAt(0).toUpperCase())}
-function setDpUI(){var h=myDp?'<img src="'+myDp+'">':icon("user");$("dpImg").innerHTML=h;$("myDp").innerHTML=h;document.querySelectorAll(".row.me .av").forEach(function(el){el.innerHTML=dpHtml(myDp,myName)})}
+function setHeaderDp(){
+  /* header top-left DP is the chat user's DP: admin in Mano's chat sees
+     Mano's DP beside Mano's name, not the admin's own DP */
+  var el=$("myDp");if(!el)return;
+  if(entered&&currentRoom&&isAdmin&&currentRoomName&&userKey(currentRoomName)!==userKey(myName)){
+    var pr=prefsByName[userKey(currentRoomName)],dp=pr?(pr.dp||""):"";
+    if(!dp){var found="";allMsgs.forEach(function(m){if(m&&m.dp&&m.senderKey===userKey(currentRoomName))found=m.dp});dp=found}
+    el.innerHTML=dpHtml(dp,currentRoomName);
+    el.title=currentRoomName;el.dataset.other="1";el.style.cursor="default";
+  }else{
+    el.innerHTML=myDp?'<img src="'+myDp+'">':icon("user");
+    el.title="DP";delete el.dataset.other;el.style.cursor="pointer";
+  }
+}
+function setDpUI(){var h=myDp?'<img src="'+myDp+'">':icon("user");$("dpImg").innerHTML=h;setHeaderDp();document.querySelectorAll(".row.me .av").forEach(function(el){el.innerHTML=dpHtml(myDp,myName)})}
 
 var WALL_PRESETS=[
  {id:"default",label:"Default",css:""},
@@ -764,6 +796,7 @@ function setAdminUI(){
 if(myName)$("nameInput").value=myName;
 /* remembered login: name filled, only password asked; Change name to switch */
 function refreshGateName(){
+  if(myName)$("nameInput").value=myName;
   var saved=!!(myName&&myName.trim());
   $("savedName").style.display=saved?"flex":"none";
   $("nameFld").style.display=saved?"none":"block";
@@ -778,18 +811,27 @@ if(myName)setTimeout(function(){$("passInput").focus()},150);
 buildWallGrid();
 if(myName){var _lp=loadLocalPrefs(myName);if(_lp){myDp=_lp.dp||"";myWall=_lp.wallpaper||null;prefsUpdatedAt=_lp.updatedAt||0}}
 setDpUI();applyWallpaper();setAdminUI();
+/* remembered name: restore that user's DP on the gate itself (local first,
+   then backend), so only the password is asked */
+if(myName)fetchRemotePrefs();
+$("nameInput").addEventListener("input",function(){
+  if(pendingDp)return;
+  var n=$("nameInput").value.trim();if(!n){myDp="";setDpUI();return}
+  var pr=loadLocalPrefs(n);myDp=pr?(pr.dp||""):"";setDpUI()});
 $("nameInput").addEventListener("change",function(){
   if(pendingDp)return;
   var n=$("nameInput").value.trim();if(!n)return;
   var pr=loadLocalPrefs(n);myDp=pr?(pr.dp||""):"";setDpUI()});
 $("dpWrap").onclick=function(){$("dpInput").click()};
-$("myDp").onclick=function(){$("dpInput").click()};
+$("myDp").onclick=function(){if($("myDp").dataset.other)return;$("dpInput").click()};
 $("dpInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if(!f)return;
   var url=URL.createObjectURL(f),img=new Image();
   img.onload=function(){var s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement("canvas");c.width=c.height=160;
     c.getContext("2d").drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,160,160);
     myDp=c.toDataURL("image/jpeg",0.8);URL.revokeObjectURL(url);
-    if(entered){persistPrefs()}else{pendingDp=true}
+    if(entered){persistPrefs()}else{pendingDp=true;
+      var gn=($("nameInput").value||myName||"").trim();
+      if(gn)saveSavedDp(gn,myDp,Date.now())}
     setDpUI();toast("Profile photo updated")};
   img.src=url};
 $("eye").onclick=function(){var p=$("passInput"),show=p.type==="password";p.type=show?"text":"password";$("eye").innerHTML=icon(show?"eyeoff":"eye")};
@@ -906,7 +948,7 @@ function logOff(){
   $("app").style.display="none";
   $("gate").style.display="flex";
   $("passInput").value="";
-  refreshGateName();
+  refreshGateName();setDpUI();
   setTimeout(function(){$("passInput").focus()},150);
   toast("Logged off");
 }
@@ -931,6 +973,7 @@ function showChatList(){
   if(!isAdmin)return;
   currentRoom=null;currentRoomName="";roomWallKnown=false;roomWallDocId="";myWall=null;applyWallpaper();
   $("chatTitle").textContent="Moontalk";$("members").textContent="Chats";
+  setHeaderDp();
   setChatChrome(false);loadChatList();
 }
 function openRoom(ownerName,focus){
@@ -938,6 +981,7 @@ function openRoom(ownerName,focus){
   currentRoom=roomIdFor(ownerName);currentRoomName=ownerName;
   loadRoomWallpaper(ownerName);
   $("chatTitle").textContent=isAdmin?ownerName:"Moontalk";
+  setHeaderDp();
   $("members").textContent=isAdmin?lastSeenText(userKey(ownerName)):adminPresenceText();
   setChatChrome(true);
   renderRoomMessages();
@@ -1315,7 +1359,7 @@ async function startListening(){
       if(ch.type==="modified"){
         var mm=ch.doc.data();
         if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;refreshPresenceUI();return}
-        if(mm.kind==="user-prefs"){if(mm.nameLower)prefsByName[mm.nameLower]=mm;return}
+        if(mm.kind==="user-prefs"){if(mm.nameLower)prefsByName[mm.nameLower]=mm;setHeaderDp();if(isAdmin&&!currentRoom)renderChatList();return}
         if(mm.kind==="room-wallpaper"){
           if(mm.room&&mm.room===currentRoom&&(!roomWallKnown||(mm.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(mm.wallpaper,mm.updatedAt,ch.doc.id);
           return}
@@ -1331,6 +1375,7 @@ async function startListening(){
         if(myName&&m.nameLower===userKey(myName)){prefsDocId=ch.doc.id;if((m.updatedAt||0)>prefsUpdatedAt)applyPrefs(m)}
         /* owner prefs arriving late can seed the shared theme until a room theme exists */
         if(currentRoom&&!roomWallKnown&&!myWall&&m.nameLower===userKey(currentRoomName)&&m.wallpaper){myWall=m.wallpaper;applyWallpaper()}
+        setHeaderDp();
         if(isAdmin&&!currentRoom)renderChatList();
         return}
       if(m.kind==="room-wallpaper"){
