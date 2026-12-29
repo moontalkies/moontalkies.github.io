@@ -3939,7 +3939,7 @@ var FILTER_NAMES={none:"None",beauty:"Beauty",bright:"Bright",vivid:"Vivid",warm
 function filterCss(){var base=FILTERS[curFilter]||"none";var c=clarityVal/100;var extra="contrast("+(1+c*0.28).toFixed(3)+") saturate("+(1+c*0.18).toFixed(3)+") brightness("+(1+c*0.05).toFixed(3)+")";return (base==="none"?"":base+" ")+extra}
 function applyLocalPreviewStyle(){var v=$("localVideo");if(!v)return;v.style.filter=filterCss();v.style.setProperty("transform",mirrorOn?"scaleX(-1)":"none","important")}
 function setCallSwapped(on){callSwapped=!!on;var w=$("remoteWrap");if(w)w.classList.toggle("swapped",callSwapped);var lw=$("localWrap");if(lw)lw.title=callSwapped?"":"Tap to swap view";var rg=$("remoteGrid");if(rg)rg.title=callSwapped?"Tap to swap view":""}
-function playLocalPreview(){var v=$("localVideo");if(!v||!callIsVideo)return;v.muted=true;var p;try{p=v.play()}catch(e){}if(p&&p.catch)p.catch(function(){})}
+function playLocalPreview(){var v=$("localVideo");if(!v||!callIsVideo)return;v.muted=true;v.volume=0;var p;try{p=v.play()}catch(e){}if(p&&p.catch)p.catch(function(){})}
 function stopProc(){if(procRaf)cancelAnimationFrame(procRaf);procRaf=null;if(procWatch){clearInterval(procWatch);procWatch=null}if(procVideo){try{procVideo.pause()}catch(e){}procVideo.srcObject=null;if(procVideo.parentNode)procVideo.parentNode.removeChild(procVideo);procVideo=null}}
 function makeProcessedStream(raw,isVideo){
   stopProc();
@@ -4077,7 +4077,7 @@ function restartPeer(uid){
 function showSoundBtn(on){var w=$("soundWrap");if(w)w.style.display=on?"block":"none"}
 function tryPlay(el){
   if(!el)return;
-  try{el.volume=1}catch(e){}
+  try{el.volume=(el.tagName==="AUDIO"?0.85:0)}catch(e){}
   var p;
   try{p=el.play()}catch(e){p=null}
   if(p&&p.then)p.then(function(){if(el.tagName==="AUDIO")showSoundBtn(false)}).catch(function(){
@@ -4129,12 +4129,13 @@ function createPeer(uid,name,isOfferer){
   pc._isOfferer=!!isOfferer;pc._iceQ=orphanIce[uid]||[];delete orphanIce[uid];
   pc._restarts=0;pc._restarting=false;pc._offered=false;
   makeTile(uid,name);
-  if(callStream)callStream.getTracks().forEach(function(tr){
+  if(callStream){var _sentKind={};callStream.getTracks().forEach(function(tr){
+    if(_sentKind[tr.kind])return;_sentKind[tr.kind]=1;
     if(tr.kind==="audio"&&$("muteBtn").classList.contains("off"))tr.enabled=false;
     else if(tr.kind==="video"&&$("vidToggleBtn").classList.contains("off"))tr.enabled=false;
     else tr.enabled=true;
     pc.addTrack(tr,callStream);
-  });
+  });}
   try{pc.getTransceivers().forEach(function(t){t.direction="sendrecv"})}catch(e){} boostSender(pc);
   try{pc.getSenders().forEach(function(sd){
     if(sd.track&&sd.track.kind==="audio"&&sd.setParameters){
@@ -4149,17 +4150,22 @@ function createPeer(uid,name,isOfferer){
     if(e.track.kind==="audio"){
       var a=tile.querySelector("audio");
       if(!a){a=document.createElement("audio");a.autoplay=true;a.playsInline=true;a.setAttribute("playsinline","");tile.appendChild(a)}
+      /* Duplicate audio element/track irundha ore sound rendu thadava
+         delay-oda kekum — adhuve echo. Ore element, ore track mattum. */
+      tile.querySelectorAll("audio").forEach(function(x){if(x!==a)x.remove()});
       if(!a.srcObject)a.srcObject=new MediaStream();
+      a.srcObject.getTracks().forEach(function(t){if(t!==e.track)a.srcObject.removeTrack(t)});
       if(a.srcObject.getTracks().indexOf(e.track)<0)a.srcObject.addTrack(e.track);
-      a.muted=false;a.volume=1;
+      a.muted=false;a.volume=0.85;
       tryPlay(a);
       e.track.onunmute=function(){tryPlay(a)};
       a.oncanplay=function(){tryPlay(a)};
     }else if(e.track.kind==="video"){
       var v=tile.querySelector("video");
       if(!v){v=document.createElement("video");v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");tile.insertBefore(v,tile.firstChild)}
-      v.muted=true; /* sound separate audio element-la varum; muted video autoplay block aagadhu */
+      v.muted=true;v.volume=0; /* sound separate audio element-la mattum varum */
       if(!v.srcObject)v.srcObject=new MediaStream();
+      v.srcObject.getTracks().forEach(function(t){if(t!==e.track)v.srcObject.removeTrack(t)});
       if(v.srcObject.getTracks().indexOf(e.track)<0)v.srcObject.addTrack(e.track);
       var showVideo=function(){
         var tav=tile.querySelector(".tav");if(tav)tav.style.display="none";
@@ -4317,6 +4323,44 @@ function handleInvite(docId,m){
   $("incoming").classList.add("show");ring(true);
   setTimeout(function(){if(pendingInvite===m){pendingInvite=null;$("incoming").classList.remove("show");ring(false)}},45000);
 }
+/* Echo fix: speaker sound mic-la thirumba pogama iruka strong echo
+   cancellation. autoGainControl ON-la irundha mic speaker sound-a
+   amplify panni echo perusa kekum, adhaan adhu OFF. */
+function callAudioConstraints(){
+  return {echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:false,
+    channelCount:{ideal:1},sampleRate:{ideal:48000},
+    googEchoCancellation:true,googNoiseSuppression:true,googAutoGainControl:false,googHighpassFilter:true};
+}
+async function getCallStream(isVideo){
+  var video=isVideo?{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false;
+  var stream=null;
+  try{
+    /* exact EC/NS mudinja adhu dhaan best echo control */
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{exact:true},noiseSuppression:{exact:true},autoGainControl:false,channelCount:{ideal:1},sampleRate:{ideal:48000},googEchoCancellation:true,googNoiseSuppression:true,googAutoGainControl:false,googHighpassFilter:true},video:video});
+  }catch(e){
+    if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))throw e;
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:callAudioConstraints(),video:video});}
+    catch(e2){
+      if(e2&&(e2.name==="NotAllowedError"||e2.name==="SecurityError"))throw e2;
+      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false},video:video});
+    }
+  }
+  /* Capture-ku apramum EC/NS enforce pannu — sila phone first request-la
+     EC apply pannama vidum, adhu dhaan echo-ku main reason. */
+  try{
+    var at=stream.getAudioTracks()[0];
+    if(at&&at.applyConstraints)await at.applyConstraints(callAudioConstraints()).catch(function(){});
+  }catch(e){}
+  return stream;
+}
+function setLocalPreview(){
+  var v=$("localVideo");if(!v||!rawStream)return;
+  v.muted=true;v.volume=0;
+  /* Preview-ku VIDEO track mattum — mic track preview element-la
+     irundhae koodadhu, illana sondha sound speaker vazhiya echo aagum */
+  v.srcObject=new MediaStream(rawStream.getVideoTracks());
+  applyLocalPreviewStyle();playLocalPreview();
+}
 async function openCallUI(isVideo){
   await prepareIce();
   callIsVideo=isVideo;callSecs=0;
@@ -4329,11 +4373,11 @@ async function openCallUI(isVideo){
   $("vidToggleBtn").classList.remove("off");showSoundBtn(false);
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("no-media");
   try{
-    rawStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:isVideo?{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
+    rawStream=await getCallStream(isVideo);
   }catch(e){
     if(!isVideo)throw e;
     /* Desktop-la camera illa / vera app use pandra — voice mattumachu connect aaganum */
-    rawStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    rawStream=await getCallStream(false);
     callIsVideo=false;
     $("localWrap").style.display="none";setCallSwapped(false);
     $("vidToggleBtn").style.opacity=".35";
@@ -4344,9 +4388,7 @@ async function openCallUI(isVideo){
   $("mirrorBtn").classList.toggle("on",mirrorOn);
   $("filterPanel").classList.remove("show");
   if(callIsVideo){
-    $("localVideo").muted=true;
-    $("localVideo").srcObject=rawStream; /* preview raw camera — canvas capture freeze aanaalum preview move aagum; filter/mirror CSS-la match aagum */
-    applyLocalPreviewStyle();playLocalPreview();
+    setLocalPreview(); /* preview raw camera video-track mattum — mic illa, echo illa */
   }
 }
 async function startCall(isVideo){
@@ -4427,7 +4469,7 @@ $("flipBtn").onclick=function(){if(!rawStream||!callIsVideo)return;
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}}).then(function(st){
     var nt=st.getVideoTracks()[0],ot=rawStream.getVideoTracks()[0];
     if(ot){rawStream.removeTrack(ot);ot.stop()}rawStream.addTrack(nt);
-    $("localVideo").srcObject=rawStream;applyLocalPreviewStyle();playLocalPreview();
+    setLocalPreview();
     if(procVideo){procVideo.srcObject=new MediaStream([nt]);var fp;try{fp=procVideo.play()}catch(e){}if(fp&&fp.catch)fp.catch(function(){})}
     else{ /* no canvas pipeline: swap sender track directly */
       var old=callStream.getVideoTracks()[0];if(old)callStream.removeTrack(old);callStream.addTrack(nt);
