@@ -965,6 +965,19 @@ body.userListMode #newChatFab{display:grid}
 .row.other .bubble:not(.sticker)::before{left:-9px;background:linear-gradient(135deg,rgba(8,32,48,.92),rgba(13,24,44,.92));clip-path:path("M10 0 L10 18 C5.5 14 2.2 7 0 0 Z")}
 .row.me .bubble:not(.sticker)::before{right:-9px;background:linear-gradient(135deg,rgba(234,88,12,.95),rgba(225,55,110,.95));clip-path:path("M0 0 L0 18 C4.5 14 7.8 7 10 0 Z")}
 .bubble.sticker::before{display:none!important}
+
+/* magic emotion icon: one header icon, options dropdown, emotion pill */
+#magicBtn{color:#fde68a}
+#magicMenu{position:absolute;top:58px;right:64px;background:rgba(10,22,38,.94);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 14px 38px rgba(0,0,0,.5);padding:8px;z-index:72;display:none;min-width:196px;backdrop-filter:blur(14px)}
+#magicMenu.show{display:block;animation:mmIn .18s ease-out}
+@keyframes mmIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+#magicMenu .mmHead{color:#fde68a;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:6px 10px 4px}
+#magicMenu button{display:flex;align-items:center;gap:11px;width:100%;border:none;background:none;padding:10px;border-radius:12px;cursor:pointer;text-align:left;font-family:inherit;color:#fff;font-size:15px;font-weight:600}
+#magicMenu button:active{background:rgba(255,255,255,.14)}
+#magicMenu button .mmEm{font-size:25px;line-height:1}
+#magicMenu button .mmSub{margin-left:auto;color:rgba(255,255,255,.55);font-size:11px;font-weight:600}
+.sys.emoSys{background:rgba(10,22,38,.78);color:#fde68a;border:1px solid rgba(253,230,138,.35);border-radius:999px;padding:7px 14px;font-size:12.5px}
+.sys.emoSys .emoTm{color:rgba(255,255,255,.6);font-weight:600;font-size:11px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -975,7 +988,7 @@ body.userListMode #newChatFab{display:grid}
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.8a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.8-4.9A8.5 8.5 0 1 1 21 11.8z"/><path d="M8.5 10.5h7M8.5 13.8h4.5"/></symbol>
 <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.8" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.3 10.8l6-3.6v9.6l-6-3.6"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.2 3.8h3.4l1.7 4.6-2.2 1.7a13.5 13.5 0 0 0 5.8 5.8l1.7-2.2 4.6 1.7v3.4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3.2 6a2 2 0 0 1 2-2.2z"/></symbol>
-<symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.2 14.2a5 5 0 0 0 7.6 0"/><circle cx="9" cy="9.6" r=".6" fill="currentColor"/><circle cx="15" cy="9.6" r=".6" fill="currentColor"/></symbol>
+<symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.2 14.2a5 5 0 0 0 7.6 0"/><circle cx="9" cy="9.6" r=".6" fill="currentColor"/><circle cx="15" cy="9.6" r=".6" fill="currentColor"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3.5 12.7 8.6 18 10.2 12.7 11.9 11 17 9.3 11.9 4 10.2 9.3 8.6Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></symbol>
 <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20.5 12.2l-8.2 8.2a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.5 3.5 0 0 1 5 5l-8.4 8.4a1.8 1.8 0 0 1-2.5-2.5l7.6-7.6"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></symbol>
 <symbol id="i-micoff" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9 9.2V6a3 3 0 0 1 5.8-1M15 11v3a3 3 0 0 1-4.9 2.3M5.5 11.5a6.5 6.5 0 0 0 10.9 4.8M12 18v3.2"/></symbol>
@@ -1039,7 +1052,7 @@ body.userListMode #newChatFab{display:grid}
     <div id="myDp" title="DP">?</div>
     <div class="t"><b id="chatTitle">Moontalk</b><span id="peerUserLine" style="display:none"></span><span id="members">Password protected</span></div>
     <button class="ic" id="chatSearchBtn" type="button" title="Search in chat"><svg class="icn"><use href="#i-search"/></svg></button>
-    <button class="ic" id="videoBtn" type="button" title="Video call"><svg class="icn"><use href="#i-video"/></svg></button><button class="ic" id="voiceBtn" type="button" title="Voice call"><svg class="icn"><use href="#i-phone"/></svg></button>
+    <button class="ic" id="magicBtn" type="button" title="Send emotion" style="display:none"><svg class="icn"><use href="#i-sparkle"/></svg></button><div id="magicMenu"><div class="mmHead">Send emotion</div><button type="button" data-emo="hug"><span class="mmEm">🤗</span>Hug<span class="mmSub">warm tone</span></button><button type="button" data-emo="poke"><span class="mmEm">👉</span>Poke<span class="mmSub">pop tone</span></button><button type="button" data-emo="kiss"><span class="mmEm">😘</span>Kiss<span class="mmSub">soft tone</span></button><button type="button" data-emo="wave"><span class="mmEm">👋</span>Wave<span class="mmSub">ding tone</span></button><button type="button" data-emo="highfive"><span class="mmEm">🙌</span>High-five<span class="mmSub">clap tone</span></button></div><button class="ic" id="videoBtn" type="button" title="Video call"><svg class="icn"><use href="#i-video"/></svg></button><button class="ic" id="voiceBtn" type="button" title="Voice call"><svg class="icn"><use href="#i-phone"/></svg></button>
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
     <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="profileMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-user"/></svg>Profile settings</button><button id="changePassMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-key"/></svg>Change password</button><button id="privacyMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-shield"/></svg><span id="privacyMenuLbl">Privacy</span></button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notifications</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
   </header>
@@ -2163,6 +2176,8 @@ function setChatChrome(inRoom){
   $("bar").style.display=inRoom?"flex":"none";
   if(!inRoom){$("panel").style.display="none";var _pv47=$("profileView");if(_pv47)_pv47.classList.remove("show")}
   $("videoBtn").style.display=inRoom?"flex":"none";
+  $("magicBtn").style.display=inRoom?"flex":"none";
+  if(!inRoom)$("magicMenu").classList.remove("show");
   $("chatSearchBtn").style.display=inRoom?"flex":"none";
   if(!inRoom){closeChatSearch();cancelReply()}
   $("voiceBtn").style.display=inRoom?"flex":"none";
@@ -2232,7 +2247,7 @@ function renderRoomMessages(){
   document.querySelectorAll("#msgs .row,#msgs .sys").forEach(function(el){el.remove()});
   rendered.clear();msgMeta.clear();
   var items=[];
-  allMsgs.forEach(function(m,id){if(m.room===currentRoom&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
+  allMsgs.forEach(function(m,id){if(m.room===currentRoom&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||m.kind==="emotion"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
   items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
   items.forEach(function(it){if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])});
   var em=$("emptyMsg");
@@ -2245,7 +2260,7 @@ function lastMsgFor(room){
   var best=null,bestId=null;
   allMsgs.forEach(function(m,id){
     if(m.room!==room)return;
-    if(["text","gif-url","image","video","gif","audio"].indexOf(m.kind)<0)return;
+    if(["text","gif-url","image","video","gif","audio","emotion"].indexOf(m.kind)<0)return;
     if(!best||tsMs(m.ts)>=tsMs(best.ts)){best=m;bestId=id}
   });
   return best;
@@ -2258,6 +2273,7 @@ function previewText(m){
   if(m.kind==="image")return who+"Photo";
   if(m.kind==="video")return who+"Video";
   if(m.kind==="audio")return who+"Voice note";
+  if(m.kind==="emotion")return who+emoPreview(m);
   return who+"Message";
 }
 async function loadChatList(){
@@ -2270,7 +2286,7 @@ function unreadFor(nameLower){
   var n=0;
   allMsgs.forEach(function(m){
     if(m.room!=="user:"+nameLower)return;
-    if(["text","gif-url","image","video","gif","audio"].indexOf(m.kind)<0)return;
+    if(["text","gif-url","image","video","gif","audio","emotion"].indexOf(m.kind)<0)return;
     var sk=m.senderKey||userKey(m.name||"");
     if(sk===nameLower&&!(m.readAt||m.readBy))n++;
   });
@@ -2316,7 +2332,7 @@ function unreadForUser(){
   var n=0,room=roomIdFor(myName),me=meKey();
   allMsgs.forEach(function(m){
     if(m.room!==room)return;
-    if(["text","gif-url","image","video","gif","audio"].indexOf(m.kind)<0)return;
+    if(["text","gif-url","image","video","gif","audio","emotion"].indexOf(m.kind)<0)return;
     var sk=m.senderKey||userKey(m.name||"");
     if(sk!==me&&!(m.readAt||m.readBy))n++;
   });
@@ -2326,7 +2342,7 @@ function unreadForRoom(room){
   var n=0,me=meKey();
   allMsgs.forEach(function(m){
     if(m.room!==room)return;
-    if(["text","gif-url","image","video","gif","audio"].indexOf(m.kind)<0)return;
+    if(["text","gif-url","image","video","gif","audio","emotion"].indexOf(m.kind)<0)return;
     var sk=m.senderKey||userKey(m.name||"");
     if(sk!==me&&!(m.readAt||m.readBy))n++;
   });
@@ -2360,7 +2376,7 @@ function renderUserChatList(){
   allMsgs.forEach(function(m){
     if(!isDmRoom(m.room))return;
     var pk=dmPeerKey(m.room);if(!pk)return;
-    if(["text","gif-url","image","video","gif","audio"].indexOf(m.kind)<0)return;
+    if(["text","gif-url","image","video","gif","audio","emotion"].indexOf(m.kind)<0)return;
     if(!dmRooms[m.room])dmRooms[m.room]={room:m.room,peerKey:pk,peerName:"",peerId:"",last:null};
     var d=dmRooms[m.room];
     var sk=m.senderKey||userKey(m.name||"");
@@ -2747,7 +2763,7 @@ function fillMedia(slot,st){slot.innerHTML="";var el;
   wrap.appendChild(sb);slot.appendChild(wrap)}
 
 /* ---------- read receipts: receiver open pannina mattum blue tick ---------- */
-var MSG_KINDS=["text","gif-url","image","video","gif","audio"];
+var MSG_KINDS=["text","gif-url","image","video","gif","audio","emotion"];
 function msgSide(m){
   if(m.fromAdmin===true)return "admin";
   if(m.fromAdmin===false)return "user";
@@ -2827,6 +2843,7 @@ function renderMessage(id,m){
   if(deletedForMe.has(id))return;
   if(rendered.has(id))return;rendered.add(id);
   var empty=$("emptyMsg");if(empty)empty.remove();
+  if(m.kind==="emotion"){renderEmotionPill(id,m);return}
   var mine=(m.senderKey?m.senderKey===meKey():(m.uid?(m.uid===myUid||m.name===myName):m.name===myName));
   msgMeta.set(id,{kind:m.kind==="gif-url"?"gif":(m.kind||"text"),mime:m.mime||(m.kind==="gif-url"?"image/gif":""),name:m.name||"",mine:mine});
   var row=document.createElement("div");row.className="row "+(mine?"me":"other");row.dataset.mid=id;
@@ -3026,6 +3043,10 @@ async function startListening(){
         handleCaptureAlert(ch.doc.id,m);
       }else{
         if(m.room===currentRoom)renderMessage(ch.doc.id,m);
+        if(m.kind==="emotion"&&m.room===currentRoom&&isReceiverOf(m)){
+          var _ets=m.ts&&m.ts.toDate?m.ts.toDate().getTime():0;
+          if(_ets&&_ets>=enteredAt-3000&&Date.now()-_ets<180000)showReactionFx(emoEmoji(m.emotion));
+        }
         notifyIncoming(ch.doc.id,m);
         if(entered&&!currentRoom)renderChatList();
         /* receiver active-a adhe chat paathutu irundha mattum read; illana single tick */
@@ -4709,7 +4730,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=50").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=51").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -4767,6 +4788,13 @@ function notifyIncoming(id,m){
   var ts=m.ts&&m.ts.toDate?m.ts.toDate().getTime():0;
   if(!ts||ts<enteredAt-3000||Date.now()-ts>180000)return; /* pazhaya messages-ku alert venda */
   var viewing=document.visibilityState==="visible"&&document.hasFocus()&&currentRoom===m.room&&isActiveViewing();
+  if(m.kind==="emotion"){
+    playEmotionTone(m.emotion);
+    if(navigator.vibrate)try{navigator.vibrate(emoVibrate(m.emotion))}catch(e){}
+    if(viewing)return;
+    showSystemNotification("Moontalk",emoNotifyText(m),"moontalk-emo-"+m.room);
+    return;
+  }
   playNotifySound();
   if(navigator.vibrate&&!viewing)navigator.vibrate(120);
   if(viewing)return; /* chat paathutu irundha sound mattum */
@@ -5055,6 +5083,80 @@ async function searchByUserId(){
 $("idSearchBtn").onclick=searchByUserId;
 $("idSearchInput").addEventListener("keydown",function(e){if(e.key==="Enter")searchByUserId()});
 $("idInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("passInput").focus()});
+
+
+/* ---------- magic emotion: one header icon -> Hug/Poke/Kiss/Wave/High-five ----------
+   Ovvoru emotion-kum thani notification tone + vibrate pattern.
+   Receiver-ku: chat background animation (reaction Fx reuse) + tone + vibrate
+   + system notification; app closed-na push (MSG_KINDS vazhiya triggerPush). */
+var EMOTIONS={
+  hug:{emoji:"🤗",label:"Hug",mine:"You sent a hug",theirs:"sent you a hug",preview:"🤗 Hug",vib:[80,60,170]},
+  poke:{emoji:"👉",label:"Poke",mine:"You poked",theirs:"poked you",preview:"👉 Poke",vib:[60,50,60]},
+  kiss:{emoji:"😘",label:"Kiss",mine:"You sent a kiss",theirs:"sent you a kiss",preview:"😘 Kiss",vib:[40,40,95]},
+  wave:{emoji:"👋",label:"Wave",mine:"You waved",theirs:"waved at you",preview:"👋 Wave",vib:[50,70,50]},
+  highfive:{emoji:"🙌",label:"High-five",mine:"You sent a high-five",theirs:"sent you a high-five",preview:"🙌 High-five",vib:[70,40,70]}
+};
+function emoDef(k){return EMOTIONS[k]||EMOTIONS.hug}
+function emoEmoji(k){return emoDef(k).emoji}
+function emoVibrate(k){return emoDef(k).vib}
+function emoPreview(m){return emoDef(m.emotion).preview}
+function emoNotifyText(m){var d=emoDef(m.emotion);return d.emoji+" "+(m.name||"Someone")+" "+d.theirs}
+function emoPillText(m,mine){var d=emoDef(m.emotion);return d.emoji+" "+(mine?d.mine:((m.name||"Someone")+" "+d.theirs))}
+function renderEmotionPill(id,m){
+  var mine=(m.senderKey?m.senderKey===meKey():(m.uid?(m.uid===myUid||m.name===myName):m.name===myName));
+  var d=document.createElement("div");d.className="sys emoSys";d.dataset.mid=id;
+  var s=document.createElement("span");s.textContent=emoPillText(m,mine);d.appendChild(s);
+  var tm=document.createElement("span");tm.className="emoTm";tm.textContent=fmtTime(m.ts);d.appendChild(tm);
+  $("msgs").appendChild(d);scrollDown();
+}
+/* thani tone ovvoru emotion-kum — WebAudio synth, file illa */
+function emoToneNote(ctx,type,f0,f1,at,dur,vol){
+  var o=ctx.createOscillator(),g=ctx.createGain(),t0=ctx.currentTime+at;
+  o.type=type;o.frequency.setValueAtTime(f0,t0);
+  if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t0+dur*0.8);
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol,t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+dur+0.05);
+}
+function emoClap(ctx,at){
+  var t0=ctx.currentTime+at,len=Math.floor(ctx.sampleRate*0.09);
+  var buf=ctx.createBuffer(1,len,ctx.sampleRate),ch=buf.getChannelData(0);
+  for(var i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ctx.createBufferSource();src.buffer=buf;
+  var bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1600;bp.Q.value=0.9;
+  var g=ctx.createGain();g.gain.setValueAtTime(0.5,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.1);
+  src.connect(bp);bp.connect(g);g.connect(ctx.destination);src.start(t0);
+}
+function playEmotionTone(k){
+  if(!notifyPrefs.sound)return;
+  try{
+    notifyCtx=notifyCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(notifyCtx.state==="suspended")notifyCtx.resume();
+    var c=notifyCtx;
+    if(k==="poke"){emoToneNote(c,"triangle",720,290,0,0.13,0.3);emoToneNote(c,"triangle",760,300,0.16,0.13,0.3)}
+    else if(k==="kiss"){emoToneNote(c,"sine",880,1480,0,0.16,0.22);emoToneNote(c,"sine",1180,760,0.15,0.18,0.18)}
+    else if(k==="wave"){emoToneNote(c,"sine",1046.5,1046.5,0,0.3,0.2);emoToneNote(c,"sine",1318.5,1318.5,0.17,0.36,0.2)}
+    else if(k==="highfive"){emoClap(c,0);emoClap(c,0.17)}
+    else{emoToneNote(c,"sine",523.25,523.25,0,0.55,0.18);emoToneNote(c,"sine",659.25,659.25,0.14,0.55,0.18);emoToneNote(c,"sine",783.99,783.99,0.28,0.7,0.16)}
+  }catch(e){}
+}
+var emoSending=false;
+async function sendEmotion(k){
+  if(!currentRoom||emoSending)return;
+  emoSending=true;
+  showReactionFx(emoEmoji(k));
+  playEmotionTone(k);
+  if(navigator.vibrate)try{navigator.vibrate(emoVibrate(k))}catch(e){}
+  try{await postDoc({kind:"emotion",emotion:k})}
+  catch(e){toast("Could not send — check your internet connection and try again.")}
+  emoSending=false;
+}
+$("magicBtn").onclick=function(e){e.stopPropagation();$("adminMenu").classList.remove("show");$("magicMenu").classList.toggle("show")};
+document.addEventListener("click",function(e){if(!$("magicMenu").contains(e.target))$("magicMenu").classList.remove("show")});
+document.querySelectorAll("#magicMenu button[data-emo]").forEach(function(b){
+  b.onclick=function(e){e.stopPropagation();$("magicMenu").classList.remove("show");sendEmotion(b.dataset.emo)};
+});
 
 /* ---------- screenshot / screen-record alert: admin-ku mattum ----------
    Normal user capture panna silent-a admin-ku alert pogum; user-ku
