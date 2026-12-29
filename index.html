@@ -957,6 +957,14 @@ body.userListMode #newChatFab{display:grid}
 @keyframes rbfPop{0%{transform:scale(.2) rotate(-14deg);opacity:0}18%{transform:scale(1.18) rotate(4deg);opacity:1}30%{transform:scale(1) rotate(0)}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1.35) translateY(-46px);opacity:0}}
 @keyframes rbfFloat{0%{transform:translateY(0) rotate(0deg) scale(.6);opacity:0}15%{opacity:.95}100%{transform:translateY(-72vh) rotate(var(--rbfRot,24deg)) scale(1.05);opacity:0}}
 @media (prefers-reduced-motion:reduce){#reactBgFx .rbfBig,#reactBgFx .rbfSmall{animation-duration:.01s}}
+
+/* WhatsApp latest curved tail bubble, Moontalk dark-glass colours kept */
+.row.other .bubble{border-radius:16px;border-top-left-radius:0}
+.row.me .bubble{border-radius:16px;border-top-right-radius:0}
+.row .bubble:not(.sticker)::before{content:"";position:absolute;top:-1px;width:10px;height:18px;pointer-events:none}
+.row.other .bubble:not(.sticker)::before{left:-9px;background:linear-gradient(135deg,rgba(8,32,48,.92),rgba(13,24,44,.92));clip-path:path("M10 0 L10 18 C5.5 14 2.2 7 0 0 Z")}
+.row.me .bubble:not(.sticker)::before{right:-9px;background:linear-gradient(135deg,rgba(234,88,12,.95),rgba(225,55,110,.95));clip-path:path("M0 0 L0 18 C4.5 14 7.8 7 10 0 Z")}
+.bubble.sticker::before{display:none!important}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -4701,7 +4709,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=48").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=50").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
