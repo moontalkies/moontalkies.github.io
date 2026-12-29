@@ -317,6 +317,32 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 .sheetBtn svg{width:22px;height:22px;flex:none;color:#54656f}
 .sheetBtn.danger{color:#c62828}.sheetBtn.danger svg{color:#c62828}
 .sheetBtn.cancel{justify-content:center;color:#54656f;border-top:1px solid #e9edef;margin-top:6px;border-radius:0 0 12px 12px}
+
+/* v41 WhatsApp method: name/DP click -> profile, profile DP click -> full view */
+#profileView{position:fixed;inset:0;z-index:96;background:rgba(4,10,18,.72);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(8px)}
+#profileView.show{display:flex}
+#pvCard{width:min(520px,100%);max-height:92dvh;overflow:auto;border-radius:26px 26px 0 0;padding:14px 20px calc(22px + env(safe-area-inset-bottom));color:#fff;background:linear-gradient(160deg,rgba(13,84,92,.96),rgba(43,25,84,.97) 55%,rgba(90,32,74,.96));border:1px solid rgba(255,255,255,.18);box-shadow:0 -12px 40px rgba(0,0,0,.45);text-align:center;animation:pvUp .25s ease}
+@keyframes pvUp{from{transform:translateY(36px);opacity:.4}to{transform:none;opacity:1}}
+#pvTop{display:flex;align-items:center;margin-bottom:6px}
+#pvTop b{flex:1;text-align:left;font-size:16px}
+#pvClose{background:rgba(255,255,255,.12);border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#pvClose svg{width:20px;height:20px}
+#pvDpWrap{position:relative;width:168px;height:168px;margin:10px auto 14px;cursor:pointer}
+#pvDp{width:168px;height:168px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#0f766e,#7c3aed,#ec4899);display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:800;color:#fff;border:3px solid rgba(255,255,255,.35);box-shadow:0 14px 34px rgba(0,0,0,.4)}
+#pvDp img{width:100%;height:100%;object-fit:cover;display:block}
+#pvDpWrap .verifiedBadge{width:38px;height:38px;right:6px;bottom:6px}
+#pvName{font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:2px;word-break:break-word}
+#pvName .verifiedTick{width:20px;height:20px}
+#pvUser{color:#7dd3fc;font-size:15px;font-weight:700;margin-top:3px}
+#pvStatus{color:#a7f3d0;font-size:13.5px;font-weight:600;margin-top:7px}
+#pvBio{margin:16px auto 0;max-width:400px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:13px 15px;text-align:left}
+#pvBio small{display:block;color:rgba(255,255,255,.62);font-size:11px;font-weight:800;letter-spacing:.08em;margin-bottom:4px}
+#pvBio span{font-size:15px;line-height:1.45;word-break:break-word}
+#pvHint{color:rgba(255,255,255,.55);font-size:12px;margin-top:14px}
+#chatTitle{cursor:pointer}
+header .t{cursor:pointer}
+.chatRow .cname{cursor:pointer}
+.bubble .nm{cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:97;background:rgba(11,20,26,.97);display:none;flex-direction:column}
 #viewer.show{display:flex}
 #viewerTop{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;color:#fff;flex:none}
@@ -1123,6 +1149,13 @@ body.userListMode #newChatFab{display:grid}
 </div></div>
 <div id="reactPicker"><div id="reactPickerCard"><div class="rpHead"><b>Add reaction</b><button id="rpClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></div><input id="rpSearch" placeholder="Search emoji" autocomplete="off" maxlength="40"><div id="rpCats"></div><div id="rpGrid"></div></div></div>
 <div id="fwdPanel"><div id="fwdCard"><h3>Forward to</h3><div id="fwdList"></div><button class="sheetBtn cancel" id="fwdCancel" type="button">Cancel</button></div></div>
+<div id="profileView"><div id="pvCard">
+<div id="pvTop"><b>Profile</b><button id="pvClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></div>
+<div id="pvDpWrap" title="View photo"><div id="pvDp">?</div></div>
+<div id="pvName"></div><div id="pvUser"></div><div id="pvStatus"></div>
+<div id="pvBio"><small>ABOUT</small><span id="pvBioText"></span></div>
+<div id="pvHint">Tap the photo to view it full screen</div>
+</div></div>
 <div id="viewer"><div id="viewerTop"><button id="viewerClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button><b id="viewerName">Photo</b><button id="viewerSave" type="button"><svg class="icn"><use href="#i-download"/></svg>Save</button></div><img id="viewerImg" alt="shared photo"></div>
 
 <div id="notifyPanel"><div id="notifyCard">
@@ -1481,7 +1514,7 @@ function setAdminUI(){
   var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&currentRoom&&!isDmRoom(currentRoom))?"flex":"none";
   var _ao=$("alMasterPrivacyBtn");if(_ao)_ao.style.display=isAdmin?"flex":"none";
   if(typeof paintOnlineToggle==="function")paintOnlineToggle();
-  if(!isAdmin){$("adminMenu").classList.remove("show");$("privacyPanel").classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
+  if(!isAdmin){$("adminMenu").classList.remove("show");$("privacyPanel").classList.remove("show");var _pv=$("profileView");if(_pv)_pv.classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
   if(isAdmin&&!myAccountId)$("changePassPanel").classList.remove("show");
   var tb=$("turnAdminBox");if(tb)tb.style.display=isAdmin?"block":"none";var pb=$("pushAdminBox");if(pb)pb.style.display=isAdmin?"block":"none";var pi=$("pushRelayUrl");if(pi)pi.value=pushRelayUrl;
 }
@@ -1667,7 +1700,7 @@ $("nameInput").addEventListener("change",function(){
   var n=$("nameInput").value.trim();if(!n)return;
   var pr=loadLocalPrefs(n);myDp=pr?(pr.dp||""):"";setDpUI()});
 $("dpWrap").onclick=function(){$("dpInput").click()};
-$("myDp").onclick=function(){var el=$("myDp");if(el.dataset.other){openDpViewer(el.dataset.dp||"",el.dataset.dpName||"DP");return}$("dpInput").click()};
+$("myDp").onclick=function(){var el=$("myDp");if(el.dataset.other){openCurrentPeerProfile();return}$("dpInput").click()};
 var dpCropState=null;
 function dpCropPaint(){
   var st=dpCropState;if(!st)return;
@@ -2266,15 +2299,16 @@ function unreadForRoom(room){
   });
   return n;
 }
-function makeChatRow(name,dp,last,unread,online,badge,onclick){
+function makeChatRow(name,dp,last,unread,online,badge,onclick,prof){
   var row=document.createElement("button");row.type="button";row.className="chatRow"+(online?" online":"");
   var av=document.createElement("div");av.className="cav";
   av.innerHTML=dpHtml(dp,name)+(badge?adminBadge():"")+'<span class="odot"></span>';
-  av.title="View DP";av.onclick=function(e){e.stopPropagation();openDpViewer(dp||"",name)};
+  av.title="View profile";av.onclick=function(e){e.stopPropagation();openUserProfile(prof||{name:name,dp:dp,admin:!!badge})};
   var mid=document.createElement("div");mid.className="cmid";
   var nm=document.createElement("div");nm.className="cname";
   var nmTxt=document.createElement("span");nmTxt.textContent=name;nm.appendChild(nmTxt);
   if(badge)nm.insertAdjacentHTML("beforeend",verifiedTick());
+  nm.title="View profile";nm.onclick=function(e){e.stopPropagation();openUserProfile(prof||{name:name,dp:dp,admin:!!badge})};
   var lst=document.createElement("div");lst.className="clast";lst.textContent=previewText(last);
   mid.appendChild(nm);mid.appendChild(lst);
   var tm=document.createElement("div");tm.className="ctime"+(unread?" hot":"");
@@ -2289,7 +2323,7 @@ function renderUserChatList(){
   var rows=$("chatRows");rows.innerHTML="";
   var items=[];
   var ai=adminInfo();
-  items.push({name:"Admin",dp:ai.dp,last:lastMsgFor(roomIdFor(myName)),unread:unreadForUser(),online:ai.online,badge:true,open:function(){openRoom(myName)}});
+  items.push({name:"Admin",dp:ai.dp,last:lastMsgFor(roomIdFor(myName)),unread:unreadForUser(),online:ai.online,badge:true,prof:{admin:true,dp:ai.dp},open:function(){openRoom(myName)}});
   /* user-user: message pannavanga mattum list-la */
   var dmRooms={};
   allMsgs.forEach(function(m){
@@ -2312,7 +2346,7 @@ function renderUserChatList(){
     if(_acc&&_acc.userId)d.peerId=normUserId(_acc.userId);
     var pr=prefsByName[d.peerKey],dp=pr?(pr.dp||""):"";
     if(!dp){var f="";allMsgs.forEach(function(m){if(m&&m.dp&&(m.senderKey||userKey(m.name||""))===d.peerKey)f=m.dp});dp=f}
-    items.push({name:peerName,dp:dp,last:d.last,unread:unreadForRoom(room),online:isOnlineName(d.peerKey),badge:false,
+    items.push({name:peerName,dp:dp,last:d.last,unread:unreadForRoom(room),online:isOnlineName(d.peerKey),badge:false,prof:{key:d.peerKey,name:peerName,dp:dp,userId:d.peerId},
       open:(function(pn,pid,pk){return function(){openDm(pn,pid,false,pk)}})(peerName,d.peerId,d.peerKey)});
   });
   items.sort(function(a,b){var ta=a.last?tsMs(a.last.ts):0,tb=b.last?tsMs(b.last.ts):0;if(tb!==ta)return tb-ta;return a.badge?-1:(b.badge?1:0)});
@@ -2320,7 +2354,7 @@ function renderUserChatList(){
   if(!visible.length){
     var e=document.createElement("div");e.id="chatListEmpty";e.textContent="No chats found.";rows.appendChild(e);return;
   }
-  visible.forEach(function(u){rows.appendChild(makeChatRow(u.name,u.dp,u.last,u.unread,u.online,u.badge,u.open))});
+  visible.forEach(function(u){rows.appendChild(makeChatRow(u.name,u.dp,u.last,u.unread,u.online,u.badge,u.open,u.prof))});
   var note=document.createElement("div");note.className="ulNote";
   note.innerHTML="Tap the chat button to search a User ID.<br>Only people you message will appear here.";
   rows.appendChild(note);
@@ -2371,12 +2405,13 @@ function renderChatList(){
     var av=document.createElement("div");av.className="cav";
     var pr=prefsByName[u.nameLower];
     av.innerHTML=dpHtml(pr?pr.dp:"",u.name)+(u.isAdmin?adminBadge():"")+'<span class="odot"></span>';
-    av.title="View DP";av.onclick=function(e){e.stopPropagation();var pp=prefsByName[u.nameLower];openDpViewer(pp?pp.dp:"",u.name)};
+    av.title="View profile";av.onclick=function(e){e.stopPropagation();var pp=prefsByName[u.nameLower];openUserProfile({key:u.nameLower,name:u.name,dp:pp?pp.dp:"",userId:u.userId,bio:u.bio})};
     if(isOnlineName(u.nameLower))row.classList.add("online");
     var mid=document.createElement("div");mid.className="cmid";
     var nm=document.createElement("div");nm.className="cname";
     var nmTxt=document.createElement("span");nmTxt.textContent=u.name;nm.appendChild(nmTxt);
     if(u.isAdmin)nm.insertAdjacentHTML("beforeend",verifiedTick());
+    nm.title="View profile";nm.onclick=function(e){e.stopPropagation();var pp2=prefsByName[u.nameLower];openUserProfile({key:u.nameLower,name:u.name,dp:pp2?pp2.dp:"",userId:u.userId,bio:u.bio})};
     var last=document.createElement("div");last.className="clast";last.textContent=previewText(u.last);
     mid.appendChild(nm);mid.appendChild(last);
     var tm=document.createElement("div");tm.className="ctime"+(u.unread?" hot":"");tm.textContent=isOnlineName(u.nameLower)?"Online":(u.last?fmtTime(u.last.ts):"");
@@ -2387,6 +2422,8 @@ function renderChatList(){
   });
 }
 $("backBtn").onclick=function(){showChatList()};
+document.querySelector("header .t").onclick=function(){openCurrentPeerProfile()};
+$("chatTitle").title="View profile";
 $("alMenuBtn").onclick=function(){$("alDrawer").classList.add("open");$("alScrim").classList.add("open")};
 $("alScrim").onclick=closeAlDrawer;
 $("alSetBtn").onclick=function(){$("alSetSub").classList.toggle("open");$("alSetBtn").classList.toggle("open")};
@@ -2554,6 +2591,54 @@ function saveMedia(id){
   document.body.appendChild(a);a.click();a.remove();
   toast("Saving — check your downloads");
 }
+
+/* ---------- v41 profile view (WhatsApp method) ---------- */
+var pvCurrent=null;
+function profileData(o){
+  o=o||{};
+  if(o.admin){
+    var ai=(typeof adminInfo==="function")?adminInfo():{dp:""};
+    return {name:"Admin",dp:o.dp||ai.dp||"",userId:"",bio:"Moontalk Admin",status:(typeof adminPresenceText==="function")?adminPresenceText():"",admin:true};
+  }
+  var key=o.key||(o.name?userKey(o.name):"");
+  var acc=key?accountByKey[key]:null;
+  if(!acc&&o.userId)acc=accountById[normUserId(o.userId)]||null;
+  if(acc&&!key)key=acc.nameLower||"";
+  var name=(acc&&acc.userName)||o.name||key||"User";
+  var dp=o.dp||"";
+  if(!dp&&key&&prefsByName[key])dp=prefsByName[key].dp||"";
+  if(!dp&&key){allMsgs.forEach(function(m){if(m&&m.dp&&(m.senderKey||userKey(m.name||""))===key)dp=m.dp})}
+  var uid=normUserId(o.userId||(acc?acc.userId:"")||"");
+  var bio=o.bio||(acc?(acc.bio||""):"");
+  var status=key?lastSeenText(key):"";
+  if(status==="Password protected")status="";
+  return {name:name,dp:dp,userId:uid,bio:bio,status:status,admin:!!(acc&&acc.isAdmin),key:key};
+}
+function openUserProfile(o){
+  var d=profileData(o);pvCurrent=d;
+  var wrap=$("pvDpWrap");
+  $("pvDp").innerHTML=dpHtml(d.dp,d.name);
+  var old=wrap.querySelector(".verifiedBadge");if(old)old.remove();
+  if(d.admin)wrap.insertAdjacentHTML("beforeend",adminBadge());
+  $("pvName").textContent=d.name;
+  if(d.admin)$("pvName").insertAdjacentHTML("beforeend",verifiedTick());
+  $("pvUser").textContent=d.userId?("@"+d.userId):"";
+  $("pvUser").style.display=d.userId?"":"none";
+  $("pvStatus").textContent=d.status||"";
+  $("pvStatus").style.display=d.status?"":"none";
+  $("pvBioText").textContent=d.bio||"Hey there! I am using Moontalk.";
+  $("profileView").classList.add("show");
+}
+function closeUserProfile(){$("profileView").classList.remove("show");pvCurrent=null}
+$("pvClose").onclick=closeUserProfile;
+$("profileView").addEventListener("click",function(e){if(e.target===$("profileView"))closeUserProfile()});
+$("pvDpWrap").onclick=function(){if(pvCurrent)openDpViewer(pvCurrent.dp||"",pvCurrent.name)};
+function openCurrentPeerProfile(){
+  if(!entered||!currentRoom)return;
+  if(isDmRoom(currentRoom)){openUserProfile({key:currentPeerKey,name:currentPeerName,userId:currentPeerId});return}
+  if(isAdmin){openUserProfile({key:currentPeerKey||userKey(currentRoomName),name:currentRoomName,userId:currentPeerId});return}
+  openUserProfile({admin:true});
+}
 var viewerId=null;
 function openDpViewer(dp,name){
   viewerId=null;
@@ -2716,11 +2801,11 @@ function renderMessage(id,m){
   var row=document.createElement("div");row.className="row "+(mine?"me":"other");row.dataset.mid=id;
   var av=document.createElement("div");av.className="av";
   var _dp=senderDp(m,mine);av.dataset.dpKey=(_dp||"")+"|"+(m.name||"")+"|"+(m.fromAdmin?1:0);av.innerHTML=dpHtml(_dp,m.name)+(m.fromAdmin?adminBadge():"");
-  av.title="View DP";av.onclick=function(e){e.stopPropagation();var mm=allMsgs.get(id)||m;openDpViewer(senderDp(mm,mine),mm.name||"DP")};
+  av.title="View profile";av.onclick=function(e){e.stopPropagation();var mm=allMsgs.get(id)||m;if(mine)openUserProfile({key:meKey(),name:myName,dp:myDp,userId:myUserId,bio:myBio});else if(mm.fromAdmin)openUserProfile({admin:true});else openUserProfile({key:mm.senderKey||userKey(mm.name||""),name:mm.name,dp:senderDp(mm,mine),userId:mm.senderUserId||""})};
   var b=document.createElement("div");
   b.className="bubble"+(m.sticker?" sticker":"")+((m.kind&&m.kind!=="text")?" media":"");
   var nmRow=document.createElement("div");nmRow.className="nmRow";
-  var nm=document.createElement("div");nm.className="nm";nm.style.color=nameColor(m.name);var _sa=m.senderKey?accountByKey[m.senderKey]:null;nm.textContent=(_sa&&_sa.userName)||m.name||"Guest";if(m.fromAdmin)nm.insertAdjacentHTML("beforeend",verifiedTick());nmRow.appendChild(nm);
+  var nm=document.createElement("div");nm.className="nm";nm.style.color=nameColor(m.name);var _sa=m.senderKey?accountByKey[m.senderKey]:null;nm.textContent=(_sa&&_sa.userName)||m.name||"Guest";if(m.fromAdmin)nm.insertAdjacentHTML("beforeend",verifiedTick());nm.title="View profile";nm.onclick=function(e){e.stopPropagation();var mm=allMsgs.get(id)||m;if(mine)openUserProfile({key:meKey(),name:myName,dp:myDp,userId:myUserId,bio:myBio});else if(mm.fromAdmin)openUserProfile({admin:true});else openUserProfile({key:mm.senderKey||userKey(mm.name||""),name:mm.name,dp:senderDp(mm,mine),userId:mm.senderUserId||""})};nmRow.appendChild(nm);
   if(true){
     var menuBtn=document.createElement("button");menuBtn.type="button";menuBtn.className="msgMenu";menuBtn.title="Options";
     menuBtn.innerHTML=icon("chev");
