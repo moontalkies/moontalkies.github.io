@@ -878,6 +878,37 @@ body.userListMode #newChatFab{display:grid}
 #idMessageBtn{border:none;border-radius:999px;padding:11px 17px;background:linear-gradient(90deg,#f97316,#ec4899);color:#fff;font-weight:800;cursor:pointer;font-family:inherit}
 .idSearchMsg{text-align:center;color:rgba(255,255,255,.68);font-size:14px;padding:16px 8px;line-height:1.5}
 .myIdLine{color:#5eead4!important;font-weight:700}
+/* v39 switch account + profile settings + login suggestions + header username */
+#switchBtn{flex:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fdba74;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+#savedName .snUser{font-size:13px;color:#5eead4;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#loginSuggest{display:none;margin:-4px 0 12px;background:rgba(6,32,48,.72);border:1px solid rgba(255,255,255,.22);border-radius:18px;overflow:hidden}
+#loginSuggest.show{display:block}
+.sgRow{display:flex;align-items:center;gap:11px;width:100%;background:none;border:none;border-top:1px solid rgba(255,255,255,.1);color:#fff;padding:10px 12px;cursor:pointer;font-family:inherit;text-align:left}
+.sgRow:first-child{border-top:none}.sgRow:active{background:rgba(255,255,255,.12)}
+.sgAv{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#f97316);display:grid;place-items:center;font-weight:800;font-size:17px;overflow:hidden;flex:none}
+.sgAv img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.sgMid{flex:1;min-width:0}.sgMid b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgMid span{display:block;font-size:12.5px;color:#5eead4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgMid em{display:block;font-style:normal;font-size:12px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#switchBackWrap{display:none}
+#peerUserLine{color:#5eead4!important;font-weight:700}
+#profilePanel{position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.62);display:none;align-items:flex-end;justify-content:center}
+#profilePanel.show{display:flex}
+#profileCard{background:rgba(6,32,48,.97);border:1px solid rgba(255,255,255,.2);border-bottom:none;color:#fff;width:min(520px,100%);max-height:90dvh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.5)}
+#profileCard h3{font-size:17px;display:flex;align-items:center;gap:9px;margin-bottom:6px}
+#profileCard h3 svg{width:22px;height:22px;color:#5eead4}
+#profileCard h3 button{margin-left:auto;background:none;border:none;cursor:pointer;color:#aebac1;display:flex;padding:4px}
+#profileCard p{font-size:13.5px;color:rgba(255,255,255,.72);line-height:1.5;margin-bottom:8px}
+#pfDpRow{display:flex;align-items:center;gap:14px;margin:10px 0 4px}
+#pfDp{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#f97316);display:grid;place-items:center;font-weight:800;font-size:28px;overflow:hidden;flex:none}
+#pfDp img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#pfDpBtn{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);color:#fdba74;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;font-family:inherit}
+#profileCard .fld label{display:block;font-size:13px;font-weight:700;color:#ccfbf1;margin:13px 0 6px}
+#profileCard .fld .in{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:13px 18px}
+#profileCard .fld input,#profileCard .fld textarea{color:#fff;font-size:16px;width:100%;background:none;border:none;outline:none;font-family:inherit;resize:none}
+#profileCard .fld input::placeholder,#profileCard .fld textarea::placeholder{color:rgba(255,255,255,.45)}
+#pfErr{display:none;color:#fda4af;font-size:13px;margin:10px 0 0;font-weight:600}
+#pfSaveBtn{background:linear-gradient(90deg,#14b8a6,#f97316);box-shadow:0 12px 28px rgba(249,115,22,.35)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -928,8 +959,8 @@ body.userListMode #newChatFab{display:grid}
   <div class="card" id="gateCard">
     <div id="dpWrap" title="Profile photo"><div id="dpImg">?</div><div id="dpCam"><svg class="icn"><use href="#i-camera"/></svg></div></div>
     <div id="adminHead"><div class="lock"><svg class="icn"><use href="#i-lock"/></svg></div><h2>Admin</h2><p>Enter admin password</p></div>
-    <div id="savedName"><div class="snMid"><div class="snLbl">WELCOME BACK</div><div class="snName" id="savedNameText"></div></div></div>
-    <div class="fld" id="nameFld"><label>Your name</label><div class="in"><input id="nameInput" placeholder="Name" maxlength="30" autocomplete="off"></div></div>
+    <div id="savedName"><div class="snMid"><div class="snLbl">WELCOME BACK</div><div class="snName" id="savedNameText"></div><div class="snUser" id="savedUserText"></div></div><button id="switchBtn" type="button">Switch account</button></div>
+    <div class="fld" id="nameFld"><label id="nameLabel">Your name</label><div class="in"><input id="nameInput" placeholder="Name" maxlength="30" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div></div><div id="loginSuggest"></div>
     <div class="fld" id="idFld" style="display:none"><label>Choose your User ID</label><div class="in"><input id="idInput" placeholder="@yourid" maxlength="21" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div></div>
     <div class="fld" id="passFld"><label id="passLabel">Create password</label><div class="in"><input id="passInput" type="text" class="pwMask" name="mt-passInput" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Password" autocomplete="off"><button id="eye" type="button"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
     <div class="fld" id="confirmFld"><label>Confirm password</label><div class="in"><input id="confirmInput" type="text" class="pwMask" name="mt-confirmInput" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Password again" autocomplete="off"></div></div>
@@ -942,7 +973,7 @@ body.userListMode #newChatFab{display:grid}
     <button id="adminOpenBtn" type="button" style="display:none">Open admin</button>
     <div class="gateSwitch" id="toLoginWrap">Already have an account? <button type="button" id="toLoginBtn">Log in</button></div>
     <div class="gateSwitch" id="toSignupWrap" style="display:none">New here? <button type="button" id="toSignupBtn">Create account</button></div>
-    <div class="gateSwitch" id="adminBackWrap" style="display:none"><button type="button" id="adminBackBtn">Back to user login</button></div>
+    <div class="gateSwitch" id="adminBackWrap" style="display:none"><button type="button" id="adminBackBtn">Back to user login</button></div><div class="gateSwitch" id="switchBackWrap"><button type="button" id="switchBackBtn">Back to saved profile</button></div>
     <input id="dpInput" type="file" accept="image/*" hidden>
   </div>
 </div>
@@ -950,11 +981,11 @@ body.userListMode #newChatFab{display:grid}
   <header>
     <button id="backBtn" type="button" title="Back to chats"><svg class="icn"><use href="#i-back"/></svg></button>
     <div id="myDp" title="DP">?</div>
-    <div class="t"><b id="chatTitle">Moontalk</b><span id="members">Password protected</span></div>
+    <div class="t"><b id="chatTitle">Moontalk</b><span id="peerUserLine" style="display:none"></span><span id="members">Password protected</span></div>
     <button class="ic" id="chatSearchBtn" type="button" title="Search in chat"><svg class="icn"><use href="#i-search"/></svg></button>
     <button class="ic" id="videoBtn" type="button" title="Video call"><svg class="icn"><use href="#i-video"/></svg></button><button class="ic" id="voiceBtn" type="button" title="Voice call"><svg class="icn"><use href="#i-phone"/></svg></button>
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
-    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="changePassMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-key"/></svg>Change password</button><button id="privacyMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-shield"/></svg><span id="privacyMenuLbl">Privacy</span></button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notifications</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
+    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="profileMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-user"/></svg>Profile settings</button><button id="changePassMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-key"/></svg>Change password</button><button id="privacyMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-shield"/></svg><span id="privacyMenuLbl">Privacy</span></button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notifications</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
   </header>
   <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Search in this chat" autocomplete="off" maxlength="60"><span id="chatSearchCount"></span><button class="csBtn" id="chatSearchPrev" type="button" title="Previous">↑</button><button class="csBtn" id="chatSearchNext" type="button" title="Next">↓</button><button class="csBtn" id="chatSearchClose" type="button" title="Close search">✕</button></div>
   <div id="chatList">
@@ -972,7 +1003,7 @@ body.userListMode #newChatFab{display:grid}
     <aside id="alDrawer">
       <div class="alDHead"><div id="alDrawerDp">A</div><b id="alDrawerName">Admin</b><span id="alDrawerSub">Moontalk Admin</span></div>
       <button class="alItem" id="alWallBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>Wallpaper</button>
-      <button class="alItem" id="alChangePassBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.5 11.5 8-8M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>Change password</button>
+      <button class="alItem" id="alProfileBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>Profile settings</button><button class="alItem" id="alChangePassBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.5 11.5 8-8M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>Change password</button>
       <button class="alItem" id="alMasterPrivacyBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3l7 2.6v5.2c0 4.6-3 8.4-7 10.2-4-1.8-7-5.6-7-10.2V5.6Z"/><path d="m9 11.6 2.2 2.2L15.4 9.6"/></svg>Master Privacy</button>
       <button class="alItem" id="alSetBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>Settings<svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="alSub2" id="alSetSub">
@@ -1128,12 +1159,22 @@ body.userListMode #newChatFab{display:grid}
 </div></div>
 <div id="changePassPanel"><div id="changePassCard">
 <h3><svg class="icn"><use href="#i-key"/></svg>Change password<button id="changePassClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
-<p>Enter your current password, then your new password. Your name cannot be changed.</p>
+<p>Enter your current password, then your new password.</p>
 <div class="fld"><label>Current password</label><div class="in"><input id="cpCurrent" type="text" class="pwMask" name="mt-cpCurrent" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Current password" autocomplete="off"></div></div>
 <div class="fld"><label>New password</label><div class="in"><input id="cpNew" type="text" class="pwMask" name="mt-cpNew" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="New password" autocomplete="off"></div></div>
 <div class="fld"><label>Confirm new password</label><div class="in"><input id="cpConfirm" type="text" class="pwMask" name="mt-cpConfirm" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="New password again" autocomplete="off"></div></div>
 <div id="cpErr"></div>
 <button class="bigBtn" id="cpSaveBtn" type="button">Change password</button>
+</div></div>
+<div id="profilePanel"><div id="profileCard">
+<h3><svg class="icn"><use href="#i-user"/></svg>Profile settings<button id="profileClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
+<p>Change your photo, display name, username and bio. Friends see your display name, with your username below it.</p>
+<div id="pfDpRow"><div id="pfDp">?</div><button id="pfDpBtn" type="button">Change DP</button></div>
+<div class="fld"><label>Display name</label><div class="in"><input id="pfName" placeholder="Your name" maxlength="30" autocomplete="off"></div></div>
+<div class="fld"><label>Username</label><div class="in"><input id="pfUserId" placeholder="@username" maxlength="21" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div></div>
+<div class="fld"><label>Bio</label><div class="in"><textarea id="pfBio" placeholder="Write something about you" maxlength="120" rows="2"></textarea></div></div>
+<div id="pfErr"></div>
+<button class="bigBtn" id="pfSaveBtn" type="button">Save profile</button>
 </div></div>
 <div id="privacyPanel"><div id="privacyCard">
 <h3><svg class="icn"><use href="#i-shield"/></svg><span id="privTitle">Master Privacy</span><button id="privacyPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
@@ -1161,20 +1202,33 @@ async function ensureDb(){
 var CHAT_PASS="uv1234";
 var ADMIN_PASS="uvadmin1234";
 var isAdmin=false; /* set only by login: admin password or admin user */
-var myAccountId="";var myUserId="";var currentPeerName="",currentPeerKey="",currentPeerId=""; /* own user-account doc id for this session (change password) */
+var myAccountId="";var myUserId="";var myKey="";var myBio="";var accountByKey={},accountById={};var currentPeerName="",currentPeerKey="",currentPeerId="";function meKey(){return myKey||userKey(myName)} /* own user-account doc id for this session (change password) */
 var $=function(id){return document.getElementById(id)};
 /* saved user account name: once an account is created / logged in, the name
    stays saved on this phone (Welcome back, password only) even after log off
    or closing the page. Kept on its own key so an admin session on the same
    phone can never clear it. Create account is only for a new user (no saved
    name yet). */
-var savedUserName="";
-try{savedUserName=localStorage.getItem("moontalkUserName")||""}catch(e){}
+var savedUserName="",savedUserKey="",savedUserId="",savedBio="";
+try{savedUserName=localStorage.getItem("moontalkUserName")||"";savedUserKey=localStorage.getItem("moontalkUserKey")||"";savedUserId=localStorage.getItem("moontalkUserId")||"";savedBio=localStorage.getItem("moontalkBio")||""}catch(e){}
 var myName=savedUserName||localStorage.getItem("uvChatName")||localStorage.getItem("uvOpenChatName")||"";
-function rememberUserName(n){
+function rememberUserName(n,key,uid,bio){
   if(!n||userKey(n)==="admin")return;
   savedUserName=n;
-  try{localStorage.setItem("moontalkUserName",n);localStorage.setItem("uvChatName",n)}catch(e){}
+  if(key)savedUserKey=key; if(uid!==undefined&&uid!==null)savedUserId=uid||"";
+  if(bio!==undefined&&bio!==null)savedBio=bio||"";
+  try{localStorage.setItem("moontalkUserName",n);localStorage.setItem("uvChatName",n);
+    if(savedUserKey)localStorage.setItem("moontalkUserKey",savedUserKey);
+    localStorage.setItem("moontalkUserId",savedUserId||"");
+    localStorage.setItem("moontalkBio",savedBio||"")}catch(e){}
+  rememberSavedAccount(n,savedUserKey||userKey(n),savedUserId,savedBio);
+}
+function savedAccounts(){try{var a=JSON.parse(localStorage.getItem("moontalkSavedAccounts")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function rememberSavedAccount(n,key,uid,bio){
+  if(!n||!key||key==="admin")return;
+  var list=savedAccounts().filter(function(a){return a.key!==key});
+  list.unshift({name:n,key:key,userId:uid||"",bio:bio||"",dp:(typeof myDp!=="undefined"&&myDp&&myDp.length<90000)?myDp:""});
+  try{localStorage.setItem("moontalkSavedAccounts",JSON.stringify(list.slice(0,6)))}catch(e){}
 }
 var myDp="",myWall=null,prefsUpdatedAt=0,prefsDocId="",pendingDp=false;
 /* shared per-chat wallpaper: one theme per private room, user + admin both see/set it */
@@ -1194,7 +1248,7 @@ if(rememberedAdmin){clearAdminRemembered();
   /* admin itself is never the remembered user, but a real saved user name
      on this phone stays saved and comes back as Welcome back */
   myName=(savedUserName&&userKey(savedUserName)!=="admin")?savedUserName:""}
-if(myName&&userKey(myName)!=="admin")rememberUserName(myName); /* migrate legacy save */
+if(myName&&userKey(myName)!=="admin")rememberUserName(myName,savedUserKey||userKey(myName),savedUserId,savedBio); /* migrate legacy save */
 function prefsLocalKey(n){return "moontalkPrefs:"+userKey(n)}
 function dpLocalKey(n){return "moontalkDp:"+userKey(n)}
 function loadSavedDp(n){
@@ -1229,9 +1283,9 @@ async function syncPrefsRemote(){
   if(!myName)return;
   try{
     await ensureDb();
-    var data={kind:"user-prefs",nameLower:userKey(myName),dp:myDp||"",wallpaper:myWall||null,updatedAt:prefsUpdatedAt};
+    var data={kind:"user-prefs",nameLower:meKey(),dp:myDp||"",wallpaper:myWall||null,updatedAt:prefsUpdatedAt};
     if(prefsDocId){await FB.updateDoc(FB.doc(db,"chats","openroom","messages",prefsDocId),data);return}
-    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-prefs"),FB.where("nameLower","==",userKey(myName))));
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-prefs"),FB.where("nameLower","==",meKey())));
     if(snap.docs.length){prefsDocId=snap.docs[0].id;await FB.updateDoc(FB.doc(db,"chats","openroom","messages",prefsDocId),data)}
     else{var ref=await postDoc(data);prefsDocId=ref.id}
   }catch(e){/* local per-user save already done */}
@@ -1248,7 +1302,7 @@ async function fetchRemotePrefs(){
   if(!myName)return;
   try{
     await ensureDb();
-    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-prefs"),FB.where("nameLower","==",userKey(myName))));
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-prefs"),FB.where("nameLower","==",meKey())));
     snap.docs.forEach(function(d){var pr=d.data();prefsDocId=d.id;
       if((pr.updatedAt||0)>prefsUpdatedAt)applyPrefs(pr)});
   }catch(e){}
@@ -1268,7 +1322,7 @@ async function syncRoomWallRemote(){
   var room=currentRoom;
   try{
     await ensureDb();
-    var data={kind:"room-wallpaper",room:room,wallpaper:myWall||null,updatedAt:roomWallUpdatedAt,updatedBy:userKey(myName)};
+    var data={kind:"room-wallpaper",room:room,wallpaper:myWall||null,updatedAt:roomWallUpdatedAt,updatedBy:meKey()};
     if(roomWallDocId){await FB.updateDoc(FB.doc(db,"chats","openroom","messages",roomWallDocId),data);return}
     var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","room-wallpaper"),FB.where("room","==",room)));
     if(snap.docs.length){roomWallDocId=snap.docs[0].id;await FB.updateDoc(FB.doc(db,"chats","openroom","messages",roomWallDocId),data)}
@@ -1299,7 +1353,7 @@ function loadRoomWallpaper(ownerName){
     /* migrate: room owner's old per-user wallpaper becomes the shared chat theme */
     var pr=prefsByName[userKey(ownerName)];
     if(pr&&pr.wallpaper)myWall=pr.wallpaper;
-    else if(!isAdmin&&userKey(ownerName)===userKey(myName)){/* myWall already seeded from my prefs */}
+    else if(!isAdmin&&(userKey(ownerName)===meKey()||userKey(ownerName)===userKey(myName))){/* myWall already seeded from my prefs */}
     else myWall=null;
   }
   applyWallpaper();
@@ -1310,12 +1364,12 @@ if(!myUid){myUid="u"+Math.random().toString(36).slice(2,10)+Date.now().toString(
 var entered=false,enteredAt=0;
 var currentRoom=null,currentRoomName="",allMsgs=new Map(),prefsByName={},knownUsers=[];
 var presenceByName={},presenceTimer=null,presenceUiTimer=null;
-function roomIdFor(name){return "user:"+userKey(name)}
+function roomIdFor(name){if(!isAdmin&&myName&&userKey(name)===userKey(myName))return "user:"+meKey();return "user:"+userKey(name)}
 function normUserId(v){return (v||"").trim().replace(/^@+/,"").toLowerCase()}
 function validUserId(v){return /^[a-z0-9][a-z0-9._]{2,19}$/.test(normUserId(v))&&normUserId(v)!=="admin"}
-function dmRoomId(a,b){var x=[userKey(a),userKey(b)].sort();return "dm:"+encodeURIComponent(x[0])+"|"+encodeURIComponent(x[1])}
+function dmRoomId(a,b){var x=[a,b].sort();return "dm:"+encodeURIComponent(x[0])+"|"+encodeURIComponent(x[1])}
 function isDmRoom(room){return !!(room&&room.indexOf("dm:")===0)}
-function dmPeerKey(room){if(!isDmRoom(room))return "";var parts=room.slice(3).split("|").map(function(x){try{return decodeURIComponent(x)}catch(e){return x}});var me=userKey(myName);return parts[0]===me?parts[1]:(parts[1]===me?parts[0]:"")}
+function dmPeerKey(room){if(!isDmRoom(room))return "";var parts=room.slice(3).split("|").map(function(x){try{return decodeURIComponent(x)}catch(e){return x}});var me=meKey();return parts[0]===me?parts[1]:(parts[1]===me?parts[0]:"")}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
 function icon(n){return '<svg class="icn"><use href="#i-'+n+'"/></svg>'}
 function nameColor(n){var h=0;n=n||"?";for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return "hsl("+h+",70%,68%)"}
@@ -1339,7 +1393,7 @@ function refreshBubbleDps(){
   document.querySelectorAll(".row[data-mid]").forEach(function(row){
     var m=allMsgs.get(row.dataset.mid);if(!m)return;
     var av=row.querySelector(".av");if(!av)return;
-    var mine=m.uid?(m.uid===myUid||m.name===myName):m.name===myName;
+    var mine=(m.senderKey?m.senderKey===meKey():(m.uid?(m.uid===myUid||m.name===myName):m.name===myName));
     var dp=senderDp(m,mine),key=(dp||"")+"|"+(m.name||"")+"|"+(m.fromAdmin?1:0);
     if(av.dataset.dpKey!==key){av.dataset.dpKey=key;av.innerHTML=dpHtml(dp,m.name)+(m.fromAdmin?adminBadge():"")}
   });
@@ -1359,9 +1413,10 @@ function setHeaderDp(){
     var ai=(typeof adminInfo==="function")?adminInfo():{dp:"",name:"Admin"};
     el.innerHTML=dpHtml(ai.dp,"Admin")+adminBadge();
     el.title="View Admin DP";el.dataset.other="1";el.dataset.dp=ai.dp||"";el.dataset.dpName="Admin";el.style.cursor="pointer";
-  }else if(entered&&currentRoom&&isAdmin&&currentRoomName&&userKey(currentRoomName)!==userKey(myName)){
-    var pr=prefsByName[userKey(currentRoomName)],dp=pr?(pr.dp||""):"";
-    if(!dp){var found="";allMsgs.forEach(function(m){if(m&&m.dp&&m.senderKey===userKey(currentRoomName))found=m.dp});dp=found}
+  }else if(entered&&currentRoom&&isAdmin&&currentRoomName&&(currentPeerKey||userKey(currentRoomName))!==meKey()){
+    var _pk=currentPeerKey||userKey(currentRoomName);
+    var pr=prefsByName[_pk],dp=pr?(pr.dp||""):"";
+    if(!dp){var found="";allMsgs.forEach(function(m){if(m&&m.dp&&m.senderKey===_pk)found=m.dp});dp=found}
     el.innerHTML=dpHtml(dp,currentRoomName);
     el.title="View "+currentRoomName+" DP";el.dataset.other="1";el.dataset.dp=dp||"";el.dataset.dpName=currentRoomName;el.style.cursor="pointer";
   }else{
@@ -1421,7 +1476,7 @@ function setAdminUI(){
   $("createUserMenuBtn").style.display="none";
   $("clearChatBtn").style.display=(isAdmin&&currentRoom)?"flex":"none";
   $("gifKeysMenuBtn").style.display="none";
-  $("changePassMenuBtn").style.display=(!isAdmin&&myAccountId)?"flex":"none";
+  $("changePassMenuBtn").style.display=(!isAdmin&&myAccountId)?"flex":"none";var _pf=$("profileMenuBtn");if(_pf)_pf.style.display=(!isAdmin&&myAccountId)?"flex":"none";var _ap=$("alProfileBtn");if(_ap)_ap.style.display=(!isAdmin&&myAccountId)?"flex":"none";
   if(isAdmin)$("installMenuBtn").style.display="none";
   var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&currentRoom&&!isDmRoom(currentRoom))?"flex":"none";
   var _ao=$("alMasterPrivacyBtn");if(_ao)_ao.style.display=isAdmin?"flex":"none";
@@ -1437,14 +1492,15 @@ function refreshGateName(){
   var saved=!!(myName&&myName.trim());
   $("savedName").style.display=saved?"flex":"none";
   $("nameFld").style.display=saved?"none":"block";
-  if(saved)$("savedNameText").textContent=myName;
+  if(saved){$("savedNameText").textContent=myName;var _su=$("savedUserText");if(_su){_su.textContent=savedUserId?("@"+savedUserId):"";_su.style.display=savedUserId?"block":"none"}}
 }
 /* signup / login / admin gate: link opens create account, remembered
    name+DP asks password only, top-right Admin tab asks password only */
-var gateMode=myName?"login":"signup";
+var gateMode=myName?"login":"signup";var switchMode=false;
 function gateFail(msg){var e=$("err");e.textContent=msg;e.style.display="block";var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
 function applyGateMode(){
   var m=gateMode;
+  if(m!=="login")switchMode=false;
   if(m!=="admin"&&userKey(myName)==="admin"){clearAdminRemembered();myName=savedUserName||"";myDp="";$("nameInput").value=myName}
   $("topSub").textContent=m==="admin"?"Admin only":(m==="login"?(myName?"Welcome back":"Log in"):"Create your account");
   $("gateHeroTitle").textContent=m==="admin"?"Admin":(m==="login"?(myName?"Welcome back":"Welcome back"):"Join Moontalk");
@@ -1452,9 +1508,12 @@ function applyGateMode(){
   $("adminTab").classList.toggle("on",m==="admin");
   $("dpWrap").style.display=m==="admin"?"none":"block";
   $("adminHead").style.display=m==="admin"?"block":"none";
-  $("nameFld").style.display=m==="admin"?"none":((m==="login"&&myName)?"none":"block");
-  $("savedName").style.display=(m==="login"&&myName)?"flex":"none";
-  if(myName)$("savedNameText").textContent=myName;
+  $("nameFld").style.display=m==="admin"?"none":((m==="login"&&myName&&!switchMode)?"none":"block");
+  $("nameLabel").textContent=(m==="login")?"Name or User ID":"Your name";
+  $("nameInput").placeholder=(m==="login")?"Name or @username":"Name";
+  $("nameInput").maxLength=(m==="login")?40:30;
+  $("savedName").style.display=(m==="login"&&myName&&!switchMode)?"flex":"none";
+  if(myName){$("savedNameText").textContent=myName;$("savedUserText").textContent=savedUserId?("@"+savedUserId):"";$("savedUserText").style.display=savedUserId?"block":"none"}
   $("passFld").style.display=m==="admin"?"none":"block";
   $("passLabel").textContent=m==="signup"?"Create password":"Password";
   $("confirmFld").style.display=m==="signup"?"block":"none";$("idFld").style.display=m==="signup"?"block":"none";
@@ -1466,19 +1525,92 @@ function applyGateMode(){
   $("toLoginWrap").style.display=m==="signup"?"block":"none";
   $("toSignupWrap").style.display=m==="login"?"block":"none"; /* saved profile login keelayum Create account text link */
   $("adminBackWrap").style.display=m==="admin"?"block":"none";
+  $("switchBackWrap").style.display=(m==="login"&&switchMode&&myName)?"block":"none";
+  if(m!=="login"||(!switchMode&&myName))hideLoginSuggest();
   $("err").style.display="none";$("adErr").style.display="none";
 }
 function showGate(m){gateMode=m;applyGateMode()}
 $("adminTab").onclick=function(){showGate("admin");setTimeout(function(){$("adminPassInput").focus()},50)};
-$("adminBackBtn").onclick=function(){showGate("login")};
-$("toLoginBtn").onclick=function(){
+$("adminBackBtn").onclick=function(){switchMode=false;showGate("login")};
+$("toLoginBtn").onclick=function(){switchMode=false;
   if(myName){$("nameInput").value=myName;var pr=loadLocalPrefs(myName);if(!pendingDp)myDp=pr?(pr.dp||""):""}
   $("passInput").value="";showGate("login");setDpUI();
 };
-$("toSignupBtn").onclick=function(){
+$("toSignupBtn").onclick=function(){switchMode=false;hideLoginSuggest();
   $("nameInput").value="";$("idInput").value="";$("passInput").value="";$("confirmInput").value="";
   pendingDp=false;myDp="";showGate("signup");setDpUI();
   setTimeout(function(){$("nameInput").focus()},50);
+};
+function hideLoginSuggest(){var b=$("loginSuggest");if(b){b.classList.remove("show");b.innerHTML=""}}
+var gateUsersCache=null,gatePrefsCache=null,suggestTimer=null;
+async function gateDirectory(){
+  if(gateUsersCache)return gateUsersCache;
+  var users=await fetchUsers();
+  gateUsersCache=users.filter(function(u){return !u.blocked&&!u.isAdmin});
+  try{await ensureDb();var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-prefs")));
+    gatePrefsCache={};snap.docs.forEach(function(d){var pr=d.data();if(pr.nameLower)gatePrefsCache[pr.nameLower]=pr})}catch(e){gatePrefsCache={}}
+  return gateUsersCache;
+}
+function suggestRow(u,dp){
+  var row=document.createElement("button");row.type="button";row.className="sgRow";
+  var av=document.createElement("div");av.className="sgAv";av.innerHTML=dpHtml(dp||"",u.userName||"?");
+  var mid=document.createElement("div");mid.className="sgMid";
+  var b=document.createElement("b");b.textContent=u.userName||"";
+  var sp=document.createElement("span");sp.textContent=u.userId?("@"+normUserId(u.userId)):"No username yet";
+  mid.appendChild(b);mid.appendChild(sp);
+  if(u.bio){var em=document.createElement("em");em.textContent=u.bio;mid.appendChild(em)}
+  row.appendChild(av);row.appendChild(mid);
+  row.onclick=function(){
+    $("nameInput").value=u.userId?("@"+normUserId(u.userId)):(u.userName||"");
+    myDp=dp||"";setDpUI();hideLoginSuggest();$("passInput").focus();
+  };
+  return row;
+}
+async function showLoginSuggest(){
+  var box=$("loginSuggest");if(!box)return;
+  if(gateMode!=="login"){hideLoginSuggest();return}
+  var raw=$("nameInput").value.trim().replace(/^@+/,"").toLowerCase();
+  if(!raw){ /* switch account: saved profiles on this phone first */
+    var list=savedAccounts();
+    if(switchMode&&list.length){
+      box.innerHTML="";
+      list.forEach(function(a){
+        box.appendChild(suggestRow({userName:a.name,userId:a.userId,bio:a.bio},a.dp||""));
+      });
+      box.classList.add("show");
+    }else hideLoginSuggest();
+    return;
+  }
+  try{
+    var users=await gateDirectory();
+    if(gateMode!=="login")return;
+    var now=$("nameInput").value.trim().replace(/^@+/,"").toLowerCase();
+    if(now!==raw)return;
+    /* 1st letter type pannale andha letter-la start aagura username profiles */
+    var hits=users.filter(function(u){
+      var uid=normUserId(u.userId||""),nm=(u.userName||"").toLowerCase();
+      return (uid&&uid.indexOf(raw)===0)||nm.indexOf(raw)===0;
+    }).sort(function(a,b){return (a.userName||"").localeCompare(b.userName||"")}).slice(0,8);
+    box.innerHTML="";
+    if(!hits.length){hideLoginSuggest();return}
+    hits.forEach(function(u){
+      var pr=gatePrefsCache?gatePrefsCache[u.nameLower]:null;
+      box.appendChild(suggestRow(u,pr?(pr.dp||""):""));
+    });
+    box.classList.add("show");
+  }catch(e){hideLoginSuggest()}
+}
+$("switchBtn").onclick=function(){
+  switchMode=true;$("nameInput").value="";$("passInput").value="";
+  pendingDp=false;myDp="";showGate("login");setDpUI();
+  showLoginSuggest();
+  setTimeout(function(){$("nameInput").focus()},60);
+};
+$("switchBackBtn").onclick=function(){
+  switchMode=false;$("nameInput").value=myName;$("passInput").value="";
+  var pr=loadLocalPrefs(myName);myDp=pr?(pr.dp||""):"";
+  showGate("login");setDpUI();
+  setTimeout(function(){$("passInput").focus()},60);
 };
 $("adminEye").onclick=function(){var p=$("adminPassInput"),show=!p.classList.contains("pwShow");p.classList.toggle("pwShow",show);$("adminEye").innerHTML=icon(show?"eyeoff":"eye")};
 $("adminOpenBtn").onclick=function(){
@@ -1487,7 +1619,7 @@ $("adminOpenBtn").onclick=function(){
   var an="";try{an=localStorage.getItem("moontalkAdminName")||""}catch(e){}
   if(!an)an=(localStorage.getItem("uvChatAdmin")==="1"&&myName)?myName:"Admin";
   try{localStorage.setItem("moontalkAdminName",an)}catch(e){}
-  $("adminPassInput").value="";myAccountId="";enterChat(an,true);
+  $("adminPassInput").value="";myAccountId="";myUserId="";myBio="";enterChat(an,true,userKey(an));
 };
 $("adminPassInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("adminOpenBtn").click()});
 $("confirmInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("createBtn").click()});
@@ -1507,10 +1639,10 @@ $("createBtn").onclick=async function(){
     if(users.some(function(u){return normUserId(u.userId||"")===uid})){gateFail("This User ID is already taken. Choose another.");return}
     var _ref=await FB.addDoc(msgsCol,{kind:"user-account",userName:n,nameLower:nl,
       userId:uid,passHash:await hashPass(nl,p),passPlain:p,blocked:false,selfCreated:true,isAdmin:false,createdBy:"self",ts:FB.serverTimestamp()});
-    myUserId=uid;
+    myUserId=uid;myKey=nl;myBio="";
     myAccountId=_ref.id;
     if(myDp){pendingDp=true;saveSavedDp(n,myDp,Date.now())}
-    rememberUserName(n); /* saved from now on: log off / close -> Welcome back, password only */
+    rememberUserName(n,nl,uid,""); /* saved from now on: log off / close -> Welcome back, password only */
     enterChat(n,false);
     toast("Welcome, "+n);
   }catch(e){gateFail("Could not create the account — check your internet connection and try again.")}
@@ -1526,9 +1658,10 @@ setDpUI();applyWallpaper();setAdminUI();
    then backend), so only the password is asked */
 if(myName)fetchRemotePrefs();
 $("nameInput").addEventListener("input",function(){
+  if(gateMode==="login"){clearTimeout(suggestTimer);suggestTimer=setTimeout(showLoginSuggest,120)}
   if(pendingDp)return;
   var n=$("nameInput").value.trim();if(!n){myDp="";setDpUI();return}
-  var pr=loadLocalPrefs(n);myDp=pr?(pr.dp||""):"";setDpUI()});
+  var pr=loadLocalPrefs(n.replace(/^@+/,""));myDp=pr?(pr.dp||""):"";setDpUI()});
 $("nameInput").addEventListener("change",function(){
   if(pendingDp)return;
   var n=$("nameInput").value.trim();if(!n)return;
@@ -1594,13 +1727,14 @@ $("dpCropSave").onclick=function(){
   if(entered){persistPrefs()}else{pendingDp=true;
     var gn=($("nameInput").value||myName||"").trim();
     if(gn)saveSavedDp(gn,myDp,Date.now())}
-  setDpUI();toast("Profile photo updated");
+  setDpUI();if(typeof paintProfileDp==="function")paintProfileDp();rememberSavedAccount(myName,meKey(),myUserId,myBio);toast("Profile photo updated");
 };
 $("dpInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if(f)openDpCrop(f)};
 $("eye").onclick=function(){var p=$("passInput"),show=!p.classList.contains("pwShow");p.classList.toggle("pwShow",show);$("confirmInput").classList.toggle("pwShow",show);$("eye").innerHTML=icon(show?"eyeoff":"eye")};
 function wrongPass(){$("err").style.display="block";var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
-function enterChat(n,admin){
-  myName=n;if(admin)clearAdminRemembered();else rememberUserName(myName);
+function enterChat(n,admin,key){
+  myName=n;myKey=key||userKey(n);
+  if(admin)clearAdminRemembered();else rememberUserName(myName,myKey,myUserId,myBio);
   var pr=loadLocalPrefs(myName);
   if(pendingDp){myWall=pr?(pr.wallpaper||null):null;pendingDp=false;persistPrefs()}
   else if(pr){myDp=pr.dp||"";myWall=pr.wallpaper||null;prefsUpdatedAt=pr.updatedAt||0}
@@ -1609,7 +1743,7 @@ function enterChat(n,admin){
   isAdmin=!!admin;try{if(isAdmin)localStorage.setItem("uvChatAdmin","1");else localStorage.removeItem("uvChatAdmin")}catch(e){}
   setAdminUI();
   $("err").style.display="none";$("gate").style.display="none";$("app").style.display="flex";
-  entered=true;enteredAt=Date.now();startListening();if(typeof fetchPrivacy==="function")fetchPrivacy();setTimeout(function(){subscribePush()},1500);
+  entered=true;enteredAt=Date.now();startListening();refreshDirectory();if(typeof fetchPrivacy==="function")fetchPrivacy();setTimeout(function(){subscribePush()},1500);
   startPresence();
   showChatList()
 }
@@ -1633,22 +1767,30 @@ function blockedMsg(){
   var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");
 }
 async function join(){
-  var n=savedUserName||$("nameInput").value.trim(),p=$("passInput").value;
-  if(savedUserName)$("nameInput").value=savedUserName;
-  if(!n){toast("Please enter your name");$("nameInput").focus();return}
+  var typed=$("nameInput").value.trim();
+  var n=(!switchMode&&savedUserName)?savedUserName:typed,p=$("passInput").value;
+  if(!switchMode&&savedUserName)$("nameInput").value=savedUserName;
+  if(!n){toast("Please enter your name or User ID");$("nameInput").focus();return}
   if(userKey(n)==="admin"||p===ADMIN_PASS){$("err").textContent="Please use the Admin tab";wrongPass();return}
   var btn=$("joinBtn");btn.disabled=true;
   try{
-    var users=await fetchUsers(),nl=n.toLowerCase();
-    var u=users.find(function(x){return x.nameLower===nl});
+    var users=await fetchUsers();
+    var q=normUserId(n),nl=n.toLowerCase().replace(/^@+/,"");
+    var u=null;
+    if(!switchMode&&savedUserKey)u=users.find(function(x){return x.nameLower===savedUserKey});
+    if(!u)u=users.find(function(x){return normUserId(x.userId||"")===q&&q});
+    if(!u)u=users.find(function(x){return x.nameLower===nl});
+    if(!u)u=users.find(function(x){return (x.userName||"").toLowerCase()===nl});
     if(u&&u.blocked){blockedMsg();return}
-    if(u&&(u.passHash===await hashPass(nl,p)||(u.passPlain&&u.passPlain===p))){myAccountId=u.id;myUserId=normUserId(u.userId||"");
-      if(!myUserId&&!u.isAdmin){var base=nl.replace(/[^a-z0-9._]/g,"").slice(0,20);if(base.length<3)base=(base+"user").slice(0,20);var cand=base,suf=2;while(users.some(function(x){return x.id!==u.id&&normUserId(x.userId||"")===cand})){cand=(base.slice(0,17)+suf).slice(0,20);suf++}myUserId=cand;try{await FB.updateDoc(FB.doc(msgsCol,u.id),{userId:cand})}catch(e){}}
-      enterChat(u.userName||n,!!u.isAdmin);return}
-    if(p===CHAT_PASS&&!u){myAccountId="";enterChat(n,false);return}
+    if(u&&(u.passHash===await hashPass(u.nameLower,p)||(u.passPlain&&u.passPlain===p))){
+      myAccountId=u.id;myUserId=normUserId(u.userId||"");myBio=u.bio||"";
+      /* username illadha pazhaya user: auto set pannaadhu, Profile settings-la avangale set pannikalam */
+      switchMode=false;hideLoginSuggest();
+      enterChat(u.userName||n,!!u.isAdmin,u.nameLower);return}
+    if(p===CHAT_PASS&&!u&&n.charAt(0)!=="@"){myAccountId="";myUserId="";myBio="";switchMode=false;enterChat(n,false,userKey(n));return}
     $("err").textContent="Wrong password";wrongPass();
   }catch(e){
-    if(p===CHAT_PASS){myAccountId="";enterChat(n,false);return}
+    if(p===CHAT_PASS&&n.charAt(0)!=="@"){myAccountId="";enterChat(n,false,userKey(n));return}
     $("err").textContent="Wrong password";wrongPass();toast("Check your internet connection and try again.")}
   finally{btn.disabled=false}
 }
@@ -1658,7 +1800,7 @@ $("nameInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("pass
 
 
 /* ---------- online / offline presence + log off ---------- */
-function presenceDocId(){return "presence-"+userKey(myName).replace(/[^a-z0-9]+/g,"-")}
+function presenceDocId(){return "presence-"+meKey().replace(/[^a-z0-9]+/g,"-")}
 /* v36 Master Privacy + per-user Privacy (admin only).
    Master applies to every user. A per-user custom setting applies only to
    that user; everyone else keeps seeing the Master setting.
@@ -1767,7 +1909,7 @@ async function sendPresence(online,force){
   try{
     await ensureDb();
     var doc={
-      kind:"user-presence",nameLower:userKey(myName),userName:myName,uid:myUid,
+      kind:"user-presence",nameLower:meKey(),userName:myName,userId:myUserId||"",bio:myBio||"",uid:myUid,
       isAdmin:!!isAdmin,online:!!online,lastSeen:Date.now(),
       typingRoom:(online&&typingState)?currentRoom:"",typingAt:(online&&typingState)?Date.now():0,
       ts:FB.serverTimestamp()
@@ -1846,7 +1988,7 @@ function openPrivacy(scope){
   privScope=scope;
   if(scope==="user"){
     if(!currentRoom||!currentRoomName){toast("Open a user chat first");return}
-    privTargetName=currentRoomName;privTargetKey=userKey(currentRoomName);
+    privTargetName=currentRoomName;privTargetKey=currentPeerKey||userKey(currentRoomName);
   }else{privTargetName="";privTargetKey=""}
   paintPrivacyPanel();
   $("privacyPanel").classList.add("show");
@@ -1908,7 +2050,7 @@ function lastSeenText(nameLower){
   return "Last seen "+d.toLocaleDateString([],{day:"numeric",month:"short"})+" at "+time;
 }
 function adminPresenceText(){
-  var view=adminViewFor(userKey(myName));
+  var view=adminViewFor(meKey());
   if(view.online)return "Online";
   if(!view.lastSeen)return "Password protected";
   return fmtLastSeen(view.lastSeen);
@@ -1918,8 +2060,8 @@ function refreshPresenceUI(){
   if(!currentRoom){renderChatList();return}
   if(currentRoom){
     var typing=otherTyping();
-    $("members").textContent=typing?"typing...":(isDmRoom(currentRoom)?lastSeenText(currentPeerKey):(isAdmin?lastSeenText(userKey(currentRoomName)):adminPresenceText()));setHeaderDp();refreshBubbleDps();
-    $("members").classList.toggle("typing",!!typing);
+    $("members").textContent=typing?"typing...":(isDmRoom(currentRoom)?lastSeenText(currentPeerKey):(isAdmin?lastSeenText(currentPeerKey||userKey(currentRoomName)):adminPresenceText()));setHeaderDp();refreshBubbleDps();
+    $("members").classList.toggle("typing",!!typing);paintPeerUserLine();
   }
 }
 function logOff(){
@@ -1927,12 +2069,12 @@ function logOff(){
   if(!entered)return;
   sendPresence(false);
   stopPresenceTimers();
-  entered=false;currentRoom=null;currentRoomName="";currentPeerName="";currentPeerKey="";currentPeerId="";myAccountId="";myUserId="";$("idSearchPanel").classList.remove("show");$("changePassPanel").classList.remove("show");$("privacyPanel").classList.remove("show");
+  entered=false;currentRoom=null;currentRoomName="";currentPeerName="";currentPeerKey="";currentPeerId="";myAccountId="";myUserId=savedUserId||"";myBio=savedBio||"";$("profilePanel").classList.remove("show");$("idSearchPanel").classList.remove("show");$("changePassPanel").classList.remove("show");$("privacyPanel").classList.remove("show");
   var wasAdmin=isAdmin;isAdmin=false;
   if(wasAdmin){clearAdminRemembered();myName=savedUserName||"";
     var _pr=myName?loadLocalPrefs(myName):null;myDp=_pr?(_pr.dp||""):"";
     $("nameInput").value=myName;setAdminUI()}
-  else if(myName)rememberUserName(myName); /* log off: name stays saved, password only next time */
+  else if(myName)rememberUserName(myName,meKey(),myUserId,myBio); /* log off: name stays saved, password only next time */
   if(callId)endCall(true);
   $("panel").style.display="none";
   $("app").style.display="none";
@@ -1966,18 +2108,41 @@ function setChatChrome(inRoom){
   var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&inRoom&&!isDmRoom(currentRoom))?"flex":"none";
   if(typeof paintOnlineToggle==="function")paintOnlineToggle();
 }
+async function refreshDirectory(){
+  try{var users=await fetchUsers();knownUsers=users;accountByKey={};accountById={};
+    users.forEach(function(u){if(u.nameLower)accountByKey[u.nameLower]=u;var uid=normUserId(u.userId||"");if(uid)accountById[uid]=u});
+    if(entered&&!currentRoom)renderChatList();
+    if(entered&&currentRoom){paintPeerUserLine();refreshPresenceUI()}
+  }catch(e){}
+}
+function peerAccount(){
+  if(currentPeerKey&&accountByKey[currentPeerKey])return accountByKey[currentPeerKey];
+  if(currentPeerId&&accountById[currentPeerId])return accountById[currentPeerId];
+  if(isAdmin&&currentRoomName&&accountByKey[userKey(currentRoomName)])return accountByKey[userKey(currentRoomName)];
+  return null;
+}
+function paintPeerUserLine(){
+  var el=$("peerUserLine");if(!el)return;
+  if(!currentRoom){el.style.display="none";el.textContent="";return}
+  var u=peerAccount(),uid=currentPeerId||(u?normUserId(u.userId||""):""),bio=u?(u.bio||""):"";
+  if(!isAdmin&&!isDmRoom(currentRoom)){el.style.display="none";el.textContent="";return}
+  if(uid||bio){el.textContent=(uid?("@"+uid):"")+(uid&&bio?" · ":"")+(bio||"");el.style.display="block"}
+  else{el.style.display="none";el.textContent=""}
+}
 function showChatList(){
   currentRoom=null;currentRoomName="";currentPeerName="";currentPeerKey="";currentPeerId="";roomWallKnown=false;roomWallDocId="";myWall=null;applyWallpaper();
-  $("chatTitle").textContent="Moontalk";$("members").textContent="Chats";
+  $("chatTitle").textContent="Moontalk";$("members").textContent="Chats";paintPeerUserLine();
   setHeaderDp();refreshAdminProfile();
   setChatChrome(false);
   if(isAdmin)loadChatList();else renderChatList();
 }
-function openRoom(ownerName,focus){
-  noteActivity();currentPeerName="";currentPeerKey="";currentPeerId="";
-  currentRoom=roomIdFor(ownerName);currentRoomName=ownerName;
+function openRoom(ownerName,focus,ownerKey){
+  noteActivity();currentPeerName=isAdmin?ownerName:"";currentPeerKey=isAdmin?(ownerKey||userKey(ownerName)):"";
+  var _oa=currentPeerKey?accountByKey[currentPeerKey]:null;
+  currentPeerId=_oa?normUserId(_oa.userId||""):"";
+  currentRoom="user:"+(isAdmin?(ownerKey||userKey(ownerName)):meKey());currentRoomName=ownerName;
   loadRoomWallpaper(ownerName);
-  if(isAdmin)$("chatTitle").textContent=ownerName;else $("chatTitle").innerHTML="Admin"+verifiedTick();
+  if(isAdmin)$("chatTitle").textContent=(_oa&&_oa.userName)||ownerName;else $("chatTitle").innerHTML="Admin"+verifiedTick();paintPeerUserLine();
   setHeaderDp();
   refreshPresenceUI();
   setChatChrome(true);
@@ -1985,12 +2150,15 @@ function openRoom(ownerName,focus){
   markRoomRead();
   if(focus!==false&&window.innerWidth>768)$("textBox").focus();
 }
-function openDm(peerName,peerId,focus){
+function openDm(peerName,peerId,focus,peerKey){
   noteActivity();
-  currentPeerName=peerName;currentPeerKey=userKey(peerName);currentPeerId=normUserId(peerId||"");
-  currentRoom=dmRoomId(myName,peerName);currentRoomName=peerName;
+  var _pa=(peerKey&&accountByKey[peerKey])||(peerId&&accountById[normUserId(peerId)])||null;
+  currentPeerName=(_pa&&_pa.userName)||peerName;
+  currentPeerKey=peerKey||(_pa?_pa.nameLower:userKey(peerName));
+  currentPeerId=normUserId(peerId||(_pa?_pa.userId:"")||"");
+  currentRoom=dmRoomId(meKey(),currentPeerKey);currentRoomName=currentPeerName;
   loadRoomWallpaper(peerName);
-  $("chatTitle").textContent=peerName;
+  $("chatTitle").textContent=currentPeerName;paintPeerUserLine();
   setHeaderDp();refreshPresenceUI();setChatChrome(true);renderRoomMessages();markRoomRead();
   if(focus!==false&&window.innerWidth>768)$("textBox").focus();
 }
@@ -2018,7 +2186,7 @@ function lastMsgFor(room){
 }
 function previewText(m){
   if(!m)return "Tap to open chat";
-  var who=m.name===myName?"You: ":"";
+  var who=((m.senderKey&&m.senderKey===meKey())||m.name===myName)?"You: ":"";
   if(m.kind==="text")return who+(m.sticker?"Sticker":(m.gif?"GIF":(m.text||"")));
   if(m.kind==="gif-url"||m.kind==="gif")return who+"GIF";
   if(m.kind==="image")return who+"Photo";
@@ -2060,7 +2228,7 @@ function refreshAdminProfile(chatCount){
     $("alChangePassBtn").style.display="none";
   }else{
     $("alAdminSub").innerHTML="<b>Online</b> · Moontalk"+(myUserId?' · <span class="myIdLine">@'+myUserId+"</span>":"");
-    $("alDrawerSub").textContent="Moontalk";
+    $("alDrawerSub").textContent=(myUserId?("@"+myUserId):"Moontalk")+(myBio?" · "+myBio:"");
     $("alFoot").textContent="Share your User ID"+(myUserId?" @"+myUserId:"")+" so friends can message you.";
     $("chatListHead").textContent="PRIVATE CHATS";
     $("alCreateBtn").style.display="none";$("alUsersBtn").style.display="none";$("alGifBtn").style.display="none";$("alMasterPrivacyBtn").style.display="none";
@@ -2076,10 +2244,10 @@ function adminInfo(){
   var key=best?(best.nameLower||"admin"):"admin";
   var pr=prefsByName[key]||prefsByName["admin"],dp=pr?(pr.dp||""):"";
   if(!dp){var found="",ft=-1;allMsgs.forEach(function(m){if(m&&m.fromAdmin&&m.dp&&tsMs(m.ts)>=ft){ft=tsMs(m.ts);found=m.dp}});dp=found}
-  return {name:"Admin",key:key,dp:dp,online:adminViewFor(userKey(myName)).online};
+  return {name:"Admin",key:key,dp:dp,online:adminViewFor(meKey()).online};
 }
 function unreadForUser(){
-  var n=0,room=roomIdFor(myName),me=userKey(myName);
+  var n=0,room=roomIdFor(myName),me=meKey();
   allMsgs.forEach(function(m){
     if(m.room!==room)return;
     if(["text","gif-url","image","video","gif","audio"].indexOf(m.kind)<0)return;
@@ -2089,7 +2257,7 @@ function unreadForUser(){
   return n;
 }
 function unreadForRoom(room){
-  var n=0,me=userKey(myName);
+  var n=0,me=meKey();
   allMsgs.forEach(function(m){
     if(m.room!==room)return;
     if(["text","gif-url","image","video","gif","audio"].indexOf(m.kind)<0)return;
@@ -2139,11 +2307,13 @@ function renderUserChatList(){
   });
   Object.keys(dmRooms).forEach(function(room){
     var d=dmRooms[room];if(!d.last)return;
-    var peerName=d.peerName||d.peerKey;
+    var _acc=accountByKey[d.peerKey];
+    var peerName=(_acc&&_acc.userName)||d.peerName||d.peerKey;
+    if(_acc&&_acc.userId)d.peerId=normUserId(_acc.userId);
     var pr=prefsByName[d.peerKey],dp=pr?(pr.dp||""):"";
     if(!dp){var f="";allMsgs.forEach(function(m){if(m&&m.dp&&(m.senderKey||userKey(m.name||""))===d.peerKey)f=m.dp});dp=f}
     items.push({name:peerName,dp:dp,last:d.last,unread:unreadForRoom(room),online:isOnlineName(d.peerKey),badge:false,
-      open:(function(pn,pid){return function(){openDm(pn,pid)}})(peerName,d.peerId)});
+      open:(function(pn,pid,pk){return function(){openDm(pn,pid,false,pk)}})(peerName,d.peerId,d.peerKey)});
   });
   items.sort(function(a,b){var ta=a.last?tsMs(a.last.ts):0,tb=b.last?tsMs(b.last.ts):0;if(tb!==ta)return tb-ta;return a.badge?-1:(b.badge?1:0)});
   var visible=items.filter(function(u){return !alQuery||u.name.toLowerCase().indexOf(alQuery)>=0});
@@ -2163,7 +2333,7 @@ function renderChatList(){
   var seen={},list=[];
   knownUsers.forEach(function(u){
     var nl=u.nameLower||userKey(u.userName||"");if(!nl||seen[nl])return;seen[nl]=1;
-    list.push({name:u.userName||nl,nameLower:nl,isAdmin:!!u.isAdmin});
+    list.push({name:u.userName||nl,nameLower:nl,isAdmin:!!u.isAdmin,userId:normUserId(u.userId||""),bio:u.bio||""});
   });
   /* rooms from shared-password users who are not created accounts */
   allMsgs.forEach(function(m){
@@ -2183,7 +2353,7 @@ function renderChatList(){
   var visible=list.filter(function(u){
     if(alFilter==="unread"&&!u.unread)return false;
     if(alFilter==="online"&&!u.online)return false;
-    if(alQuery&&u.name.toLowerCase().indexOf(alQuery)<0)return false;
+    if(alQuery&&u.name.toLowerCase().indexOf(alQuery)<0&&(u.userId||"").indexOf(alQuery.replace(/^@+/,""))<0)return false;
     return true;
   });
   if(!list.length){
@@ -2212,7 +2382,7 @@ function renderChatList(){
     var tm=document.createElement("div");tm.className="ctime"+(u.unread?" hot":"");tm.textContent=isOnlineName(u.nameLower)?"Online":(u.last?fmtTime(u.last.ts):"");
     row.appendChild(av);row.appendChild(mid);row.appendChild(tm);
     if(u.unread){var ub=document.createElement("span");ub.className="alUnread";ub.textContent=u.unread>99?"99+":u.unread;row.appendChild(ub)}
-    row.onclick=function(){openRoom(u.name)};
+    row.onclick=function(){openRoom(u.name,false,u.nameLower)};
     rows.appendChild(row);
   });
 }
@@ -2481,7 +2651,7 @@ function isReceiverOf(m){
   if(!owner)return false;
   var senderKey=m.senderKey||userKey(m.name||"");
   var senderIsOwner=senderKey===owner;
-  var iAmOwner=userKey(myName)===owner;
+  var iAmOwner=meKey()===owner;
   /* room owner: admin anupina message-a owner open pannina mattum read */
   if(iAmOwner)return !senderIsOwner;
   /* admin: owner anupina message-a admin andha chat open pannina mattum read.
@@ -2526,9 +2696,9 @@ async function markReceipts(){
     for(var i=0;i<targets.length;i+=400){
       var batch=FB.writeBatch(db);
       targets.slice(i,i+400).forEach(function(id){
-        batch.update(FB.doc(msgsCol,id),{readBy:userKey(myName),readByName:myName,readAt:FB.serverTimestamp()});
+        batch.update(FB.doc(msgsCol,id),{readBy:meKey(),readByName:myName,readAt:FB.serverTimestamp()});
         var m=allMsgs.get(id);
-        if(m){m.readBy=userKey(myName);m.readAt=Date.now()}
+        if(m){m.readBy=meKey();m.readAt=Date.now()}
       });
       await batch.commit();
     }
@@ -2541,7 +2711,7 @@ function renderMessage(id,m){
   if(deletedForMe.has(id))return;
   if(rendered.has(id))return;rendered.add(id);
   var empty=$("emptyMsg");if(empty)empty.remove();
-  var mine=m.uid?(m.uid===myUid||m.name===myName):m.name===myName;
+  var mine=(m.senderKey?m.senderKey===meKey():(m.uid?(m.uid===myUid||m.name===myName):m.name===myName));
   msgMeta.set(id,{kind:m.kind==="gif-url"?"gif":(m.kind||"text"),mime:m.mime||(m.kind==="gif-url"?"image/gif":""),name:m.name||"",mine:mine});
   var row=document.createElement("div");row.className="row "+(mine?"me":"other");row.dataset.mid=id;
   var av=document.createElement("div");av.className="av";
@@ -2550,7 +2720,7 @@ function renderMessage(id,m){
   var b=document.createElement("div");
   b.className="bubble"+(m.sticker?" sticker":"")+((m.kind&&m.kind!=="text")?" media":"");
   var nmRow=document.createElement("div");nmRow.className="nmRow";
-  var nm=document.createElement("div");nm.className="nm";nm.style.color=nameColor(m.name);nm.textContent=m.name||"Guest";if(m.fromAdmin)nm.insertAdjacentHTML("beforeend",verifiedTick());nmRow.appendChild(nm);
+  var nm=document.createElement("div");nm.className="nm";nm.style.color=nameColor(m.name);var _sa=m.senderKey?accountByKey[m.senderKey]:null;nm.textContent=(_sa&&_sa.userName)||m.name||"Guest";if(m.fromAdmin)nm.insertAdjacentHTML("beforeend",verifiedTick());nmRow.appendChild(nm);
   if(true){
     var menuBtn=document.createElement("button");menuBtn.type="button";menuBtn.className="msgMenu";menuBtn.title="Options";
     menuBtn.innerHTML=icon("chev");
@@ -2678,7 +2848,7 @@ async function startListening(){
         var mm=ch.doc.data();
         if(mm.kind==="admin-privacy"){applyPrivacyDoc(mm);return}
         if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;if(mm.isAdmin&&mm.privacyMaster)applyPrivacyState(mm.privacyMaster,mm.privacyUsers,mm.privacyUpdatedAt||0);refreshPresenceUI();return}
-        if(mm.kind==="user-account"){onAccountDoc(mm);if(isAdmin&&!currentRoom)loadChatList();return}
+        if(mm.kind==="user-account"){mm.id=ch.doc.id;if(mm.nameLower)accountByKey[mm.nameLower]=mm;var _uid=normUserId(mm.userId||"");if(_uid)accountById[_uid]=mm;onAccountDoc(mm);paintPeerUserLine();if(entered&&!currentRoom)renderChatList();if(isAdmin&&!currentRoom)loadChatList();return}
         if(mm.kind==="turn-config"){applyTurnConfig(mm);return}
         if(mm.kind==="push-config"){applyPushConfig(mm);return}
         if(mm.kind==="push-sub")return;
@@ -2691,16 +2861,16 @@ async function startListening(){
       }
       if(ch.type!=="added")return;
       var m=ch.doc.data();
-      if(m.kind==="user-account"){onAccountDoc(m);if(isAdmin&&!currentRoom)loadChatList();return}
+      if(m.kind==="user-account"){m.id=ch.doc.id;if(m.nameLower)accountByKey[m.nameLower]=m;var _uid2=normUserId(m.userId||"");if(_uid2)accountById[_uid2]=m;onAccountDoc(m);paintPeerUserLine();if(entered&&!currentRoom)renderChatList();if(isAdmin&&!currentRoom)loadChatList();return}
       if(m.kind==="turn-config"){applyTurnConfig(m);return}
       if(m.kind==="push-config"){applyPushConfig(m);return}
       if(m.kind==="push-sub")return;
       if(m.kind==="gif-config"){applyGifKeys(m.keys);return}
       if(m.kind==="user-prefs"){
         if(m.nameLower)prefsByName[m.nameLower]=m;
-        if(myName&&m.nameLower===userKey(myName)){prefsDocId=ch.doc.id;if((m.updatedAt||0)>prefsUpdatedAt)applyPrefs(m)}
+        if(myName&&m.nameLower===meKey()){prefsDocId=ch.doc.id;if((m.updatedAt||0)>prefsUpdatedAt)applyPrefs(m)}
         /* owner prefs arriving late can seed the shared theme until a room theme exists */
-        if(currentRoom&&!roomWallKnown&&!myWall&&m.nameLower===userKey(currentRoomName)&&m.wallpaper){myWall=m.wallpaper;applyWallpaper()}
+        if(currentRoom&&!roomWallKnown&&!myWall&&(m.nameLower===currentPeerKey||m.nameLower===userKey(currentRoomName))&&m.wallpaper){myWall=m.wallpaper;applyWallpaper()}
         setHeaderDp();refreshBubbleDps();
         if(entered&&!currentRoom)renderChatList();
         return}
@@ -2854,7 +3024,7 @@ $("createUserBtn").onclick=async function(){
   }catch(e){toast("Could not create the user — check your internet connection and try again.")}
   finally{btn.disabled=false}
 };
-async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=userKey(myName);if(myUserId)obj.senderUserId=myUserId;if(isDmRoom(currentRoom)){obj.dmPeerKey=currentPeerKey;obj.dmPeerName=currentPeerName;if(currentPeerId)obj.dmPeerId=currentPeerId}if(myDp)obj.dp=myDp;if(obj.kind!=="gif-config"&&obj.kind!=="push-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();var ref=await FB.addDoc(msgsCol,obj);if(MSG_KINDS.indexOf(obj.kind)>=0||obj.kind==="call-invite")triggerPush();return ref}
+async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=meKey();if(myUserId)obj.senderUserId=myUserId;if(isDmRoom(currentRoom)){obj.dmPeerKey=currentPeerKey;obj.dmPeerName=currentPeerName;if(currentPeerId)obj.dmPeerId=currentPeerId}if(myDp)obj.dp=myDp;if(obj.kind!=="gif-config"&&obj.kind!=="push-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();var ref=await FB.addDoc(msgsCol,obj);if(MSG_KINDS.indexOf(obj.kind)>=0||obj.kind==="call-invite")triggerPush();return ref}
 async function sendTextMsg(text,extra){
   if(!currentRoom){toast("Open a chat first");throw new Error("no-room")}
   var o={kind:"text",text:text};if(extra)for(var k in extra)o[k]=extra[k];
@@ -3108,7 +3278,7 @@ async function sendMediaB64(kind,mime,b64,room){
   var total=Math.max(1,Math.ceil(b64.length/CHUNK));
   await ensureDb();
   var ref=FB.doc(msgsCol);
-  var mo={kind:kind,mime:mime,chunks:total,room:room,name:myName,uid:myUid,fromAdmin:!!isAdmin,senderKey:userKey(myName),senderUserId:myUserId||"",dmPeerKey:isDmRoom(room)?currentPeerKey:"",dmPeerName:isDmRoom(room)?currentPeerName:"",dmPeerId:isDmRoom(room)?(currentPeerId||""):"",ts:FB.serverTimestamp(),clientTs:Date.now()};
+  var mo={kind:kind,mime:mime,chunks:total,room:room,name:myName,uid:myUid,fromAdmin:!!isAdmin,senderKey:meKey(),senderUserId:myUserId||"",dmPeerKey:isDmRoom(room)?currentPeerKey:"",dmPeerName:isDmRoom(room)?currentPeerName:"",dmPeerId:isDmRoom(room)?(currentPeerId||""):"",ts:FB.serverTimestamp(),clientTs:Date.now()};
   if(myDp)mo.dp=myDp;
   if(replyTarget)mo.replyTo=replyTarget;
   cancelReply();
@@ -3239,7 +3409,7 @@ function paintReactions(id,m,el){
   Object.keys(r).forEach(function(k){
     var e=r[k]&&r[k].emoji;if(!e)return;
     if(!groups[e]){groups[e]={n:0,mine:false};order.push(e)}
-    groups[e].n++;if(k===userKey(myName))groups[e].mine=true;
+    groups[e].n++;if(k===meKey())groups[e].mine=true;
   });
   order.forEach(function(e){
     var c=document.createElement("button");c.type="button";
@@ -3253,7 +3423,7 @@ function paintReactions(id,m,el){
 }
 function buildSheetReactions(id){
   var box=$("sheetReact");box.innerHTML="";
-  var m=allMsgs.get(id)||{},mine=((m.reactions||{})[userKey(myName)]||{}).emoji||"";
+  var m=allMsgs.get(id)||{},mine=((m.reactions||{})[meKey()]||{}).emoji||"";
   REACT_EMOJIS.forEach(function(e){
     var b=document.createElement("button");b.type="button";b.textContent=e;
     if(e===mine)b.classList.add("on");
@@ -3270,7 +3440,7 @@ async function setReaction(id,emoji){
     await ensureDb();
     var m=allMsgs.get(id)||{};
     var r=Object.assign({},m.reactions||{});
-    var k=userKey(myName);
+    var k=meKey();
     if(r[k]&&r[k].emoji===emoji)delete r[k];
     else r[k]={emoji:emoji,name:myName};
     await FB.updateDoc(FB.doc(msgsCol,id),{reactions:r});
@@ -3356,7 +3526,7 @@ async function openForward(id){
     users.forEach(function(u){
       var nl=u.nameLower||userKey(u.userName||"");if(!nl||seen[nl])return;seen[nl]=1;
       var pr=prefsByName[nl];
-      addRow(u.userName||nl,pr?pr.dp:"",roomIdFor(u.userName||nl));
+      addRow(u.userName||nl,pr?pr.dp:"","user:"+nl);
     });
     if(!list.children.length)addRow(currentRoomName||"This chat","",currentRoom);
   }else{
@@ -3454,8 +3624,8 @@ function otherTyping(){
     if(pr.typingRoom!==currentRoom)return;
     if(!pr.typingAt||Date.now()-pr.typingAt>6000)return;
     if(isDmRoom(currentRoom)){if(k===currentPeerKey)found=true}
-    else if(isAdmin){if(k===userKey(currentRoomName))found=true}
-    else if(pr.isAdmin&&privacyForViewer(userKey(myName)).online!==false)found=true;
+    else if(isAdmin){if(k===(currentPeerKey||userKey(currentRoomName)))found=true}
+    else if(pr.isAdmin&&privacyForViewer(meKey()).online!==false)found=true;
   });
   return found;
 }
@@ -3560,7 +3730,7 @@ function applyPushConfig(m){
   try{localStorage.setItem("moontalkPushRelay",pushRelayUrl)}catch(e){}
   var inp=$("pushRelayUrl");if(inp&&document.activeElement!==inp)inp.value=pushRelayUrl;
 }
-function myPushTo(){return isAdmin?"admin":"user:"+userKey(myName)}
+function myPushTo(){return isAdmin?"admin":"user:"+meKey()}
 function urlB64ToUint8(base64){
   var pad="=".repeat((4-base64.length%4)%4);
   var raw=atob((base64+pad).replace(/-/g,"+").replace(/_/g,"/"));
@@ -4062,8 +4232,8 @@ async function acceptCall(){
   if(!pendingInvite)return;
   var inv=pendingInvite;pendingInvite=null;
   if(inv.room&&inv.room!==currentRoom){
-    if(isDmRoom(inv.room))openDm(inv.name||dmPeerKey(inv.room),inv.senderUserId||"",false);
-    else{var owner=inv.room.indexOf("user:")===0?inv.room.slice(5):"";if(owner)openRoom(owner,false)}
+    if(isDmRoom(inv.room))openDm(inv.name||dmPeerKey(inv.room),inv.senderUserId||"",false,inv.senderKey||dmPeerKey(inv.room));
+    else{var owner=inv.room.indexOf("user:")===0?inv.room.slice(5):"";if(owner){var _oa2=accountByKey[owner];openRoom((_oa2&&_oa2.userName)||owner,false,owner)}}
   }
   $("incoming").classList.remove("show");ring(false);
   callId=inv.callId;
@@ -4477,7 +4647,7 @@ $("cpSaveBtn").onclick=async function(){
   if(np===cur){cpFail("New password must be different from the current password");$("cpNew").focus();return}
   var btn=$("cpSaveBtn");btn.disabled=true;
   try{
-    var nl=userKey(myName),users=await fetchUsers();
+    var nl=meKey(),users=await fetchUsers();
     var u=users.find(function(x){return (myAccountId&&x.id===myAccountId)||x.nameLower===nl});
     if(!u){cpFail("No account found for this name. Please contact the admin.");return}
     if(u.nameLower!==nl){cpFail("You can only change your own password.");return}
@@ -4494,12 +4664,63 @@ $("cpSaveBtn").onclick=async function(){
 };
 function onAccountDoc(m){
   if(!entered||isAdmin||!m||!m.blocked)return;
-  if(m.nameLower&&userKey(myName)===m.nameLower){
+  if(m.nameLower&&meKey()===m.nameLower){
     logOff();
     toast("This account is blocked. Please contact the admin.");
   }
 }
 
+
+/* v39 Profile settings: DP / display name / username / bio.
+   nameLower (stable key) maaradhu, so pazhaya chat/room ellame apdiye irukum;
+   display name mattum maarum. Username illadha pazhaya user inge set pannikalam. */
+function pfFail(msg){var e=$("pfErr");e.textContent=msg;e.style.display="block"}
+function paintProfileDp(){$("pfDp").innerHTML=dpHtml(myDp,myName)}
+function openProfileSettings(){
+  if(isAdmin&&!myAccountId)return;
+  $("adminMenu").classList.remove("show");closeAlDrawer();
+  $("pfName").value=myName||"";
+  $("pfUserId").value=myUserId?("@"+myUserId):"";
+  $("pfBio").value=myBio||"";
+  $("pfErr").style.display="none";paintProfileDp();
+  $("profilePanel").classList.add("show");
+}
+$("profileMenuBtn").onclick=openProfileSettings;
+$("alProfileBtn").onclick=openProfileSettings;
+$("profileClose").onclick=function(){$("profilePanel").classList.remove("show")};
+$("profilePanel").addEventListener("click",function(e){if(e.target===$("profilePanel"))$("profilePanel").classList.remove("show")});
+$("pfDpBtn").onclick=function(){$("dpInput").click()};
+$("pfSaveBtn").onclick=async function(){
+  if(isAdmin&&!myAccountId)return;
+  var name=$("pfName").value.trim(),uidRaw=$("pfUserId").value.trim(),bio=$("pfBio").value.trim();
+  $("pfErr").style.display="none";
+  if(name.length<2){pfFail("Please enter your display name");$("pfName").focus();return}
+  if(userKey(name)==="admin"){pfFail("This name is not available");return}
+  var uid=normUserId(uidRaw);
+  if(uidRaw&&!validUserId(uidRaw)){pfFail("Username must be 3-20 letters, numbers, dot or underscore");$("pfUserId").focus();return}
+  var btn=$("pfSaveBtn");btn.disabled=true;
+  try{
+    await ensureDb();
+    var users=await fetchUsers();
+    var me=users.find(function(x){return (myAccountId&&x.id===myAccountId)||x.nameLower===meKey()});
+    if(!me){pfFail("No account found. Please contact the admin.");return}
+    if(users.some(function(x){return x.id!==me.id&&(x.userName||"").toLowerCase()===name.toLowerCase()})){
+      pfFail("This display name is already taken. Choose another.");$("pfName").focus();return}
+    if(uid&&users.some(function(x){return x.id!==me.id&&normUserId(x.userId||"")===uid})){
+      pfFail("This username is already taken. Choose another.");$("pfUserId").focus();return}
+    await FB.updateDoc(FB.doc(msgsCol,me.id),{userName:name,userId:uid,bio:bio,profileUpdatedAt:Date.now()});
+    myAccountId=me.id;myName=name;myUserId=uid;myBio=bio;
+    accountByKey[meKey()]=Object.assign({},me,{userName:name,userId:uid,bio:bio});
+    if(uid)accountById[uid]=accountByKey[meKey()];
+    rememberUserName(myName,meKey(),myUserId,myBio);
+    saveLocalPrefs();refreshAdminProfile();setDpUI();paintPeerUserLine();
+    if(!currentRoom)renderChatList();
+    sendPresence(true);
+    $("profilePanel").classList.remove("show");
+    toast(uid?"Profile saved — @"+uid:"Profile saved");
+  }catch(e){pfFail("Could not save the profile — check your internet connection and try again.")}
+  finally{btn.disabled=false}
+};
 
 /* v37 ID search: exact User ID mattum, users list kaataadhu */
 $("newChatFab").onclick=function(){$("idSearchPanel").classList.add("show");$("idSearchResult").innerHTML="";setTimeout(function(){$("idSearchInput").focus()},60)};
@@ -4513,17 +4734,17 @@ async function searchByUserId(){
   try{
     var users=await fetchUsers();
     var u=users.find(function(x){return normUserId(x.userId||"")===q&&!x.blocked&&!x.isAdmin});
-    if(!u||userKey(u.userName||"")===userKey(myName)){box.innerHTML='<div class="idSearchMsg">No user found with this User ID.</div>';return}
+    if(!u||u.nameLower===meKey()){box.innerHTML='<div class="idSearchMsg">No user found with this User ID.</div>';return}
     var pr=prefsByName[u.nameLower],dp=pr?(pr.dp||""):"";
     box.innerHTML="";
     var row=document.createElement("div");row.className="idResultRow";
     var av=document.createElement("div");av.className="cav";av.innerHTML=dpHtml(dp,u.userName);
     var mid=document.createElement("div");mid.className="idResultMid";
     var b=document.createElement("b");b.textContent=u.userName||q;
-    var sp=document.createElement("span");sp.textContent="@"+q;
+    var sp=document.createElement("span");sp.textContent="@"+q+(u.bio?" · "+u.bio:"");
     mid.appendChild(b);mid.appendChild(sp);
     var btn=document.createElement("button");btn.type="button";btn.id="idMessageBtn";btn.textContent="Message";
-    btn.onclick=function(){$("idSearchPanel").classList.remove("show");openDm(u.userName,q)};
+    btn.onclick=function(){$("idSearchPanel").classList.remove("show");openDm(u.userName,q,false,u.nameLower)};
     row.appendChild(av);row.appendChild(mid);row.appendChild(btn);box.appendChild(row);
   }catch(e){box.innerHTML='<div class="idSearchMsg">Could not search. Check your internet connection and try again.</div>'}
 }
