@@ -1981,12 +1981,19 @@ async function ensureMediaParts(id,force){
   mediaFetchBusy.add(id);mediaFetchAt.set(id,Date.now());
   try{
     await ensureDb();
-    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("partOf","==",id)));
+    var _q=FB.query(msgsCol,FB.where("partOf","==",id));
+    var _get=(FB.getDocsFromServer?FB.getDocsFromServer(_q):FB.getDocs(_q));
+    var snap=await Promise.race([_get,new Promise(function(_,rej){setTimeout(function(){rej(new Error("media fetch timeout"))},12000)})]);
     if(!mediaParts.has(id))mediaParts.set(id,new Map());
     snap.docs.forEach(function(d){var m=d.data();if(typeof m.idx==="number")mediaParts.get(id).set(m.idx,m.data)});
     tryAssemble(id);
-  }catch(e){}
-  mediaFetchBusy.delete(id);
+  }catch(e){
+    /* server fetch failed/timed out: try cache, and never leave busy stuck */
+    try{var snap2=await FB.getDocs(FB.query(msgsCol,FB.where("partOf","==",id)));
+      if(!mediaParts.has(id))mediaParts.set(id,new Map());
+      snap2.docs.forEach(function(d){var m=d.data();if(typeof m.idx==="number")mediaParts.get(id).set(m.idx,m.data)});
+      tryAssemble(id);}catch(e2){}
+  }finally{mediaFetchBusy.delete(id)}
 }
 window.addEventListener("online",function(){
   document.querySelectorAll("[data-media]").forEach(function(slot){ensureMediaParts(slot.dataset.media,true)});
@@ -2259,6 +2266,13 @@ function renderMessage(id,m){
       fillMedia(slot,mediaState.get(id));
       patchRemoteGif(id,m.url);
       if(m.provider){var pl=document.createElement("span");pl.className="gifLbl";pl.textContent="GIF · "+m.provider;b.appendChild(pl)}
+    }else if(m.data){
+      /* inline media (photo/small file in the header doc itself): render now,
+         no separate part fetch — re-entering the chat can never strand it
+         on "Loading media…". */
+      var _ib=m.data;if((m.mime||"")==="image/gif")_ib=gifLoopB64(_ib);
+      mediaState.set(id,{total:1,mime:m.mime||"",url:b64ToBlobUrl(_ib,m.mime||"")});
+      fillMedia(slot,mediaState.get(id));
     }else{
       var _prev=mediaState.get(id);
       if(_prev&&_prev.url){mediaState.set(id,{total:m.chunks||_prev.total||1,mime:m.mime||_prev.mime||"",url:_prev.url});fillMedia(slot,mediaState.get(id))}
@@ -2754,9 +2768,18 @@ var CHUNK=600000,MAX_VIDEO=12*1024*1024,MAX_GIF=10*1024*1024,sending=false;
 function fileToB64(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.onerror=rej;r.readAsDataURL(file)})}
 function blobToB64(blob){return fileToB64(blob)}
 function compressImage(file){return new Promise(function(res,rej){var url=URL.createObjectURL(file),img=new Image();
-  img.onload=function(){var max=1280,w=img.naturalWidth,h=img.naturalHeight,sc=Math.min(1,max/Math.max(w,h));
-    w=Math.round(w*sc);h=Math.round(h*sc);var c=document.createElement("canvas");c.width=w;c.height=h;
-    c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.82).split(",")[1])};
+  img.onload=function(){
+    /* photo must fit ONE Firestore doc inline (no parts) so it can never
+       strand on "Loading media…" after leaving/re-entering the chat */
+    var steps=[[1280,0.82],[1280,0.7],[1024,0.68],[900,0.6],[768,0.55],[640,0.5]],out="";
+    for(var i=0;i<steps.length;i++){
+      var max=steps[i][0],sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+      var c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      out=c.toDataURL("image/jpeg",steps[i][1]).split(",")[1];
+      if(out.length<=720000)break;
+    }
+    URL.revokeObjectURL(url);res(out)};
   img.onerror=rej;img.src=url})}
 async function sendMediaB64(kind,mime,b64,room){
   room=room||currentRoom;
@@ -2780,10 +2803,17 @@ async function sendMediaB64(kind,mime,b64,room){
      without awaiting server acks — leaving/closing the app or going offline
      no longer strands a header with missing parts ("Loading media"). */
   var writes=[];
-  for(var i=0;i<total;i++){
-    writes.push(FB.setDoc(FB.doc(msgsCol),{kind:"part",partOf:ref.id,idx:i,data:b64.slice(i*CHUNK,(i+1)*CHUNK),room:room,ts:FB.serverTimestamp()}));
+  if(b64.length<=760000){
+    /* INLINE: whole photo in the header doc — one atomic write, nothing to
+       assemble on re-enter, so "Loading media…" cannot happen for photos */
+    mo.chunks=1;mo.data=b64;
+    writes.push(FB.setDoc(ref,mo));
+  }else{
+    for(var i=0;i<total;i++){
+      writes.push(FB.setDoc(FB.doc(msgsCol),{kind:"part",partOf:ref.id,idx:i,data:b64.slice(i*CHUNK,(i+1)*CHUNK),room:room,ts:FB.serverTimestamp()}));
+    }
+    writes.push(FB.setDoc(ref,mo));
   }
-  writes.push(FB.setDoc(ref,mo));
   Promise.all(writes).catch(function(){toast("Send failed — check your internet connection and try again.")});
   triggerPush();
   return ref;
@@ -3018,7 +3048,7 @@ async function doForward(id,targetRoom,label){
   toast("Forwarding…");
   try{
     var o={kind:m.kind,forwarded:true,room:targetRoom};
-    ["text","sticker","gif","label","url","preview","provider","title","mime","chunks"].forEach(function(k){
+    ["text","sticker","gif","label","url","preview","provider","title","mime","chunks","data"].forEach(function(k){
       if(m[k]!==undefined)o[k]=m[k];
     });
     var ref=await postDoc(o);
