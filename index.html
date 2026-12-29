@@ -769,6 +769,15 @@ body.userListMode .alChips{display:none}
 #emojiBtn,#attachBtn,#camBtn,#micBtn{background:transparent!important;border:none!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center}
 #sendBtn{padding:0!important;display:flex;align-items:center;justify-content:center}
 #sendBtn svg{margin:0!important;display:block}
+
+/* admin chat menu trim + exclusive admin DP badge + camera no-bg */
+#emojiBtn,#attachBtn,#camBtn,#micBtn,#emojiBtn:active,#attachBtn:active,#camBtn:active,#micBtn:active,#emojiBtn:focus,#attachBtn:focus,#camBtn:focus,#micBtn:focus{background:transparent!important;background-color:transparent!important;border:none!important;box-shadow:none!important;outline:none!important}
+#myDp,.av,.chatRow .cav,#alDrawerDp{position:relative;overflow:visible}
+#myDp img,.av img,.chatRow .cav img,#alBigDp img,#alDrawerDp img{border-radius:50%}
+.adminBadge{position:absolute;right:-3px;bottom:-3px;width:44%;aspect-ratio:1/1;min-width:14px;box-sizing:border-box;border-radius:50%;background:linear-gradient(135deg,#fde68a,#f59e0b 55%,#d97706);border:2px solid #06283d;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(245,158,11,.65);z-index:3;pointer-events:none}
+.adminBadge svg{width:74%;height:auto;display:block;fill:#451a03;stroke:none}
+.alDpWrap .adminBadge{width:36px;height:36px;right:2px;bottom:2px;border-width:3px}
+#alDrawerDp .adminBadge{width:21px;height:21px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -905,7 +914,7 @@ body.userListMode .alChips{display:none}
       <button id="emojiBtn" type="button" title="Emoji / Sticker / GIF"><svg class="icn"><use href="#i-smile"/></svg></button>
       <textarea id="textBox" rows="1" placeholder="Message"></textarea>
       <button id="attachBtn" type="button" title="Photo / Video / GIF"><svg class="icn"><use href="#i-clip"/></svg></button>
-      <button id="camBtn" type="button" title="Camera"><svg class="icn"><use href="#i-camera"/></svg></button><button id="micBtn" type="button" title="Voice note"><svg class="icn"><use href="#i-mic"/></svg></button>
+      <button id="camBtn" type="button" title="Camera" style="background:transparent;border:none;box-shadow:none;outline:none"><svg class="icn"><use href="#i-camera"/></svg></button><button id="micBtn" type="button" title="Voice note"><svg class="icn"><use href="#i-mic"/></svg></button>
     </div>
     <button id="sendBtn" type="button" title="Send"><svg class="icn"><use href="#i-send"/></svg></button>
     <input id="fileInput" type="file" accept="image/*,video/*,.gif" multiple hidden>
@@ -1183,13 +1192,14 @@ function fmtTime(ts){if(!ts)return"";var d=ts.toDate?ts.toDate():new Date(ts);re
 function nearBottom(){var m=$("msgs");return m.scrollHeight-m.scrollTop-m.clientHeight<180}
 function scrollDown(){$("msgs").scrollTop=$("msgs").scrollHeight}
 function dpHtml(dp,name){return dp?'<img src="'+dp+'">':((name||"?").trim().charAt(0).toUpperCase())}
+function adminBadge(){return '<span class="adminBadge" title="Admin"><svg viewBox="0 0 24 24"><path d="M3 18h18l-1.6-9.2-4.7 3.9L12 5.5l-2.7 7.2-4.7-3.9z"/><rect x="4" y="19" width="16" height="2" rx="1"/></svg></span>'}
 function setHeaderDp(){
   /* header top-left DP is the chat user's DP: admin in Mano's chat sees
      Mano's DP beside Mano's name, not the admin's own DP */
   var el=$("myDp");if(!el)return;
   if(entered&&currentRoom&&!isAdmin){
     var ai=(typeof adminInfo==="function")?adminInfo():{dp:"",name:"Admin"};
-    el.innerHTML=dpHtml(ai.dp,"Admin");
+    el.innerHTML=dpHtml(ai.dp,"Admin")+adminBadge();
     el.title="Admin";el.dataset.other="1";el.style.cursor="default";
   }else if(entered&&currentRoom&&isAdmin&&currentRoomName&&userKey(currentRoomName)!==userKey(myName)){
     var pr=prefsByName[userKey(currentRoomName)],dp=pr?(pr.dp||""):"";
@@ -1197,11 +1207,11 @@ function setHeaderDp(){
     el.innerHTML=dpHtml(dp,currentRoomName);
     el.title=currentRoomName;el.dataset.other="1";el.style.cursor="default";
   }else{
-    el.innerHTML=dpHtml(myDp,myName);
+    el.innerHTML=dpHtml(myDp,myName)+(isAdmin?adminBadge():"");
     el.title="DP";delete el.dataset.other;el.style.cursor="pointer";
   }
 }
-function setDpUI(){var gn=entered?myName:(($("nameInput")&&$("nameInput").value.trim())||myName);$("dpImg").innerHTML=dpHtml(myDp,gn);setHeaderDp();if(typeof refreshAdminProfile==="function")refreshAdminProfile();document.querySelectorAll(".row.me .av").forEach(function(el){el.innerHTML=dpHtml(myDp,myName)})}
+function setDpUI(){var gn=entered?myName:(($("nameInput")&&$("nameInput").value.trim())||myName);$("dpImg").innerHTML=dpHtml(myDp,gn);setHeaderDp();if(typeof refreshAdminProfile==="function")refreshAdminProfile();document.querySelectorAll(".row.me .av").forEach(function(el){el.innerHTML=dpHtml(myDp,myName)+(isAdmin?adminBadge():"")})}
 
 var WALL_PRESETS=[
  {id:"default",label:"Default",css:""},
@@ -1248,10 +1258,13 @@ function buildWallGrid(){
 function setAdminUI(){
   $("menuBtn").style.display="block";
   $("adminMenu").style.display="";
-  $("createUserMenuBtn").style.display=isAdmin?"flex":"none";
+  /* admin chat menu: Wallpaper, Clear chat, Notifications, Log off only
+     (Create user / GIF API keys stay in chat-list drawer Settings) */
+  $("createUserMenuBtn").style.display="none";
   $("clearChatBtn").style.display=(isAdmin&&currentRoom)?"flex":"none";
-  $("gifKeysMenuBtn").style.display=isAdmin?"flex":"none";
-  $("changePassMenuBtn").style.display=(!isAdmin||myAccountId)?"flex":"none";
+  $("gifKeysMenuBtn").style.display="none";
+  $("changePassMenuBtn").style.display=(!isAdmin&&myAccountId)?"flex":"none";
+  if(isAdmin)$("installMenuBtn").style.display="none";
   if(!isAdmin){$("adminMenu").classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
   if(isAdmin&&!myAccountId)$("changePassPanel").classList.remove("show");
   var tb=$("turnAdminBox");if(tb)tb.style.display=isAdmin?"block":"none";
@@ -1592,7 +1605,8 @@ function unreadFor(nameLower){
 function refreshAdminProfile(chatCount){
   var bd=$("alBigDp");if(!bd)return;
   bd.innerHTML=dpHtml(myDp,myName||"Admin");
-  $("alDrawerDp").innerHTML=dpHtml(myDp,myName||"Admin");
+  var bw=$("alDpWrap"),oldB=bw?bw.querySelector(".adminBadge"):null;if(oldB)oldB.remove();if(isAdmin&&bw)bw.insertAdjacentHTML("beforeend",adminBadge());
+  $("alDrawerDp").innerHTML=dpHtml(myDp,myName||"Admin")+(isAdmin?adminBadge():"");
   $("alAdminName").textContent=myName||"Admin";
   $("alDrawerName").textContent=myName||"Admin";
   if(isAdmin){
@@ -1642,7 +1656,7 @@ function renderUserChatList(){
   var ai=adminInfo(),last=lastMsgFor(roomIdFor(myName)),unread=unreadForUser();
   var row=document.createElement("button");row.type="button";row.className="chatRow"+(ai.online?" online":"");
   var av=document.createElement("div");av.className="cav";
-  av.innerHTML=dpHtml(ai.dp,"Admin")+'<span class="odot"></span>';
+  av.innerHTML=dpHtml(ai.dp,"Admin")+adminBadge()+'<span class="odot"></span>';
   var mid=document.createElement("div");mid.className="cmid";
   var nm=document.createElement("div");nm.className="cname";
   var nmTxt=document.createElement("span");nmTxt.textContent="Admin";nm.appendChild(nmTxt);
@@ -1966,7 +1980,7 @@ function renderMessage(id,m){
   var row=document.createElement("div");row.className="row "+(mine?"me":"other");row.dataset.mid=id;
   var av=document.createElement("div");av.className="av";
   var dp=mine?myDp:m.dp;
-  av.innerHTML=dpHtml(dp,m.name);
+  av.innerHTML=dpHtml(dp,m.name)+(m.fromAdmin?adminBadge():"");
   var b=document.createElement("div");
   b.className="bubble"+(m.sticker?" sticker":"")+((m.kind&&m.kind!=="text")?" media":"");
   var nmRow=document.createElement("div");nmRow.className="nmRow";
