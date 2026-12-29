@@ -431,6 +431,61 @@ header .t span{color:#8696a0;opacity:1}
 #emojiGridTitle{color:#8696a0;font-size:12px;font-weight:700;letter-spacing:.5px;padding:2px 2px 6px;text-transform:uppercase}
 #gridEmoji{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}
 #gridEmoji button{font-size:28px;padding:6px 0}
+
+/* admin list Option 2 Midnight Moon */
+body.adminListMode header{display:none}
+#chatList{position:relative;background:radial-gradient(120% 60% at 80% -10%,#2b2160 0%,#14102e 45%,#0b0a1a 100%);color:#e9edef}
+.alTop{padding:18px 16px 0;display:flex;align-items:center;position:relative;z-index:5}
+#alMenuBtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#e9edef;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);cursor:pointer;flex:none}
+#alMenuBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.alBrand{position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:700;letter-spacing:.3px;background:linear-gradient(90deg,#fff,#b7aaff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.alProfile{text-align:center;padding:14px 20px 14px;position:relative}
+.alMoon{position:absolute;top:0;right:34px;width:26px;height:26px;color:#cfc6ff;opacity:.85;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.alDpWrap{width:118px;height:118px;margin:0 auto;position:relative;cursor:pointer}
+#alBigDp{width:118px;height:118px;border-radius:50%;background:linear-gradient(135deg,#8b7bff,#5b4bcf 55%,#00a884);display:grid;place-items:center;font-size:46px;font-weight:800;color:#fff;border:3px solid rgba(183,170,255,.65);box-shadow:0 0 0 7px rgba(139,123,255,.16),0 14px 34px rgba(0,0,0,.5);overflow:hidden}
+#alBigDp img{width:100%;height:100%;object-fit:cover}
+.alDpWrap .alDot{position:absolute;right:7px;bottom:9px;width:20px;height:20px;border-radius:50%;background:#00c853;border:3.5px solid #171238}
+.alProfile h1{font-size:25px;font-weight:750;margin-top:13px;letter-spacing:.2px;color:#e9edef}
+.alProfile .alSub{font-size:13.5px;color:#a79fd6;margin-top:3px}
+.alProfile .alSub b{color:#7ee2b8;font-weight:650}
+#alSearch{margin:4px 14px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:0 16px;display:flex;gap:10px;align-items:center;color:#a79fd6}
+#alSearch svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#alSearchInput{flex:1;min-width:0;background:none;border:none;outline:none;color:#e9edef;font-size:15px;padding:11px 0;font-family:inherit}
+#alSearchInput::placeholder{color:#8696a0}
+.alChips{display:flex;gap:8px;padding:0 14px 12px}
+.alChips button{font-size:13px;font-weight:600;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.08);color:#aebac1;border:none;cursor:pointer;font-family:inherit}
+.alChips button.on{background:#3d2f8f;color:#cfc6ff}
+#chatListHead{color:#a79fd6;padding:2px 18px 8px;font-size:12px;letter-spacing:1px}
+#chatRows{padding-bottom:110px}
+#chatList .chatRow{margin:0 12px 8px;width:calc(100% - 24px);background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:13px 14px}
+#chatList .chatRow:active{background:rgba(255,255,255,.1)}
+#chatList .chatRow .cav{background:linear-gradient(135deg,#8b7bff,#5b4bcf);color:#fff}
+#chatList .chatRow .cmid{border-bottom:none;padding-bottom:0}
+#chatList .chatRow .odot{border-color:#191436}
+#chatList .chatRow.online .ctime{color:#7ee2b8}
+#chatList .chatRow .ctime.hot{color:#00c79a;font-weight:700}
+.alUnread{background:#00a884;color:#06281f;font-size:11.5px;font-weight:800;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 6px;flex:none}
+#alFab{position:fixed;right:18px;bottom:26px;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#8b7bff,#5b4bcf);color:#fff;display:none;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.5);z-index:40;border:none;cursor:pointer}
+body.adminListMode #alFab{display:grid}
+#alFab svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#alScrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;opacity:0;pointer-events:none;transition:.22s}
+#alScrim.open{opacity:1;pointer-events:auto}
+#alDrawer{position:fixed;top:0;left:0;bottom:0;width:292px;max-width:84%;background:#171233;z-index:61;transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:8px 0 30px rgba(0,0,0,.5);color:#e9edef}
+#alDrawer.open{transform:none}
+.alDHead{padding:56px 20px 18px;background:linear-gradient(135deg,#2b2160,#1a1440)}
+#alDrawerDp{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#8b7bff,#00a884);display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;margin-bottom:12px;overflow:hidden}
+#alDrawerDp img{width:100%;height:100%;object-fit:cover}
+.alDHead b{font-size:18px;display:block}
+.alDHead span{font-size:13px;color:#a79fd6}
+.alItem{display:flex;align-items:center;gap:16px;padding:16px 20px;font-size:16px;width:100%;text-align:left;background:none;border:none;color:#e9edef;cursor:pointer;font-family:inherit}
+.alItem svg{width:23px;height:23px;color:#aebac1;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.alItem .alChev{margin-left:auto;color:#8696a0;transition:.2s;width:18px;height:18px}
+.alItem.open .alChev{transform:rotate(90deg)}
+.alSub2{display:none;background:#120d2a}
+.alSub2.open{display:block}
+.alSub2 .alItem{padding:13px 20px 13px 59px;font-size:15px;color:#d1d7db}
+.alFoot{margin-top:auto;padding:16px 20px;font-size:12px;color:#8f87b8;border-top:1px solid rgba(255,255,255,.08)}
+.alDanger{color:#f15c6d}.alDanger svg{color:#f15c6d}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -487,7 +542,31 @@ header .t span{color:#8696a0;opacity:1}
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
     <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
   </header>
-  <div id="chatList"><div id="chatListHead">CHATS</div><div id="chatRows"></div></div>
+  <div id="chatList">
+    <div class="alTop"><button id="alMenuBtn" type="button" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div class="alBrand">Moontalk</div></div>
+    <section class="alProfile">
+      <svg class="alMoon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
+      <div class="alDpWrap" id="alDpWrap" title="DP"><div id="alBigDp">A</div><span class="alDot"></span></div>
+      <h1 id="alAdminName">Admin</h1>
+      <div class="alSub" id="alAdminSub"><b>Online</b> · Moontalk Admin</div>
+    </section>
+    <div id="alSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="alSearchInput" placeholder="Search chats" autocomplete="off" maxlength="40"></div>
+    <div class="alChips"><button type="button" data-alf="all" class="on">All</button><button type="button" data-alf="unread">Unread</button><button type="button" data-alf="online">Online</button></div>
+    <div id="chatListHead">PRIVATE CHATS</div><div id="chatRows"></div>
+    <button id="alFab" type="button" title="Create user"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+    <div id="alScrim"></div>
+    <aside id="alDrawer">
+      <div class="alDHead"><div id="alDrawerDp">A</div><b id="alDrawerName">Admin</b><span>Moontalk Admin</span></div>
+      <button class="alItem" id="alWallBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>Wallpaper</button>
+      <button class="alItem" id="alSetBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>Settings<svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <div class="alSub2" id="alSetSub">
+        <button class="alItem" id="alCreateBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M18.5 5v6M15.5 8h6"/></svg>Create user</button>
+        <button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
+      </div>
+      <button class="alItem alDanger" id="alLogOffBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log off</button>
+      <div class="alFoot">Admin options only — users will not see this menu.</div>
+    </aside>
+  </div>
   <div id="msgs">
     <div class="day">TODAY</div>
     <div class="enc"><svg class="icn"><use href="#i-lock"/></svg> Password protected</div>
@@ -741,7 +820,7 @@ function setHeaderDp(){
     el.title="DP";delete el.dataset.other;el.style.cursor="pointer";
   }
 }
-function setDpUI(){var h=myDp?'<img src="'+myDp+'">':icon("user");$("dpImg").innerHTML=h;setHeaderDp();document.querySelectorAll(".row.me .av").forEach(function(el){el.innerHTML=dpHtml(myDp,myName)})}
+function setDpUI(){var h=myDp?'<img src="'+myDp+'">':icon("user");$("dpImg").innerHTML=h;setHeaderDp();if(typeof refreshAdminProfile==="function")refreshAdminProfile();document.querySelectorAll(".row.me .av").forEach(function(el){el.innerHTML=dpHtml(myDp,myName)})}
 
 var WALL_PRESETS=[
  {id:"default",label:"Default",css:""},
@@ -791,7 +870,7 @@ function setAdminUI(){
   $("createUserMenuBtn").style.display=isAdmin?"flex":"none";
   $("clearChatBtn").style.display=(isAdmin&&currentRoom)?"flex":"none";
   $("gifKeysMenuBtn").style.display=isAdmin?"flex":"none";
-  if(!isAdmin){$("adminMenu").classList.remove("show");$("userPanel").classList.remove("show");$("gifPanel").classList.remove("show")}
+  if(!isAdmin){$("adminMenu").classList.remove("show");$("userPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
 }
 if(myName)$("nameInput").value=myName;
 /* remembered login: name filled, only password asked; Change name to switch */
@@ -938,7 +1017,7 @@ function refreshPresenceUI(){
   }
 }
 function logOff(){
-  $("adminMenu").classList.remove("show");
+  $("adminMenu").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode");
   if(!entered)return;
   sendPresence(false);
   stopPresenceTimers();
@@ -960,6 +1039,8 @@ document.addEventListener("visibilitychange",function(){
 });
 /* ---------- private rooms: one chat per user, admin sees the list ---------- */
 function setChatChrome(inRoom){
+  document.body.classList.toggle("adminListMode",!!(!inRoom&&isAdmin));
+  if(inRoom)closeAlDrawer();
   $("chatList").style.display=inRoom?"none":"block";
   $("msgs").style.display=inRoom?"flex":"none";
   $("bar").style.display=inRoom?"flex":"none";
@@ -1025,6 +1106,27 @@ async function loadChatList(){
   try{knownUsers=await fetchUsers()}catch(e){}
   renderChatList();
 }
+var alFilter="all",alQuery="";
+function unreadFor(nameLower){
+  var n=0;
+  allMsgs.forEach(function(m){
+    if(m.room!=="user:"+nameLower)return;
+    if(["text","gif-url","image","video","gif","audio"].indexOf(m.kind)<0)return;
+    var sk=m.senderKey||userKey(m.name||"");
+    if(sk===nameLower&&!(m.readAt||m.readBy))n++;
+  });
+  return n;
+}
+function refreshAdminProfile(chatCount){
+  var bd=$("alBigDp");if(!bd)return;
+  bd.innerHTML=dpHtml(myDp,myName||"Admin");
+  $("alDrawerDp").innerHTML=dpHtml(myDp,myName||"Admin");
+  $("alAdminName").textContent=myName||"Admin";
+  $("alDrawerName").textContent=myName||"Admin";
+  var c=(typeof chatCount==="number")?chatCount:null;
+  $("alAdminSub").innerHTML="<b>Online</b> · Moontalk Admin"+(c===null?"":" · "+c+(c===1?" chat":" chats"));
+}
+function closeAlDrawer(){var d=$("alDrawer"),sc=$("alScrim");if(d)d.classList.remove("open");if(sc)sc.classList.remove("open")}
 function renderChatList(){
   if(!isAdmin||currentRoom)return;
   var rows=$("chatRows");rows.innerHTML="";
@@ -1046,12 +1148,25 @@ function renderChatList(){
     if(tb!==ta)return tb-ta;
     return a.name.localeCompare(b.name);
   });
+  refreshAdminProfile(list.length);
+  list.forEach(function(u){u.unread=unreadFor(u.nameLower);u.online=isOnlineName(u.nameLower)});
+  var visible=list.filter(function(u){
+    if(alFilter==="unread"&&!u.unread)return false;
+    if(alFilter==="online"&&!u.online)return false;
+    if(alQuery&&u.name.toLowerCase().indexOf(alQuery)<0)return false;
+    return true;
+  });
   if(!list.length){
     var d=document.createElement("div");d.id="chatListEmpty";
-    d.textContent="No users yet. Tap the menu and choose Create user — each user gets their own private chat here.";
+    d.textContent="No users yet. Tap the create button — each user gets their own private chat here.";
     rows.appendChild(d);return;
   }
-  list.forEach(function(u){
+  if(!visible.length){
+    var d2=document.createElement("div");d2.id="chatListEmpty";
+    d2.textContent="No chats found.";
+    rows.appendChild(d2);return;
+  }
+  visible.forEach(function(u){
     var row=document.createElement("button");row.type="button";row.className="chatRow";
     var av=document.createElement("div");av.className="cav";
     var pr=prefsByName[u.nameLower];
@@ -1063,13 +1178,29 @@ function renderChatList(){
     if(u.isAdmin){var badge=document.createElement("span");badge.className="adminBadge";badge.textContent="ADMIN";nm.appendChild(badge)}
     var last=document.createElement("div");last.className="clast";last.textContent=previewText(u.last);
     mid.appendChild(nm);mid.appendChild(last);
-    var tm=document.createElement("div");tm.className="ctime";tm.textContent=isOnlineName(u.nameLower)?"Online":(u.last?fmtTime(u.last.ts):"");
+    var tm=document.createElement("div");tm.className="ctime"+(u.unread?" hot":"");tm.textContent=isOnlineName(u.nameLower)?"Online":(u.last?fmtTime(u.last.ts):"");
     row.appendChild(av);row.appendChild(mid);row.appendChild(tm);
+    if(u.unread){var ub=document.createElement("span");ub.className="alUnread";ub.textContent=u.unread>99?"99+":u.unread;row.appendChild(ub)}
     row.onclick=function(){openRoom(u.name)};
     rows.appendChild(row);
   });
 }
 $("backBtn").onclick=function(){showChatList()};
+$("alMenuBtn").onclick=function(){if(!isAdmin)return;$("alDrawer").classList.add("open");$("alScrim").classList.add("open")};
+$("alScrim").onclick=closeAlDrawer;
+$("alSetBtn").onclick=function(){$("alSetSub").classList.toggle("open");$("alSetBtn").classList.toggle("open")};
+$("alWallBtn").onclick=function(){closeAlDrawer();if(!isAdmin)return;toast("Open a chat first")};
+$("alCreateBtn").onclick=function(){closeAlDrawer();if(isAdmin)$("createUserMenuBtn").click()};
+$("alGifBtn").onclick=function(){closeAlDrawer();if(isAdmin)$("gifKeysMenuBtn").click()};
+$("alLogOffBtn").onclick=function(){closeAlDrawer();logOff()};
+$("alFab").onclick=function(){if(isAdmin)$("createUserMenuBtn").click()};
+$("alDpWrap").onclick=function(){$("dpInput").click()};
+$("alSearchInput").addEventListener("input",function(){alQuery=this.value.trim().toLowerCase();renderChatList()});
+document.querySelectorAll("[data-alf]").forEach(function(b){b.onclick=function(){
+  alFilter=b.dataset.alf;
+  document.querySelectorAll("[data-alf]").forEach(function(x){x.classList.toggle("on",x===b)});
+  renderChatList();
+}});
 /* ---------- messages ---------- */
 var mediaParts=new Map(),mediaState=new Map(),rendered=new Set(),msgMeta=new Map();
 var deletedForMe=new Set();
