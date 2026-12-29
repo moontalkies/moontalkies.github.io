@@ -423,7 +423,6 @@ header .t span{color:#8696a0;opacity:1}
 #savedName .snMid{flex:1;min-width:0}
 #savedName .snLbl{font-size:11.5px;color:#8696a0;font-weight:700;letter-spacing:.5px}
 #savedName .snName{font-size:17px;font-weight:700;color:#e9edef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#changeNameBtn{border:none;background:none;color:#00a884;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;padding:6px 2px;flex:none}
 .chatRow .cav{position:relative}
 .chatRow .odot{position:absolute;right:1px;bottom:1px;width:13px;height:13px;border-radius:50%;background:#25d366;border:2.5px solid #111b21;display:none}
 .chatRow.online .odot{display:block}
@@ -635,7 +634,6 @@ body.adminListMode header{display:none}
 #savedName{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:22px;margin:8px 0 4px}
 #savedName .snLbl{color:rgba(255,255,255,.65)}
 #savedName .snName{color:#fff}
-#changeNameBtn{color:#fdba74}
 #err,#adErr{color:#fda4af;margin:12px 0 0}
 #installBar{background:rgba(10,30,45,.82);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:22px}
 #installBtn{background:linear-gradient(90deg,#f97316,#ec4899)}
@@ -748,6 +746,21 @@ header .t span{color:rgba(204,251,241,.75)}
 .row .av,.row .bubble{position:relative;z-index:1}
 .swipeHint{position:absolute;left:2px;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;background:rgba(6,32,48,.72);border:1px solid rgba(255,255,255,.35);color:#fdba74;display:grid;place-items:center;opacity:0;transform:scale(.6);pointer-events:none;z-index:0}
 .swipeHint svg{width:19px;height:19px}
+/* user change password (top menu) */
+#changePassPanel{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#changePassPanel.show{display:flex}
+#changePassCard{background:rgba(6,32,48,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.2);border-bottom:none;color:#fff;width:min(520px,100%);max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 34px rgba(0,0,0,.55)}
+#changePassCard h3{font-size:17px;display:flex;align-items:center;gap:9px;margin-bottom:8px}
+#changePassCard h3 svg{width:22px;height:22px;color:#fdba74}
+#changePassCard h3 button{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+#changePassCard h3 button svg{width:18px;height:18px;color:#fff}
+#changePassCard p{font-size:13.5px;color:rgba(255,255,255,.7);line-height:1.5;margin-bottom:6px}
+#changePassCard .fld label{display:block;font-size:13px;font-weight:700;color:#ccfbf1;margin:13px 0 6px}
+#changePassCard .fld .in{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:13px 18px}
+#changePassCard .fld input{color:#fff;font-size:16px;width:100%;background:none;border:none;outline:none;font-family:inherit}
+#changePassCard .fld input::placeholder{color:rgba(255,255,255,.45)}
+#cpSaveBtn{background:linear-gradient(90deg,#f97316,#ec4899);box-shadow:0 12px 28px rgba(236,72,153,.4)}
+#cpErr{display:none;color:#fda4af;font-size:13px;margin:10px 0 0;font-weight:600}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -797,7 +810,7 @@ header .t span{color:rgba(204,251,241,.75)}
   <div class="card" id="gateCard">
     <div id="dpWrap" title="Profile photo"><div id="dpImg">?</div><div id="dpCam"><svg class="icn"><use href="#i-camera"/></svg></div></div>
     <div id="adminHead"><div class="lock"><svg class="icn"><use href="#i-lock"/></svg></div><h2>Admin</h2><p>Enter admin password</p></div>
-    <div id="savedName"><div class="snMid"><div class="snLbl">WELCOME BACK</div><div class="snName" id="savedNameText"></div></div><button id="changeNameBtn" type="button">Change name</button></div>
+    <div id="savedName"><div class="snMid"><div class="snLbl">WELCOME BACK</div><div class="snName" id="savedNameText"></div></div></div>
     <div class="fld" id="nameFld"><label>Your name</label><div class="in"><input id="nameInput" placeholder="Name" maxlength="30" autocomplete="off"></div></div>
     <div class="fld" id="passFld"><label id="passLabel">Create password</label><div class="in"><input id="passInput" type="password" placeholder="Password" autocomplete="off"><button id="eye" type="button"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
     <div class="fld" id="confirmFld"><label>Confirm password</label><div class="in"><input id="confirmInput" type="password" placeholder="Password again" autocomplete="off"></div></div>
@@ -822,7 +835,7 @@ header .t span{color:rgba(204,251,241,.75)}
     <button class="ic" id="chatSearchBtn" type="button" title="Search in chat"><svg class="icn"><use href="#i-search"/></svg></button>
     <button class="ic" id="videoBtn" type="button" title="Video call"><svg class="icn"><use href="#i-video"/></svg></button><button class="ic" id="voiceBtn" type="button" title="Voice call"><svg class="icn"><use href="#i-phone"/></svg></button>
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
-    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notifications</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
+    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="changePassMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-key"/></svg>Change password</button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notifications</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
   </header>
   <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Search in this chat" autocomplete="off" maxlength="60"><span id="chatSearchCount"></span><button class="csBtn" id="chatSearchPrev" type="button" title="Previous">↑</button><button class="csBtn" id="chatSearchNext" type="button" title="Next">↓</button><button class="csBtn" id="chatSearchClose" type="button" title="Close search">✕</button></div>
   <div id="chatList">
@@ -980,6 +993,15 @@ header .t span{color:rgba(204,251,241,.75)}
 <button class="bigBtn" id="udSavePassBtn" type="button">Save password</button>
 <button class="dangerBtn" id="udBlockBtn" type="button">Block user</button>
 </div></div>
+<div id="changePassPanel"><div id="changePassCard">
+<h3><svg class="icn"><use href="#i-key"/></svg>Change password<button id="changePassClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
+<p>Enter your current password, then your new password. Your name cannot be changed.</p>
+<div class="fld"><label>Current password</label><div class="in"><input id="cpCurrent" type="password" placeholder="Current password" autocomplete="off"></div></div>
+<div class="fld"><label>New password</label><div class="in"><input id="cpNew" type="password" placeholder="New password" autocomplete="off"></div></div>
+<div class="fld"><label>Confirm new password</label><div class="in"><input id="cpConfirm" type="password" placeholder="New password again" autocomplete="off"></div></div>
+<div id="cpErr"></div>
+<button class="bigBtn" id="cpSaveBtn" type="button">Change password</button>
+</div></div>
 <div id="installBar"><img src="icon-192.png" alt=""><div class="ibMid"><b>Install Moontalk</b><span id="installText">Add Moontalk to your home screen — it opens like an app.</span></div><button id="installBtn" type="button">Install</button><button id="installClose" type="button" title="Close">✕</button></div>
 <div id="toast"></div>
 <script>
@@ -995,6 +1017,7 @@ async function ensureDb(){
 var CHAT_PASS="uv1234";
 var ADMIN_PASS="uvadmin1234";
 var isAdmin=false; /* set only by login: admin password or admin user */
+var myAccountId=""; /* own user-account doc id for this session (change password) */
 var $=function(id){return document.getElementById(id)};
 /* saved user account name: once an account is created / logged in, the name
    stays saved on this phone (Welcome back, password only) even after log off
@@ -1215,11 +1238,13 @@ function setAdminUI(){
   $("createUserMenuBtn").style.display=isAdmin?"flex":"none";
   $("clearChatBtn").style.display=(isAdmin&&currentRoom)?"flex":"none";
   $("gifKeysMenuBtn").style.display=isAdmin?"flex":"none";
+  $("changePassMenuBtn").style.display=(!isAdmin||myAccountId)?"flex":"none";
   if(!isAdmin){$("adminMenu").classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
+  if(isAdmin&&!myAccountId)$("changePassPanel").classList.remove("show");
   var tb=$("turnAdminBox");if(tb)tb.style.display=isAdmin?"block":"none";
 }
 if(myName)$("nameInput").value=myName;
-/* remembered login: name filled, only password asked; Change name to switch */
+/* remembered login: name is fixed once set, only password asked */
 function refreshGateName(){
   if(myName)$("nameInput").value=myName;
   var saved=!!(myName&&myName.trim());
@@ -1227,11 +1252,6 @@ function refreshGateName(){
   $("nameFld").style.display=saved?"none":"block";
   if(saved)$("savedNameText").textContent=myName;
 }
-$("changeNameBtn").onclick=function(){
-  gateMode="login";applyGateMode();
-  $("savedName").style.display="none";$("nameFld").style.display="block";
-  var inp=$("nameInput");inp.focus();inp.select();
-};
 /* signup / login / admin gate: link opens create account, remembered
    name+DP asks password only, top-right Admin tab asks password only */
 var gateMode=myName?"login":"signup";
@@ -1280,11 +1300,12 @@ $("adminOpenBtn").onclick=function(){
   var an="";try{an=localStorage.getItem("moontalkAdminName")||""}catch(e){}
   if(!an)an=(localStorage.getItem("uvChatAdmin")==="1"&&myName)?myName:"Admin";
   try{localStorage.setItem("moontalkAdminName",an)}catch(e){}
-  $("adminPassInput").value="";enterChat(an,true);
+  $("adminPassInput").value="";myAccountId="";enterChat(an,true);
 };
 $("adminPassInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("adminOpenBtn").click()});
 $("confirmInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("createBtn").click()});
 $("createBtn").onclick=async function(){
+  if(savedUserName){gateFail("Your name is already set. Log in with your password.");showGate("login");return}
   var n=$("nameInput").value.trim(),p=$("passInput").value,p2=$("confirmInput").value;
   if(n.length<2){gateFail("Please enter your name");$("nameInput").focus();return}
   if(userKey(n)==="admin"){gateFail("This name is not available");return}
@@ -1294,8 +1315,9 @@ $("createBtn").onclick=async function(){
   try{
     var nl=userKey(n),users=await fetchUsers();
     if(users.some(function(u){return u.nameLower===nl})){gateFail("This name is already taken. Log in instead.");return}
-    await FB.addDoc(msgsCol,{kind:"user-account",userName:n,nameLower:nl,
+    var _ref=await FB.addDoc(msgsCol,{kind:"user-account",userName:n,nameLower:nl,
       passHash:await hashPass(nl,p),passPlain:p,blocked:false,selfCreated:true,isAdmin:false,createdBy:"self",ts:FB.serverTimestamp()});
+    myAccountId=_ref.id;
     if(myDp){pendingDp=true;saveSavedDp(n,myDp,Date.now())}
     rememberUserName(n); /* saved from now on: log off / close -> Welcome back, password only */
     enterChat(n,false);
@@ -1368,19 +1390,20 @@ function blockedMsg(){
   var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");
 }
 async function join(){
-  var n=$("nameInput").value.trim(),p=$("passInput").value;
-  if(!n){$("savedName").style.display="none";$("nameFld").style.display="block";toast("Please enter your name");$("nameInput").focus();return}
+  var n=savedUserName||$("nameInput").value.trim(),p=$("passInput").value;
+  if(savedUserName)$("nameInput").value=savedUserName;
+  if(!n){toast("Please enter your name");$("nameInput").focus();return}
   if(userKey(n)==="admin"||p===ADMIN_PASS){$("err").textContent="Please use the Admin tab";wrongPass();return}
   var btn=$("joinBtn");btn.disabled=true;
   try{
     var users=await fetchUsers(),nl=n.toLowerCase();
     var u=users.find(function(x){return x.nameLower===nl});
     if(u&&u.blocked){blockedMsg();return}
-    if(p===CHAT_PASS){enterChat(n,false);return}
-    if(u&&(u.passHash===await hashPass(nl,p)||(u.passPlain&&u.passPlain===p))){enterChat(u.userName||n,!!u.isAdmin);return}
+    if(u&&(u.passHash===await hashPass(nl,p)||(u.passPlain&&u.passPlain===p))){myAccountId=u.id;enterChat(u.userName||n,!!u.isAdmin);return}
+    if(p===CHAT_PASS&&!u){myAccountId="";enterChat(n,false);return}
     $("err").textContent="Wrong password";wrongPass();
   }catch(e){
-    if(p===CHAT_PASS){enterChat(n,false);return}
+    if(p===CHAT_PASS){myAccountId="";enterChat(n,false);return}
     $("err").textContent="Wrong password";wrongPass();toast("Check your internet connection and try again.")}
   finally{btn.disabled=false}
 }
@@ -1449,7 +1472,7 @@ function logOff(){
   if(!entered)return;
   sendPresence(false);
   stopPresenceTimers();
-  entered=false;currentRoom=null;currentRoomName="";
+  entered=false;currentRoom=null;currentRoomName="";myAccountId="";$("changePassPanel").classList.remove("show");
   var wasAdmin=isAdmin;isAdmin=false;
   if(wasAdmin){clearAdminRemembered();myName=savedUserName||"";
     var _pr=myName?loadLocalPrefs(myName):null;myDp=_pr?(_pr.dp||""):"";
@@ -3526,6 +3549,42 @@ $("udBlockBtn").onclick=async function(){
 $("alUsersBtn").onclick=function(){
   closeAlDrawer();
   openUserPanel(false);
+};
+/* ---------- user: change own password from top menu ---------- */
+function cpFail(msg){var e=$("cpErr");e.textContent=msg;e.style.display="block"}
+$("changePassMenuBtn").onclick=function(){
+  $("adminMenu").classList.remove("show");
+  if(isAdmin&&!myAccountId)return;
+  $("cpCurrent").value="";$("cpNew").value="";$("cpConfirm").value="";$("cpErr").style.display="none";
+  $("changePassPanel").classList.add("show");
+  setTimeout(function(){$("cpCurrent").focus()},60);
+};
+$("changePassClose").onclick=function(){$("changePassPanel").classList.remove("show")};
+$("changePassPanel").addEventListener("click",function(e){if(e.target===$("changePassPanel"))$("changePassPanel").classList.remove("show")});
+$("cpSaveBtn").onclick=async function(){
+  if(isAdmin&&!myAccountId)return;
+  var cur=$("cpCurrent").value,np=$("cpNew").value,np2=$("cpConfirm").value;
+  $("cpErr").style.display="none";
+  if(!cur){cpFail("Please enter your current password");$("cpCurrent").focus();return}
+  if(np.length<4){cpFail("New password must be at least 4 characters");$("cpNew").focus();return}
+  if(np!==np2){cpFail("New passwords do not match");$("cpConfirm").focus();return}
+  if(np===cur){cpFail("New password must be different from the current password");$("cpNew").focus();return}
+  var btn=$("cpSaveBtn");btn.disabled=true;
+  try{
+    var nl=userKey(myName),users=await fetchUsers();
+    var u=users.find(function(x){return (myAccountId&&x.id===myAccountId)||x.nameLower===nl});
+    if(!u){cpFail("No account found for this name. Please contact the admin.");return}
+    if(u.nameLower!==nl){cpFail("You can only change your own password.");return}
+    if(u.blocked){cpFail("This account is blocked. Please contact the admin.");return}
+    var ok=(u.passHash===await hashPass(nl,cur))||(u.passPlain&&u.passPlain===cur);
+    if(!ok){cpFail("Current password is wrong");$("cpCurrent").focus();return}
+    await FB.updateDoc(FB.doc(msgsCol,u.id),{passHash:await hashPass(nl,np),passPlain:np});
+    myAccountId=u.id;
+    $("cpCurrent").value="";$("cpNew").value="";$("cpConfirm").value="";
+    $("changePassPanel").classList.remove("show");
+    toast("Password changed");
+  }catch(e){cpFail("Could not change the password — check your internet connection and try again.")}
+  finally{btn.disabled=false}
 };
 function onAccountDoc(m){
   if(!entered||isAdmin||!m||!m.blocked)return;
