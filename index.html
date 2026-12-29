@@ -1206,6 +1206,27 @@ function fmtTime(ts){if(!ts)return"";var d=ts.toDate?ts.toDate():new Date(ts);re
 function nearBottom(){var m=$("msgs");return m.scrollHeight-m.scrollTop-m.clientHeight<180}
 function scrollDown(){$("msgs").scrollTop=$("msgs").scrollHeight}
 function dpHtml(dp,name){return dp?'<img src="'+dp+'">':((name||"?").trim().charAt(0).toUpperCase())}
+function senderDp(m,mine){
+  /* DP set pannirundha DP dhaan; set pannama irundha mattum first letter.
+     Old messages-la m.dp illama irukalam, so current saved DP edukanum. */
+  if(mine)return myDp||m.dp||"";
+  if(m.fromAdmin){var ai=(typeof adminInfo==="function")?adminInfo():null;if(ai&&ai.dp)return ai.dp}
+  var sk=m.senderKey||userKey(m.name||"");
+  var pr=prefsByName[sk];
+  if(pr&&pr.dp)return pr.dp;
+  if(m.dp)return m.dp;
+  var found="";allMsgs.forEach(function(x){if(x&&x.dp&&(x.senderKey||userKey(x.name||""))===sk)found=x.dp});
+  return found;
+}
+function refreshBubbleDps(){
+  document.querySelectorAll(".row[data-mid]").forEach(function(row){
+    var m=allMsgs.get(row.dataset.mid);if(!m)return;
+    var av=row.querySelector(".av");if(!av)return;
+    var mine=m.uid?(m.uid===myUid||m.name===myName):m.name===myName;
+    var dp=senderDp(m,mine),key=(dp||"")+"|"+(m.name||"")+"|"+(m.fromAdmin?1:0);
+    if(av.dataset.dpKey!==key){av.dataset.dpKey=key;av.innerHTML=dpHtml(dp,m.name)+(m.fromAdmin?adminBadge():"")}
+  });
+}
 function verifiedSvg(){return '<svg viewBox="0 0 24 24" aria-label="Verified admin"><polygon points="12.00,0.60 14.48,2.73 17.70,2.13 18.79,5.21 21.87,6.30 21.27,9.52 23.40,12.00 21.27,14.48 21.87,17.70 18.79,18.79 17.70,21.87 14.48,21.27 12.00,23.40 9.52,21.27 6.30,21.87 5.21,18.79 2.13,17.70 2.73,14.48 0.60,12.00 2.73,9.52 2.13,6.30 5.21,5.21 6.30,2.13 9.52,2.73" fill="#0095f6" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/><path d="M8.2 12.4l2.5 2.5 5.1-5.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 function adminBadge(){return '<span class="verifiedBadge" title="Admin">'+verifiedSvg()+'</span>'}
 function verifiedTick(){return '<span class="verifiedTick" title="Admin">'+verifiedSvg()+'</span>'}
@@ -1227,7 +1248,7 @@ function setHeaderDp(){
     el.title="DP";delete el.dataset.other;el.style.cursor="pointer";
   }
 }
-function setDpUI(){var gn=entered?myName:(($("nameInput")&&$("nameInput").value.trim())||myName);$("dpImg").innerHTML=dpHtml(myDp,gn);setHeaderDp();if(typeof refreshAdminProfile==="function")refreshAdminProfile();document.querySelectorAll(".row.me .av").forEach(function(el){el.innerHTML=dpHtml(myDp,myName)+(isAdmin?adminBadge():"")})}
+function setDpUI(){var gn=entered?myName:(($("nameInput")&&$("nameInput").value.trim())||myName);$("dpImg").innerHTML=dpHtml(myDp,gn);setHeaderDp();if(typeof refreshAdminProfile==="function")refreshAdminProfile();refreshBubbleDps()}
 
 var WALL_PRESETS=[
  {id:"default",label:"Default",css:""},
@@ -1505,7 +1526,7 @@ function refreshPresenceUI(){
   if(!currentRoom){renderChatList();return}
   if(currentRoom){
     var typing=otherTyping();
-    $("members").textContent=typing?"typing...":(isAdmin?lastSeenText(userKey(currentRoomName)):adminPresenceText());setHeaderDp();
+    $("members").textContent=typing?"typing...":(isAdmin?lastSeenText(userKey(currentRoomName)):adminPresenceText());setHeaderDp();refreshBubbleDps();
     $("members").classList.toggle("typing",!!typing);
   }
 }
@@ -1995,8 +2016,7 @@ function renderMessage(id,m){
   msgMeta.set(id,{kind:m.kind==="gif-url"?"gif":(m.kind||"text"),mime:m.mime||(m.kind==="gif-url"?"image/gif":""),name:m.name||"",mine:mine});
   var row=document.createElement("div");row.className="row "+(mine?"me":"other");row.dataset.mid=id;
   var av=document.createElement("div");av.className="av";
-  var dp=mine?myDp:m.dp;
-  av.innerHTML=dpHtml(dp,m.name)+(m.fromAdmin?adminBadge():"");
+  var _dp=senderDp(m,mine);av.dataset.dpKey=(_dp||"")+"|"+(m.name||"")+"|"+(m.fromAdmin?1:0);av.innerHTML=dpHtml(_dp,m.name)+(m.fromAdmin?adminBadge():"");
   var b=document.createElement("div");
   b.className="bubble"+(m.sticker?" sticker":"")+((m.kind&&m.kind!=="text")?" media":"");
   var nmRow=document.createElement("div");nmRow.className="nmRow";
@@ -2109,7 +2129,7 @@ async function startListening(){
         if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;refreshPresenceUI();return}
         if(mm.kind==="user-account"){onAccountDoc(mm);if(isAdmin&&!currentRoom)loadChatList();return}
         if(mm.kind==="turn-config"){applyTurnConfig(mm);return}
-        if(mm.kind==="user-prefs"){if(mm.nameLower)prefsByName[mm.nameLower]=mm;setHeaderDp();if(entered&&!currentRoom)renderChatList();return}
+        if(mm.kind==="user-prefs"){if(mm.nameLower)prefsByName[mm.nameLower]=mm;setHeaderDp();refreshBubbleDps();if(entered&&!currentRoom)renderChatList();return}
         if(mm.kind==="room-wallpaper"){
           if(mm.room&&mm.room===currentRoom&&(!roomWallKnown||(mm.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(mm.wallpaper,mm.updatedAt,ch.doc.id);
           return}
@@ -2126,7 +2146,7 @@ async function startListening(){
         if(myName&&m.nameLower===userKey(myName)){prefsDocId=ch.doc.id;if((m.updatedAt||0)>prefsUpdatedAt)applyPrefs(m)}
         /* owner prefs arriving late can seed the shared theme until a room theme exists */
         if(currentRoom&&!roomWallKnown&&!myWall&&m.nameLower===userKey(currentRoomName)&&m.wallpaper){myWall=m.wallpaper;applyWallpaper()}
-        setHeaderDp();
+        setHeaderDp();refreshBubbleDps();
         if(entered&&!currentRoom)renderChatList();
         return}
       if(m.kind==="room-wallpaper"){
