@@ -76,7 +76,7 @@ header .ic{font-size:19px;padding:6px}
 #createUserBtn:disabled{opacity:.5}
 #userListTitle{font-size:13px;font-weight:700;color:#54656f;margin-bottom:8px}
 .userRow{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #e9edef}
-.userRow .uav{width:36px;height:36px;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}.userRow .uav img{width:100%;height:100%;object-fit:cover}
+.userRow .uav{width:36px;height:36px;border-radius:50%;background:#dfe5e7;color:#008069;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
 .userRow b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 .adminBadge{background:#008069;color:#fff;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.4px}
 .userRow .delUser{background:none;border:none;cursor:pointer;color:#c62828;display:flex;padding:6px}
@@ -225,7 +225,7 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 .tile audio{position:absolute;width:0;height:0;opacity:0;pointer-events:none}
 #soundWrap{display:none}
 .tile .tav{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#aebac1}
-.tile .tav .circ{width:84px;height:84px;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden}.tile .tav .circ img{width:100%;height:100%;object-fit:cover}
+.tile .tav .circ{width:84px;height:84px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700}
 .tile .tnm{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:999px;font-size:12px}
 #callAvatar .big{color:#fff}#callAvatar .big svg{width:56px;height:56px}
 .callBtn svg{width:26px;height:26px}
@@ -573,7 +573,7 @@ body.adminListMode #alFab{display:grid}
 .blockedBadge{background:#3a1d22;color:#f15c6d;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;letter-spacing:.4px}
 .selfBadge{background:#243447;color:#8fc7ff;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;letter-spacing:.4px}
 #udHead{display:flex;align-items:center;gap:13px;margin:6px 0 14px}
-#udAv{width:54px;height:54px;border-radius:50%;background:transparent;display:grid;place-items:center;flex:none;overflow:hidden}#udAv img{width:100%;height:100%;object-fit:cover}
+#udAv{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#8b7bff,#5b4bcf);color:#fff;display:grid;place-items:center;font-size:23px;font-weight:800;flex:none}
 #udName{font-size:19px;font-weight:750}
 #udSub{font-size:13px;color:#8696a0;margin-top:2px}
 .passView{display:flex;align-items:center;gap:10px;background:#1f2c34;border-radius:12px;padding:12px 14px;margin-bottom:6px}
@@ -626,7 +626,7 @@ body.adminListMode #alFab{display:grid}
 <div id="gate">
   <div class="top"><b><svg class="icn"><use href="#i-lock"/></svg>Moontalk</b><p>Password protected</p></div>
   <div class="card" id="gateCard">
-    <div id="dpWrap" title="DP"><div id="dpImg"><img src="icon-192.png?v=moonicon2" alt=""></div><div id="dpCam"><svg class="icn"><use href="#i-camera"/></svg></div></div>
+    <div id="dpWrap" title="DP"><div id="dpImg">?</div><div id="dpCam"><svg class="icn"><use href="#i-camera"/></svg></div></div>
     <div id="savedName"><div class="snMid"><div class="snLbl">WELCOME BACK</div><div class="snName" id="savedNameText"></div></div><button id="changeNameBtn" type="button">Change name</button></div>
     <div class="fld" id="nameFld"><label>Your name</label><div class="in"><input id="nameInput" placeholder="Name" maxlength="30" autocomplete="off"></div></div>
     <div class="fld"><label>Chat password</label><div class="in"><input id="passInput" type="password" placeholder="Password" autocomplete="off"><button id="eye" type="button"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
@@ -638,7 +638,7 @@ body.adminListMode #alFab{display:grid}
 <div id="app">
   <header>
     <button id="backBtn" type="button" title="Back to chats"><svg class="icn"><use href="#i-back"/></svg></button>
-    <div id="myDp" title="DP"><img src="icon-192.png?v=moonicon2" alt=""></div>
+    <div id="myDp" title="DP">?</div>
     <div class="t"><b id="chatTitle">Moontalk</b><span id="members">Password protected</span></div>
     <button class="ic" id="chatSearchBtn" type="button" title="Search in chat"><svg class="icn"><use href="#i-search"/></svg></button>
     <button class="ic" id="videoBtn" type="button" title="Video call"><svg class="icn"><use href="#i-video"/></svg></button><button class="ic" id="voiceBtn" type="button" title="Voice call"><svg class="icn"><use href="#i-phone"/></svg></button>
@@ -650,7 +650,7 @@ body.adminListMode #alFab{display:grid}
     <div class="alTop"><button id="alMenuBtn" type="button" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div class="alBrand">Moontalk</div></div>
     <section class="alProfile">
       <svg class="alMoon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
-      <div class="alDpWrap" id="alDpWrap" title="DP"><div id="alBigDp"><img src="icon-192.png?v=moonicon2" alt=""></div><span class="alDot"></span></div>
+      <div class="alDpWrap" id="alDpWrap" title="DP"><div id="alBigDp">A</div><span class="alDot"></span></div>
       <h1 id="alAdminName">Admin</h1>
       <div class="alSub" id="alAdminSub"><b>Online</b> · Moontalk Admin</div>
     </section>
@@ -660,7 +660,7 @@ body.adminListMode #alFab{display:grid}
     <button id="alFab" type="button" title="Create user"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
     <div id="alScrim"></div>
     <aside id="alDrawer">
-      <div class="alDHead"><div id="alDrawerDp"><img src="icon-192.png?v=moonicon2" alt=""></div><b id="alDrawerName">Admin</b><span>Moontalk Admin</span></div>
+      <div class="alDHead"><div id="alDrawerDp">A</div><b id="alDrawerName">Admin</b><span>Moontalk Admin</span></div>
       <button class="alItem" id="alWallBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>Wallpaper</button>
       <button class="alItem" id="alSetBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>Settings<svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="alSub2" id="alSetSub">
@@ -792,7 +792,7 @@ body.adminListMode #alFab{display:grid}
 </div></div>
 <div id="userDetailPanel"><div id="userDetailCard">
 <h3><svg class="icn"><use href="#i-user"/></svg>User details<button id="userDetailClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
-<div id="udHead"><div id="udAv"><img src="icon-192.png?v=moonicon2" alt=""></div><div><div id="udName">User</div><div id="udSub"></div></div></div>
+<div id="udHead"><div id="udAv">?</div><div><div id="udName">User</div><div id="udSub"></div></div></div>
 <div class="udLbl">PASSWORD</div>
 <div class="passView"><b id="udPass">••••••</b><button id="udPassToggle" type="button">Show</button></div>
 <div class="fld"><label>Change password</label><div class="in"><input id="udNewPass" placeholder="New password" autocomplete="off"></div></div>
@@ -942,8 +942,7 @@ function nameColor(n){var h=0;n=n||"?";for(var i=0;i<n.length;i++)h=(h*31+n.char
 function fmtTime(ts){if(!ts)return"";var d=ts.toDate?ts.toDate():new Date(ts);return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
 function nearBottom(){var m=$("msgs");return m.scrollHeight-m.scrollTop-m.clientHeight<180}
 function scrollDown(){$("msgs").scrollTop=$("msgs").scrollHeight}
-var DEFAULT_DP="icon-192.png?v=moonicon2";
-function dpHtml(dp,name){return '<img src="'+(dp||DEFAULT_DP)+'">'}
+function dpHtml(dp,name){return dp?'<img src="'+dp+'">':((name||"?").trim().charAt(0).toUpperCase())}
 function setHeaderDp(){
   /* header top-left DP is the chat user's DP: admin in Mano's chat sees
      Mano's DP beside Mano's name, not the admin's own DP */
@@ -1770,7 +1769,7 @@ async function loadUserList(){
     users.forEach(function(u){
       var row=document.createElement("div");row.className="userRow";row.title="View user";
       row.onclick=function(){if(isAdmin)openUserDetail(u)};
-      var av=document.createElement("div");av.className="uav";av.innerHTML=dpHtml("");
+      var av=document.createElement("div");av.className="uav";av.textContent=(u.userName||"?").trim().charAt(0).toUpperCase();
       var b=document.createElement("b");b.textContent=u.userName||"";
       row.appendChild(av);row.appendChild(b);
       if(u.isAdmin){var badge=document.createElement("span");badge.className="adminBadge";badge.textContent="ADMIN";row.appendChild(badge)}
@@ -2443,7 +2442,7 @@ function makeTile(uid,name){
   var old=$("tile-"+uid);if(old)return old;
   var t=document.createElement("div");t.className="tile";t.id="tile-"+uid;
   t.innerHTML='<div class="tav"><div class="circ"></div><div class="tstat">Connecting…</div></div><div class="tnm"></div>';
-  t.querySelector(".circ").innerHTML=dpHtml("");
+  t.querySelector(".circ").textContent=(name||"?").trim().charAt(0).toUpperCase();
   t.querySelector(".tnm").textContent=name||"Guest";
   $("remoteGrid").appendChild(t);return t;
 }
@@ -3068,7 +3067,7 @@ var detailUser=null,detailPassShown=false;
 function openUserDetail(u){
   if(!isAdmin)return;
   detailUser=u;detailPassShown=false;
-  $("udAv").innerHTML=dpHtml("");
+  $("udAv").textContent=(u.userName||"?").trim().charAt(0).toUpperCase();
   $("udName").textContent=u.userName||"User";
   var bits=[];
   bits.push(u.isAdmin?"Admin user":"User");
