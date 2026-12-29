@@ -2166,9 +2166,9 @@ function renderRoomMessages(){
   document.querySelectorAll("#msgs .row,#msgs .sys").forEach(function(el){el.remove()});
   rendered.clear();msgMeta.clear();
   var items=[];
-  allMsgs.forEach(function(m,id){if(m.room===currentRoom&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"))items.push([id,m])});
+  allMsgs.forEach(function(m,id){if(m.room===currentRoom&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
   items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
-  items.forEach(function(it){renderMessage(it[0],it[1])});
+  items.forEach(function(it){if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])});
   var em=$("emptyMsg");
   if(!items.length){if(!em){em=document.createElement("div");em.id="emptyMsg";$("msgs").appendChild(em)}em.textContent="No messages yet — say hello!"}
   else if(em)em.remove();
@@ -2893,6 +2893,8 @@ async function startListening(){
         if(m.room===currentRoom||isAdmin||m.room===roomIdFor(myName)||(isDmRoom(m.room)&&dmPeerKey(m.room)))handleInvite(ch.doc.id,m);
       }else if(m.kind==="call-signal"){
         if(m.room===currentRoom)handleSignal(m);
+      }else if(m.kind==="capture-alert"){
+        handleCaptureAlert(ch.doc.id,m);
       }else{
         if(m.room===currentRoom)renderMessage(ch.doc.id,m);
         notifyIncoming(ch.doc.id,m);
@@ -3024,7 +3026,7 @@ $("createUserBtn").onclick=async function(){
   }catch(e){toast("Could not create the user — check your internet connection and try again.")}
   finally{btn.disabled=false}
 };
-async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=meKey();if(myUserId)obj.senderUserId=myUserId;if(isDmRoom(currentRoom)){obj.dmPeerKey=currentPeerKey;obj.dmPeerName=currentPeerName;if(currentPeerId)obj.dmPeerId=currentPeerId}if(myDp)obj.dp=myDp;if(obj.kind!=="gif-config"&&obj.kind!=="push-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();var ref=await FB.addDoc(msgsCol,obj);if(MSG_KINDS.indexOf(obj.kind)>=0||obj.kind==="call-invite")triggerPush();return ref}
+async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=meKey();if(myUserId)obj.senderUserId=myUserId;if(isDmRoom(currentRoom)&&obj.kind!=="capture-alert"){obj.dmPeerKey=currentPeerKey;obj.dmPeerName=currentPeerName;if(currentPeerId)obj.dmPeerId=currentPeerId}if(myDp&&obj.kind!=="capture-alert")obj.dp=myDp;if(obj.kind!=="gif-config"&&obj.kind!=="push-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();var ref=await FB.addDoc(msgsCol,obj);if(obj.kind==="capture-alert")triggerPush("admin");else if(MSG_KINDS.indexOf(obj.kind)>=0||obj.kind==="call-invite")triggerPush();return ref}
 async function sendTextMsg(text,extra){
   if(!currentRoom){toast("Open a chat first");throw new Error("no-room")}
   var o={kind:"text",text:text};if(extra)for(var k in extra)o[k]=extra[k];
@@ -3755,11 +3757,11 @@ async function subscribePush(){
     return true;
   }catch(e){return false}
 }
-async function triggerPush(){
+async function triggerPush(toOverride){
   try{
-    if(!pushRelayUrl||!currentRoom)return;
-    var to=isAdmin?currentRoom:"admin";
-    if(isDmRoom(currentRoom))to="user:"+currentPeerKey;
+    if(!pushRelayUrl||(!currentRoom&&!toOverride))return;
+    var to=toOverride||(isAdmin?currentRoom:"admin");
+    if(!toOverride&&isDmRoom(currentRoom))to="user:"+currentPeerKey;
     await ensureDb();
     var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","push-sub"),FB.where("pushTo","==",to)));
     var endpoints=[];
@@ -4751,4 +4753,95 @@ async function searchByUserId(){
 $("idSearchBtn").onclick=searchByUserId;
 $("idSearchInput").addEventListener("keydown",function(e){if(e.key==="Enter")searchByUserId()});
 $("idInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("passInput").focus()});
+
+/* ---------- screenshot / screen-record alert: admin-ku mattum ----------
+   Normal user capture panna silent-a admin-ku alert pogum; user-ku
+   theriyadhu. Admin capture panna entha alert-um pogadhu — isAdmin
+   check ella signal-layum iruku (captureCanAlert).
+   Browser/PWA limit: ella phone-layum 100% kandupudikka mudiyadhu.
+   Definite signal: PrintScreen / screenshot shortcut (desktop),
+   Win+Alt+R screen-record shortcut.
+   Mobile best-effort: screenshot / recording overlay varumbodhu sila
+   phone-la varra blur-focus + visibility flicker. Adhu definite illa,
+   so admin text-la "may have taken a screenshot / started screen
+   recording" nu varum. File picker / camera / save / call madhri
+   sondha action-la false alert varama suppress panniruku. */
+var captureAlertSeen=new Set(),captureLastAt=0,captureSuppressUntil=0;
+var captureBlurAt=0,captureHiddenAt=0;
+function captureAlertText(m){
+  var who=m.name||"A user",t=fmtTime(m.ts),what;
+  if(m.alertType==="screen-record")what=m.possible?"may have started screen recording":"started screen recording";
+  else if(m.alertType==="capture")what="may have taken a screenshot / started screen recording";
+  else what=m.possible?"may have taken a screenshot":"took a screenshot";
+  return who+" "+what+(t?" \u2022 "+t:"");
+}
+function renderCaptureAlert(id,m,history){
+  if(!isAdmin)return; /* admin-ku mattum; normal user-ku silent */
+  if(captureAlertSeen.has(id)&&!history)return;
+  captureAlertSeen.add(id);
+  sysMsg(captureAlertText(m),m.alertType==="screen-record"?"video":"camera");
+}
+function handleCaptureAlert(id,m){
+  if(!isAdmin)return; /* admin eduthalum, user eduthalum alert admin-ku mattum */
+  var ts=tsMs(m.ts);
+  if(!ts||ts<enteredAt-3000||Date.now()-ts>180000)return; /* pazhaya alert history-la mattum theriyum */
+  if(captureAlertSeen.has(id))return;
+  var viewing=document.visibilityState==="visible"&&document.hasFocus()&&currentRoom===m.room;
+  if(viewing){renderCaptureAlert(id,m,false);playNotifySound();return}
+  captureAlertSeen.add(id);
+  playNotifySound();
+  if(navigator.vibrate)navigator.vibrate([120,60,120]);
+  toast(captureAlertText(m));
+  showSystemNotification("Moontalk",captureAlertText(m),"moontalk-capture-"+m.room);
+}
+function captureCanAlert(){
+  if(!entered||!myName||isAdmin)return false; /* admin capture: alert venda */
+  if(Date.now()-enteredAt<3000)return false;
+  if(Date.now()<=captureSuppressUntil)return false;
+  if(Date.now()-captureLastAt<10000)return false; /* cooldown: oru capture, oru alert */
+  if(typeof callId!=="undefined"&&callId)return false;
+  return true;
+}
+async function sendCaptureAlert(type,possible,signal){
+  if(!captureCanAlert())return;
+  captureLastAt=Date.now();
+  try{
+    await postDoc({kind:"capture-alert",alertType:type,possible:!!possible,signal:signal||"",room:"user:"+meKey(),clientTs:Date.now()});
+  }catch(e){/* silent: user-ku alert poiruchu-nu theriya koodadhu */}
+}
+function captureSuppress(ms){captureSuppressUntil=Math.max(captureSuppressUntil,Date.now()+(ms||6000))}
+/* Sondha action (file/camera/save/share/call) blur/focus flicker panna
+   false alert varakoodadhu. */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest("input[type=file],a[download],.saveBtn,#attachBtn,#camBtn,#micBtn,#viewerSave,#sheetSave,#acceptBtn,#declineBtn,#endBtn,#voiceBtn,#videoBtn"))captureSuppress(6000);
+},true);
+/* Desktop definite shortcuts. */
+window.addEventListener("keydown",function(e){
+  var k=(e.key||"").toLowerCase();
+  if(k==="printscreen"){sendCaptureAlert("screenshot",false,"printscreen-key");return}
+  if((e.metaKey||e.ctrlKey)&&e.shiftKey&&["3","4","5","s"].indexOf(k)>=0){sendCaptureAlert("screenshot",false,"screenshot-shortcut");return}
+  if(e.metaKey&&e.altKey&&k==="r"){sendCaptureAlert("screen-record",false,"record-shortcut");return}
+  if(e.metaKey&&k==="g"){sendCaptureAlert("screen-record",true,"game-bar-shortcut")}
+},true);
+window.addEventListener("keyup",function(e){
+  if((e.key||"").toLowerCase()==="printscreen")sendCaptureAlert("screenshot",false,"printscreen-key");
+},true);
+window.addEventListener("beforeprint",function(){sendCaptureAlert("screenshot",true,"print")});
+/* Mobile best-effort: screenshot / recording overlay flicker.
+   Brief blur-focus or hidden-visible mattum dhaan; app switch panni
+   late-a vandha alert illa (false alert koraiyum). */
+window.addEventListener("blur",function(){captureBlurAt=Date.now()});
+window.addEventListener("focus",function(){
+  if(!captureBlurAt)return;
+  var d=Date.now()-captureBlurAt;captureBlurAt=0;
+  if(d>=250&&d<=1800&&document.visibilityState==="visible")sendCaptureAlert("capture",true,"focus-flicker");
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden"){captureHiddenAt=Date.now();return}
+  if(!captureHiddenAt)return;
+  var d=Date.now()-captureHiddenAt;captureHiddenAt=0;
+  if(d>=250&&d<=1500)sendCaptureAlert("capture",true,"visibility-flicker");
+});
 </script></body></html>
