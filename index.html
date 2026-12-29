@@ -3278,6 +3278,15 @@ var panelKeepOpen=false;
 function closePanelOnType(){if(!panelKeepOpen)$("panel").style.display="none"}
 $("textBox").addEventListener("focus",closePanelOnType);
 $("textBox").addEventListener("click",closePanelOnType);
+/* panel open-la screen enga touch pannalum close (panel-kulla pick/search + emoji button thavira) */
+function closePanelOnOutsideTouch(e){
+  var p=$("panel");if(!p||p.style.display!=="block")return;
+  var t=e.target;
+  if(t&&t.closest&&(t.closest("#panel")||t.closest("#emojiBtn")))return;
+  p.style.display="none";
+}
+document.addEventListener("pointerdown",closePanelOnOutsideTouch,true);
+document.addEventListener("touchstart",closePanelOnOutsideTouch,{capture:true,passive:true});
 document.querySelectorAll("#panel .tabs button").forEach(function(btn){btn.onclick=function(){
   document.querySelectorAll("#panel .tabs button").forEach(function(x){x.classList.remove("on")});btn.classList.add("on");
   $("emojiBox").style.display=btn.dataset.tab==="emoji"?"block":"none";
