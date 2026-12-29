@@ -770,14 +770,28 @@ body.userListMode .alChips{display:none}
 #sendBtn{padding:0!important;display:flex;align-items:center;justify-content:center}
 #sendBtn svg{margin:0!important;display:block}
 
-/* admin chat menu trim + exclusive admin DP badge + camera no-bg */
+/* admin chat menu trim + Instagram-style blue verified admin badge + camera no-bg */
 #emojiBtn,#attachBtn,#camBtn,#micBtn,#emojiBtn:active,#attachBtn:active,#camBtn:active,#micBtn:active,#emojiBtn:focus,#attachBtn:focus,#camBtn:focus,#micBtn:focus{background:transparent!important;background-color:transparent!important;border:none!important;box-shadow:none!important;outline:none!important}
 #myDp,.av,.chatRow .cav,#alDrawerDp{position:relative;overflow:visible}
 #myDp img,.av img,.chatRow .cav img,#alBigDp img,#alDrawerDp img{border-radius:50%}
-.adminBadge{position:absolute;right:-3px;bottom:-3px;width:44%;aspect-ratio:1/1;min-width:14px;box-sizing:border-box;border-radius:50%;background:linear-gradient(135deg,#fde68a,#f59e0b 55%,#d97706);border:2px solid #06283d;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(245,158,11,.65);z-index:3;pointer-events:none}
-.adminBadge svg{width:74%;height:auto;display:block;fill:#451a03;stroke:none}
-.alDpWrap .adminBadge{width:36px;height:36px;right:2px;bottom:2px;border-width:3px}
-#alDrawerDp .adminBadge{width:21px;height:21px}
+.verifiedBadge{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;flex:none;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.verifiedBadge svg{width:100%!important;height:100%!important;display:block}
+#myDp .verifiedBadge{width:17px;height:17px;right:-4px;bottom:-4px}
+.av .verifiedBadge{width:14px;height:14px;right:-4px;bottom:-4px}
+.chatRow .cav .verifiedBadge{width:19px;height:19px;right:-3px;bottom:-3px}
+.alDpWrap .verifiedBadge{width:34px;height:34px;right:3px;bottom:3px}
+#alDrawerDp .verifiedBadge{width:20px;height:20px;right:-3px;bottom:-3px}
+.chatRow .cav:has(.verifiedBadge) .odot{top:0;bottom:auto}
+.alDpWrap:has(.verifiedBadge) .alDot{top:10px;bottom:auto}
+.verifiedTick{display:inline-flex;width:16px;height:16px;flex:none;vertical-align:-3px;margin-left:5px}
+.verifiedTick svg{width:100%;height:100%;display:block}
+#chatTitle{display:flex;align-items:center}
+#chatTitle .verifiedTick{width:17px;height:17px}
+.nm{display:flex;align-items:center}
+.nm .verifiedTick{width:14px;height:14px;margin-left:4px}
+.chatRow .cname .verifiedTick{margin-left:-3px}
+#alAdminName .verifiedTick{width:22px;height:22px;vertical-align:-4px}
+#alDrawerName .verifiedTick{width:17px;height:17px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -1192,7 +1206,9 @@ function fmtTime(ts){if(!ts)return"";var d=ts.toDate?ts.toDate():new Date(ts);re
 function nearBottom(){var m=$("msgs");return m.scrollHeight-m.scrollTop-m.clientHeight<180}
 function scrollDown(){$("msgs").scrollTop=$("msgs").scrollHeight}
 function dpHtml(dp,name){return dp?'<img src="'+dp+'">':((name||"?").trim().charAt(0).toUpperCase())}
-function adminBadge(){return '<span class="adminBadge" title="Admin"><svg viewBox="0 0 24 24"><path d="M3 18h18l-1.6-9.2-4.7 3.9L12 5.5l-2.7 7.2-4.7-3.9z"/><rect x="4" y="19" width="16" height="2" rx="1"/></svg></span>'}
+function verifiedSvg(){return '<svg viewBox="0 0 24 24" aria-label="Verified admin"><polygon points="12.00,0.60 14.48,2.73 17.70,2.13 18.79,5.21 21.87,6.30 21.27,9.52 23.40,12.00 21.27,14.48 21.87,17.70 18.79,18.79 17.70,21.87 14.48,21.27 12.00,23.40 9.52,21.27 6.30,21.87 5.21,18.79 2.13,17.70 2.73,14.48 0.60,12.00 2.73,9.52 2.13,6.30 5.21,5.21 6.30,2.13 9.52,2.73" fill="#0095f6" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/><path d="M8.2 12.4l2.5 2.5 5.1-5.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+function adminBadge(){return '<span class="verifiedBadge" title="Admin">'+verifiedSvg()+'</span>'}
+function verifiedTick(){return '<span class="verifiedTick" title="Admin">'+verifiedSvg()+'</span>'}
 function setHeaderDp(){
   /* header top-left DP is the chat user's DP: admin in Mano's chat sees
      Mano's DP beside Mano's name, not the admin's own DP */
@@ -1546,7 +1562,7 @@ function openRoom(ownerName,focus){
   noteActivity();
   currentRoom=roomIdFor(ownerName);currentRoomName=ownerName;
   loadRoomWallpaper(ownerName);
-  $("chatTitle").textContent=isAdmin?ownerName:"Admin";
+  if(isAdmin)$("chatTitle").textContent=ownerName;else $("chatTitle").innerHTML="Admin"+verifiedTick();
   setHeaderDp();
   refreshPresenceUI();
   setChatChrome(true);
@@ -1605,10 +1621,10 @@ function unreadFor(nameLower){
 function refreshAdminProfile(chatCount){
   var bd=$("alBigDp");if(!bd)return;
   bd.innerHTML=dpHtml(myDp,myName||"Admin");
-  var bw=$("alDpWrap"),oldB=bw?bw.querySelector(".adminBadge"):null;if(oldB)oldB.remove();if(isAdmin&&bw)bw.insertAdjacentHTML("beforeend",adminBadge());
+  var bw=$("alDpWrap"),oldB=bw?bw.querySelector(".verifiedBadge"):null;if(oldB)oldB.remove();if(isAdmin&&bw)bw.insertAdjacentHTML("beforeend",adminBadge());
   $("alDrawerDp").innerHTML=dpHtml(myDp,myName||"Admin")+(isAdmin?adminBadge():"");
-  $("alAdminName").textContent=myName||"Admin";
-  $("alDrawerName").textContent=myName||"Admin";
+  $("alAdminName").textContent=myName||"Admin";if(isAdmin)$("alAdminName").insertAdjacentHTML("beforeend",verifiedTick());
+  $("alDrawerName").textContent=myName||"Admin";if(isAdmin)$("alDrawerName").insertAdjacentHTML("beforeend",verifiedTick());
   if(isAdmin){
     var c=(typeof chatCount==="number")?chatCount:null;
     $("alAdminSub").innerHTML="<b>Online</b> · Moontalk Admin"+(c===null?"":" · "+c+(c===1?" chat":" chats"));
@@ -1659,7 +1675,7 @@ function renderUserChatList(){
   av.innerHTML=dpHtml(ai.dp,"Admin")+adminBadge()+'<span class="odot"></span>';
   var mid=document.createElement("div");mid.className="cmid";
   var nm=document.createElement("div");nm.className="cname";
-  var nmTxt=document.createElement("span");nmTxt.textContent="Admin";nm.appendChild(nmTxt);
+  var nmTxt=document.createElement("span");nmTxt.textContent="Admin";nm.appendChild(nmTxt);nm.insertAdjacentHTML("beforeend",verifiedTick());
   var lst=document.createElement("div");lst.className="clast";lst.textContent=previewText(last);
   mid.appendChild(nm);mid.appendChild(lst);
   var tm=document.createElement("div");tm.className="ctime"+(unread?" hot":"");
@@ -1717,12 +1733,12 @@ function renderChatList(){
     var row=document.createElement("button");row.type="button";row.className="chatRow";
     var av=document.createElement("div");av.className="cav";
     var pr=prefsByName[u.nameLower];
-    av.innerHTML=dpHtml(pr?pr.dp:"",u.name)+'<span class="odot"></span>';
+    av.innerHTML=dpHtml(pr?pr.dp:"",u.name)+(u.isAdmin?adminBadge():"")+'<span class="odot"></span>';
     if(isOnlineName(u.nameLower))row.classList.add("online");
     var mid=document.createElement("div");mid.className="cmid";
     var nm=document.createElement("div");nm.className="cname";
     var nmTxt=document.createElement("span");nmTxt.textContent=u.name;nm.appendChild(nmTxt);
-    if(u.isAdmin){var badge=document.createElement("span");badge.className="adminBadge";badge.textContent="ADMIN";nm.appendChild(badge)}
+    if(u.isAdmin)nm.insertAdjacentHTML("beforeend",verifiedTick());
     var last=document.createElement("div");last.className="clast";last.textContent=previewText(u.last);
     mid.appendChild(nm);mid.appendChild(last);
     var tm=document.createElement("div");tm.className="ctime"+(u.unread?" hot":"");tm.textContent=isOnlineName(u.nameLower)?"Online":(u.last?fmtTime(u.last.ts):"");
@@ -1984,7 +2000,7 @@ function renderMessage(id,m){
   var b=document.createElement("div");
   b.className="bubble"+(m.sticker?" sticker":"")+((m.kind&&m.kind!=="text")?" media":"");
   var nmRow=document.createElement("div");nmRow.className="nmRow";
-  var nm=document.createElement("div");nm.className="nm";nm.style.color=nameColor(m.name);nm.textContent=m.name||"Guest";nmRow.appendChild(nm);
+  var nm=document.createElement("div");nm.className="nm";nm.style.color=nameColor(m.name);nm.textContent=m.name||"Guest";if(m.fromAdmin)nm.insertAdjacentHTML("beforeend",verifiedTick());nmRow.appendChild(nm);
   if(true){
     var menuBtn=document.createElement("button");menuBtn.type="button";menuBtn.className="msgMenu";menuBtn.title="Options";
     menuBtn.innerHTML=icon("chev");
