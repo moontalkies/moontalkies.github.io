@@ -581,6 +581,25 @@ body.adminListMode #alFab{display:grid}
 .passView button{border:none;background:none;color:#00a884;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;flex:none;padding:4px}
 .udLbl{font-size:12.5px;color:#8696a0;font-weight:700;letter-spacing:.4px;margin:14px 0 7px}
 .tile audio{position:absolute;width:1px;height:1px;opacity:.01;pointer-events:none;left:0;bottom:0}
+
+/* signup/login/admin gate (preview v2) */
+#gate .top{background:linear-gradient(135deg,#2b2160,#14102e)}
+#gate .topRow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#adminTab{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;flex:none}
+#adminTab svg{width:15px;height:15px}
+#adminTab.on{background:#fff;color:#2b2160}
+#createBtn,#adminOpenBtn{width:100%;padding:14px;border:none;border-radius:999px;background:#00a884;color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,168,132,.35);font-family:inherit}
+#createBtn:active,#adminOpenBtn:active{transform:scale(.98)}
+.gateSwitch{text-align:center;margin-top:18px;font-size:14px;color:#aebac1}
+.gateSwitch button{background:none;border:none;color:#00a884;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;padding:4px}
+.gateHint{font-size:12.5px;color:#8696a0;margin:-8px 0 14px;line-height:1.45}
+#adminHead{text-align:center;margin:6px 0 20px;display:none}
+#adminHead .lock{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#8b7bff,#5b4bcf);display:grid;place-items:center;margin:0 auto 12px;color:#fff}
+#adminHead .lock svg{width:34px;height:34px}
+#adminHead h2{font-size:20px;margin-bottom:4px}
+#adminHead p{font-size:13.5px;color:#8696a0}
+#adErr{display:none;color:#f15c6d;font-size:13px;margin:-6px 0 12px;font-weight:600}
+#dpImg{font-weight:800}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -624,14 +643,24 @@ body.adminListMode #alFab{display:grid}
 </defs></svg>
 
 <div id="gate">
-  <div class="top"><b><svg class="icn"><use href="#i-lock"/></svg>Moontalk</b><p>Password protected</p></div>
+  <div class="top"><div class="topRow"><div><b><svg class="icn"><use href="#i-lock"/></svg>Moontalk</b><p id="topSub">Create your account</p></div><button id="adminTab" type="button"><svg class="icn"><use href="#i-lock"/></svg>Admin</button></div></div>
   <div class="card" id="gateCard">
-    <div id="dpWrap" title="DP"><div id="dpImg">?</div><div id="dpCam"><svg class="icn"><use href="#i-camera"/></svg></div></div>
+    <div id="dpWrap" title="Profile photo"><div id="dpImg">?</div><div id="dpCam"><svg class="icn"><use href="#i-camera"/></svg></div></div>
+    <div id="adminHead"><div class="lock"><svg class="icn"><use href="#i-lock"/></svg></div><h2>Admin</h2><p>Enter admin password</p></div>
     <div id="savedName"><div class="snMid"><div class="snLbl">WELCOME BACK</div><div class="snName" id="savedNameText"></div></div><button id="changeNameBtn" type="button">Change name</button></div>
     <div class="fld" id="nameFld"><label>Your name</label><div class="in"><input id="nameInput" placeholder="Name" maxlength="30" autocomplete="off"></div></div>
-    <div class="fld"><label>Chat password</label><div class="in"><input id="passInput" type="password" placeholder="Password" autocomplete="off"><button id="eye" type="button"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
+    <div class="fld" id="passFld"><label id="passLabel">Create password</label><div class="in"><input id="passInput" type="password" placeholder="Password" autocomplete="off"><button id="eye" type="button"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
+    <div class="fld" id="confirmFld"><label>Confirm password</label><div class="in"><input id="confirmInput" type="password" placeholder="Password again" autocomplete="off"></div></div>
+    <div class="gateHint" id="gateHint">Your name must be unique. After creating, your private chat opens — only you and the admin can see it.</div>
+    <div class="fld" id="adminPassFld" style="display:none"><label>Admin password</label><div class="in"><input id="adminPassInput" type="password" placeholder="Password" autocomplete="off"><button id="adminEye" type="button" style="background:none;border:none;cursor:pointer;color:#8696a0;display:flex;padding:4px"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
     <div id="err">Wrong password</div>
-    <button id="joinBtn" type="button"><svg class="icn"><use href="#i-chat"/></svg>Open Chat</button>
+    <div id="adErr"></div>
+    <button id="createBtn" type="button">Create account</button>
+    <button id="joinBtn" type="button" style="display:none">Log in</button>
+    <button id="adminOpenBtn" type="button" style="display:none">Open admin</button>
+    <div class="gateSwitch" id="toLoginWrap">Already have an account? <button type="button" id="toLoginBtn">Log in</button></div>
+    <div class="gateSwitch" id="toSignupWrap" style="display:none">New here? <button type="button" id="toSignupBtn">Create account</button></div>
+    <div class="gateSwitch" id="adminBackWrap" style="display:none"><button type="button" id="adminBackBtn">Back to user login</button></div>
     <input id="dpInput" type="file" accept="image/*" hidden>
   </div>
 </div>
@@ -957,7 +986,7 @@ function setHeaderDp(){
     el.title="DP";delete el.dataset.other;el.style.cursor="pointer";
   }
 }
-function setDpUI(){var h=dpHtml(myDp,myName);$("dpImg").innerHTML=h;setHeaderDp();if(typeof refreshAdminProfile==="function")refreshAdminProfile();document.querySelectorAll(".row.me .av").forEach(function(el){el.innerHTML=dpHtml(myDp,myName)})}
+function setDpUI(){var gn=entered?myName:(($("nameInput")&&$("nameInput").value.trim())||myName);$("dpImg").innerHTML=dpHtml(myDp,gn);setHeaderDp();if(typeof refreshAdminProfile==="function")refreshAdminProfile();document.querySelectorAll(".row.me .av").forEach(function(el){el.innerHTML=dpHtml(myDp,myName)})}
 
 var WALL_PRESETS=[
  {id:"default",label:"Default",css:""},
@@ -1020,10 +1049,78 @@ function refreshGateName(){
   if(saved)$("savedNameText").textContent=myName;
 }
 $("changeNameBtn").onclick=function(){
+  gateMode="login";applyGateMode();
   $("savedName").style.display="none";$("nameFld").style.display="block";
   var inp=$("nameInput");inp.focus();inp.select();
 };
-refreshGateName();
+/* signup / login / admin gate: link opens create account, remembered
+   name+DP asks password only, top-right Admin tab asks password only */
+var gateMode=myName?"login":"signup";
+function gateFail(msg){var e=$("err");e.textContent=msg;e.style.display="block";var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
+function applyGateMode(){
+  var m=gateMode;
+  $("topSub").textContent=m==="admin"?"Admin only":(m==="login"?"Welcome back":"Create your account");
+  $("adminTab").classList.toggle("on",m==="admin");
+  $("dpWrap").style.display=m==="admin"?"none":"block";
+  $("adminHead").style.display=m==="admin"?"block":"none";
+  $("nameFld").style.display=m==="admin"?"none":((m==="login"&&myName)?"none":"block");
+  $("savedName").style.display=(m==="login"&&myName)?"flex":"none";
+  if(myName)$("savedNameText").textContent=myName;
+  $("passFld").style.display=m==="admin"?"none":"block";
+  $("passLabel").textContent=m==="signup"?"Create password":"Password";
+  $("confirmFld").style.display=m==="signup"?"block":"none";
+  $("gateHint").style.display=m==="signup"?"block":"none";
+  $("adminPassFld").style.display=m==="admin"?"block":"none";
+  $("createBtn").style.display=m==="signup"?"block":"none";
+  $("joinBtn").style.display=m==="login"?"flex":"none";
+  $("adminOpenBtn").style.display=m==="admin"?"block":"none";
+  $("toLoginWrap").style.display=m==="signup"?"block":"none";
+  $("toSignupWrap").style.display=m==="login"?"block":"none";
+  $("adminBackWrap").style.display=m==="admin"?"block":"none";
+  $("err").style.display="none";$("adErr").style.display="none";
+}
+function showGate(m){gateMode=m;applyGateMode()}
+$("adminTab").onclick=function(){showGate("admin");setTimeout(function(){$("adminPassInput").focus()},50)};
+$("adminBackBtn").onclick=function(){showGate("login")};
+$("toLoginBtn").onclick=function(){
+  if(myName){$("nameInput").value=myName;var pr=loadLocalPrefs(myName);if(!pendingDp)myDp=pr?(pr.dp||""):""}
+  $("passInput").value="";showGate("login");setDpUI();
+};
+$("toSignupBtn").onclick=function(){
+  $("nameInput").value="";$("passInput").value="";$("confirmInput").value="";
+  pendingDp=false;myDp="";showGate("signup");setDpUI();
+  setTimeout(function(){$("nameInput").focus()},50);
+};
+$("adminEye").onclick=function(){var p=$("adminPassInput"),show=p.type==="password";p.type=show?"text":"password";$("adminEye").innerHTML=icon(show?"eyeoff":"eye")};
+$("adminOpenBtn").onclick=function(){
+  var p=$("adminPassInput").value;
+  if(p!==ADMIN_PASS){var e=$("adErr");e.textContent="Wrong admin password";e.style.display="block";var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");return}
+  var an="";try{an=localStorage.getItem("moontalkAdminName")||""}catch(e){}
+  if(!an)an=(localStorage.getItem("uvChatAdmin")==="1"&&myName)?myName:"Admin";
+  try{localStorage.setItem("moontalkAdminName",an)}catch(e){}
+  $("adminPassInput").value="";enterChat(an,true);
+};
+$("adminPassInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("adminOpenBtn").click()});
+$("confirmInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("createBtn").click()});
+$("createBtn").onclick=async function(){
+  var n=$("nameInput").value.trim(),p=$("passInput").value,p2=$("confirmInput").value;
+  if(n.length<2){gateFail("Please enter your name");$("nameInput").focus();return}
+  if(userKey(n)==="admin"){gateFail("This name is not available");return}
+  if(p.length<4){gateFail("Password must be at least 4 characters");$("passInput").focus();return}
+  if(p!==p2){gateFail("Passwords do not match");$("confirmInput").focus();return}
+  var btn=$("createBtn");btn.disabled=true;
+  try{
+    var nl=userKey(n),users=await fetchUsers();
+    if(users.some(function(u){return u.nameLower===nl})){gateFail("This name is already taken. Log in instead.");return}
+    await FB.addDoc(msgsCol,{kind:"user-account",userName:n,nameLower:nl,
+      passHash:await hashPass(nl,p),passPlain:p,blocked:false,selfCreated:true,isAdmin:false,createdBy:"self",ts:FB.serverTimestamp()});
+    if(myDp){pendingDp=true;saveSavedDp(n,myDp,Date.now())}
+    enterChat(n,false);
+    toast("Welcome, "+n);
+  }catch(e){gateFail("Could not create the account — check your internet connection and try again.")}
+  finally{btn.disabled=false}
+};
+refreshGateName();applyGateMode();
 if(myName)setTimeout(function(){$("passInput").focus()},150);
 buildWallGrid();
 if(myName){var _lp=loadLocalPrefs(myName);if(_lp){myDp=_lp.dp||"";myWall=_lp.wallpaper||null;prefsUpdatedAt=_lp.updatedAt||0}}
@@ -1051,7 +1148,7 @@ $("dpInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if(!
       if(gn)saveSavedDp(gn,myDp,Date.now())}
     setDpUI();toast("Profile photo updated")};
   img.src=url};
-$("eye").onclick=function(){var p=$("passInput"),show=p.type==="password";p.type=show?"text":"password";$("eye").innerHTML=icon(show?"eyeoff":"eye")};
+$("eye").onclick=function(){var p=$("passInput"),show=p.type==="password";p.type=show?"text":"password";$("confirmInput").type=p.type;$("eye").innerHTML=icon(show?"eyeoff":"eye")};
 function wrongPass(){$("err").style.display="block";var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
 function enterChat(n,admin){
   myName=n;localStorage.setItem("uvChatName",myName);
@@ -1089,7 +1186,7 @@ function blockedMsg(){
 async function join(){
   var n=$("nameInput").value.trim(),p=$("passInput").value;
   if(!n){$("savedName").style.display="none";$("nameFld").style.display="block";toast("Please enter your name");$("nameInput").focus();return}
-  if(p===ADMIN_PASS){enterChat(n,true);return}
+  if(p===ADMIN_PASS){try{localStorage.setItem("moontalkAdminName",n)}catch(e){}enterChat(n,true);return}
   var btn=$("joinBtn");btn.disabled=true;
   try{
     var users=await fetchUsers(),nl=n.toLowerCase();
@@ -1104,7 +1201,7 @@ async function join(){
   finally{btn.disabled=false}
 }
 $("joinBtn").onclick=join;
-$("passInput").addEventListener("keydown",function(e){if(e.key==="Enter")join()});
+$("passInput").addEventListener("keydown",function(e){if(e.key==="Enter"){if(gateMode==="signup")$("createBtn").click();else join()}});
 $("nameInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("passInput").focus()});
 
 
@@ -1173,8 +1270,8 @@ function logOff(){
   $("panel").style.display="none";
   $("app").style.display="none";
   $("gate").style.display="flex";
-  $("passInput").value="";
-  refreshGateName();setDpUI();
+  $("passInput").value="";$("adminPassInput").value="";
+  refreshGateName();if(typeof showGate==="function")showGate("login");setDpUI();
   setTimeout(function(){$("passInput").focus()},150);
   toast("Logged off");
 }
