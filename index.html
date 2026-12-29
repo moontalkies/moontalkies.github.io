@@ -761,6 +761,14 @@ header .t span{color:rgba(204,251,241,.75)}
 #changePassCard .fld input::placeholder{color:rgba(255,255,255,.45)}
 #cpSaveBtn{background:linear-gradient(90deg,#f97316,#ec4899);box-shadow:0 12px 28px rgba(236,72,153,.4)}
 #cpErr{display:none;color:#fda4af;font-size:13px;margin:10px 0 0;font-weight:600}
+
+/* user chat list (Admin only) + composer icon fixes */
+body.userListMode header{display:none}
+body.userListMode .alChips{display:none}
+.ulNote{text-align:center;color:rgba(255,255,255,.65);font-size:13.5px;line-height:1.65;padding:16px 30px 30px}
+#emojiBtn,#attachBtn,#camBtn,#micBtn{background:transparent!important;border:none!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center}
+#sendBtn{padding:0!important;display:flex;align-items:center;justify-content:center}
+#sendBtn svg{margin:0!important;display:block}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -851,15 +859,16 @@ header .t span{color:rgba(204,251,241,.75)}
     <div id="chatListHead">PRIVATE CHATS</div><div id="chatRows"></div>
     <div id="alScrim"></div>
     <aside id="alDrawer">
-      <div class="alDHead"><div id="alDrawerDp">A</div><b id="alDrawerName">Admin</b><span>Moontalk Admin</span></div>
+      <div class="alDHead"><div id="alDrawerDp">A</div><b id="alDrawerName">Admin</b><span id="alDrawerSub">Moontalk Admin</span></div>
       <button class="alItem" id="alWallBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>Wallpaper</button>
+      <button class="alItem" id="alChangePassBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.5 11.5 8-8M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>Change password</button>
       <button class="alItem" id="alSetBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>Settings<svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="alSub2" id="alSetSub">
         <button class="alItem" id="alCreateBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M18.5 5v6M15.5 8h6"/></svg>Create user</button>
         <button class="alItem" id="alNotifyBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Notifications</button><button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install app</button><button class="alItem" id="alUsersBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></svg>Users</button><button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
       </div>
       <button class="alItem alDanger" id="alLogOffBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log off</button>
-      <div class="alFoot">Admin options only — users will not see this menu.</div>
+      <div class="alFoot" id="alFoot">Admin options only — users will not see this menu.</div>
     </aside>
   </div>
   <div id="msgs">
@@ -1178,7 +1187,11 @@ function setHeaderDp(){
   /* header top-left DP is the chat user's DP: admin in Mano's chat sees
      Mano's DP beside Mano's name, not the admin's own DP */
   var el=$("myDp");if(!el)return;
-  if(entered&&currentRoom&&isAdmin&&currentRoomName&&userKey(currentRoomName)!==userKey(myName)){
+  if(entered&&currentRoom&&!isAdmin){
+    var ai=(typeof adminInfo==="function")?adminInfo():{dp:"",name:"Admin"};
+    el.innerHTML=dpHtml(ai.dp,"Admin");
+    el.title="Admin";el.dataset.other="1";el.style.cursor="default";
+  }else if(entered&&currentRoom&&isAdmin&&currentRoomName&&userKey(currentRoomName)!==userKey(myName)){
     var pr=prefsByName[userKey(currentRoomName)],dp=pr?(pr.dp||""):"";
     if(!dp){var found="";allMsgs.forEach(function(m){if(m&&m.dp&&m.senderKey===userKey(currentRoomName))found=m.dp});dp=found}
     el.innerHTML=dpHtml(dp,currentRoomName);
@@ -1368,7 +1381,7 @@ function enterChat(n,admin){
   $("err").style.display="none";$("gate").style.display="none";$("app").style.display="flex";
   entered=true;enteredAt=Date.now();startListening();
   startPresence();
-  if(isAdmin){showChatList()}else{openRoom(myName,false)}
+  showChatList()
 }
 async function hashPass(nameLower,pass){
   var raw="uvchat:"+nameLower+":"+pass;
@@ -1460,15 +1473,15 @@ function adminPresenceText(){
 }
 function refreshPresenceUI(){
   if(!entered)return;
-  if(isAdmin&&!currentRoom){renderChatList();return}
+  if(!currentRoom){renderChatList();return}
   if(currentRoom){
     var typing=otherTyping();
-    $("members").textContent=typing?"typing...":(isAdmin?lastSeenText(userKey(currentRoomName)):adminPresenceText());
+    $("members").textContent=typing?"typing...":(isAdmin?lastSeenText(userKey(currentRoomName)):adminPresenceText());setHeaderDp();
     $("members").classList.toggle("typing",!!typing);
   }
 }
 function logOff(){
-  $("adminMenu").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode");
+  $("adminMenu").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode");document.body.classList.remove("userListMode");
   if(!entered)return;
   sendPresence(false);
   stopPresenceTimers();
@@ -1496,6 +1509,7 @@ document.addEventListener("visibilitychange",function(){
 /* ---------- private rooms: one chat per user, admin sees the list ---------- */
 function setChatChrome(inRoom){
   document.body.classList.toggle("adminListMode",!!(!inRoom&&isAdmin));
+  document.body.classList.toggle("userListMode",!!(!inRoom&&!isAdmin));
   if(inRoom)closeAlDrawer();
   $("chatList").style.display=inRoom?"none":"block";
   $("msgs").style.display=inRoom?"flex":"none";
@@ -1505,21 +1519,21 @@ function setChatChrome(inRoom){
   $("chatSearchBtn").style.display=inRoom?"flex":"none";
   if(!inRoom){closeChatSearch();cancelReply()}
   $("voiceBtn").style.display=inRoom?"flex":"none";
-  $("backBtn").style.display=(inRoom&&isAdmin)?"block":"none";
+  $("backBtn").style.display=inRoom?"block":"none";
   $("clearChatBtn").style.display=(isAdmin&&inRoom)?"flex":"none";
 }
 function showChatList(){
-  if(!isAdmin)return;
   currentRoom=null;currentRoomName="";roomWallKnown=false;roomWallDocId="";myWall=null;applyWallpaper();
   $("chatTitle").textContent="Moontalk";$("members").textContent="Chats";
-  setHeaderDp();
-  setChatChrome(false);loadChatList();
+  setHeaderDp();refreshAdminProfile();
+  setChatChrome(false);
+  if(isAdmin)loadChatList();else renderChatList();
 }
 function openRoom(ownerName,focus){
   noteActivity();
   currentRoom=roomIdFor(ownerName);currentRoomName=ownerName;
   loadRoomWallpaper(ownerName);
-  $("chatTitle").textContent=isAdmin?ownerName:"Moontalk";
+  $("chatTitle").textContent=isAdmin?ownerName:"Admin";
   setHeaderDp();
   refreshPresenceUI();
   setChatChrome(true);
@@ -1581,12 +1595,73 @@ function refreshAdminProfile(chatCount){
   $("alDrawerDp").innerHTML=dpHtml(myDp,myName||"Admin");
   $("alAdminName").textContent=myName||"Admin";
   $("alDrawerName").textContent=myName||"Admin";
-  var c=(typeof chatCount==="number")?chatCount:null;
-  $("alAdminSub").innerHTML="<b>Online</b> · Moontalk Admin"+(c===null?"":" · "+c+(c===1?" chat":" chats"));
+  if(isAdmin){
+    var c=(typeof chatCount==="number")?chatCount:null;
+    $("alAdminSub").innerHTML="<b>Online</b> · Moontalk Admin"+(c===null?"":" · "+c+(c===1?" chat":" chats"));
+    $("alDrawerSub").textContent="Moontalk Admin";
+    $("alFoot").textContent="Admin options only — users will not see this menu.";
+    $("chatListHead").textContent="PRIVATE CHATS";
+    $("alCreateBtn").style.display="";$("alUsersBtn").style.display="";$("alGifBtn").style.display="";
+    $("alChangePassBtn").style.display="none";
+  }else{
+    $("alAdminSub").innerHTML="<b>Online</b> · Moontalk";
+    $("alDrawerSub").textContent="Moontalk";
+    $("alFoot").textContent="Only Admin is shown here. No other users are visible.";
+    $("chatListHead").textContent="PRIVATE CHAT";
+    $("alCreateBtn").style.display="none";$("alUsersBtn").style.display="none";$("alGifBtn").style.display="none";
+    $("alChangePassBtn").style.display="";
+  }
+}
+function adminInfo(){
+  var best=null;
+  Object.keys(presenceByName).forEach(function(k){
+    var pr=presenceByName[k];
+    if(pr.isAdmin&&pr.uid!==myUid&&(!best||(pr.lastSeen||0)>(best.lastSeen||0)))best=pr;
+  });
+  var key=best?(best.nameLower||"admin"):"admin";
+  var pr=prefsByName[key]||prefsByName["admin"],dp=pr?(pr.dp||""):"";
+  if(!dp){var found="",ft=-1;allMsgs.forEach(function(m){if(m&&m.fromAdmin&&m.dp&&tsMs(m.ts)>=ft){ft=tsMs(m.ts);found=m.dp}});dp=found}
+  return {name:"Admin",key:key,dp:dp,online:!!(best&&best.online!==false&&best.lastSeen&&Date.now()-best.lastSeen<45000)};
+}
+function unreadForUser(){
+  var n=0,room=roomIdFor(myName),me=userKey(myName);
+  allMsgs.forEach(function(m){
+    if(m.room!==room)return;
+    if(["text","gif-url","image","video","gif","audio"].indexOf(m.kind)<0)return;
+    var sk=m.senderKey||userKey(m.name||"");
+    if(sk!==me&&!(m.readAt||m.readBy))n++;
+  });
+  return n;
+}
+function renderUserChatList(){
+  refreshAdminProfile();
+  var rows=$("chatRows");rows.innerHTML="";
+  if(alQuery&&"admin".indexOf(alQuery)<0){
+    var d=document.createElement("div");d.id="chatListEmpty";d.textContent="No chats found.";rows.appendChild(d);return;
+  }
+  var ai=adminInfo(),last=lastMsgFor(roomIdFor(myName)),unread=unreadForUser();
+  var row=document.createElement("button");row.type="button";row.className="chatRow"+(ai.online?" online":"");
+  var av=document.createElement("div");av.className="cav";
+  av.innerHTML=dpHtml(ai.dp,"Admin")+'<span class="odot"></span>';
+  var mid=document.createElement("div");mid.className="cmid";
+  var nm=document.createElement("div");nm.className="cname";
+  var nmTxt=document.createElement("span");nmTxt.textContent="Admin";nm.appendChild(nmTxt);
+  var lst=document.createElement("div");lst.className="clast";lst.textContent=previewText(last);
+  mid.appendChild(nm);mid.appendChild(lst);
+  var tm=document.createElement("div");tm.className="ctime"+(unread?" hot":"");
+  tm.textContent=last?fmtTime(last.ts):(ai.online?"Online":"");
+  row.appendChild(av);row.appendChild(mid);row.appendChild(tm);
+  if(unread){var ub=document.createElement("span");ub.className="alUnread";ub.textContent=unread>99?"99+":unread;row.appendChild(ub)}
+  row.onclick=function(){openRoom(myName)};
+  rows.appendChild(row);
+  var note=document.createElement("div");note.className="ulNote";
+  note.innerHTML="Only Admin is shown here.<br>No other users are visible.";
+  rows.appendChild(note);
 }
 function closeAlDrawer(){var d=$("alDrawer"),sc=$("alScrim");if(d)d.classList.remove("open");if(sc)sc.classList.remove("open")}
 function renderChatList(){
-  if(!isAdmin||currentRoom)return;
+  if(currentRoom)return;
+  if(!isAdmin){renderUserChatList();return}
   var rows=$("chatRows");rows.innerHTML="";
   var seen={},list=[];
   knownUsers.forEach(function(u){
@@ -1644,10 +1719,11 @@ function renderChatList(){
   });
 }
 $("backBtn").onclick=function(){showChatList()};
-$("alMenuBtn").onclick=function(){if(!isAdmin)return;$("alDrawer").classList.add("open");$("alScrim").classList.add("open")};
+$("alMenuBtn").onclick=function(){$("alDrawer").classList.add("open");$("alScrim").classList.add("open")};
 $("alScrim").onclick=closeAlDrawer;
 $("alSetBtn").onclick=function(){$("alSetSub").classList.toggle("open");$("alSetBtn").classList.toggle("open")};
-$("alWallBtn").onclick=function(){closeAlDrawer();if(!isAdmin)return;toast("Open a chat first")};
+$("alWallBtn").onclick=function(){closeAlDrawer();toast("Open a chat first")};
+$("alChangePassBtn").onclick=function(){closeAlDrawer();$("changePassMenuBtn").click()};
 $("alCreateBtn").onclick=function(){closeAlDrawer();if(isAdmin)$("createUserMenuBtn").click()};
 $("alGifBtn").onclick=function(){closeAlDrawer();if(isAdmin)$("gifKeysMenuBtn").click()};
 $("alLogOffBtn").onclick=function(){closeAlDrawer();logOff()};
@@ -1997,13 +2073,13 @@ async function startListening(){
   var q=FB.query(msgsCol,FB.orderBy("ts"),FB.limitToLast(600));
   FB.onSnapshot(q,function(snap){
     snap.docChanges().forEach(function(ch){
-      if(ch.type==="removed"){allMsgs.delete(ch.doc.id);removeRow(ch.doc.id);if(isAdmin&&!currentRoom)renderChatList();return}
+      if(ch.type==="removed"){allMsgs.delete(ch.doc.id);removeRow(ch.doc.id);if(entered&&!currentRoom)renderChatList();return}
       if(ch.type==="modified"){
         var mm=ch.doc.data();
         if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;refreshPresenceUI();return}
         if(mm.kind==="user-account"){onAccountDoc(mm);if(isAdmin&&!currentRoom)loadChatList();return}
         if(mm.kind==="turn-config"){applyTurnConfig(mm);return}
-        if(mm.kind==="user-prefs"){if(mm.nameLower)prefsByName[mm.nameLower]=mm;setHeaderDp();if(isAdmin&&!currentRoom)renderChatList();return}
+        if(mm.kind==="user-prefs"){if(mm.nameLower)prefsByName[mm.nameLower]=mm;setHeaderDp();if(entered&&!currentRoom)renderChatList();return}
         if(mm.kind==="room-wallpaper"){
           if(mm.room&&mm.room===currentRoom&&(!roomWallKnown||(mm.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(mm.wallpaper,mm.updatedAt,ch.doc.id);
           return}
@@ -2021,7 +2097,7 @@ async function startListening(){
         /* owner prefs arriving late can seed the shared theme until a room theme exists */
         if(currentRoom&&!roomWallKnown&&!myWall&&m.nameLower===userKey(currentRoomName)&&m.wallpaper){myWall=m.wallpaper;applyWallpaper()}
         setHeaderDp();
-        if(isAdmin&&!currentRoom)renderChatList();
+        if(entered&&!currentRoom)renderChatList();
         return}
       if(m.kind==="room-wallpaper"){
         if(m.room&&m.room===currentRoom&&(!roomWallKnown||(m.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(m.wallpaper,m.updatedAt,ch.doc.id);
@@ -2037,20 +2113,20 @@ async function startListening(){
         if(!mediaParts.has(m.partOf))mediaParts.set(m.partOf,new Map());
         mediaParts.get(m.partOf).set(m.idx,m.data);tryAssemble(m.partOf);
       }else if(m.kind==="call-invite"){
-        if(m.room===currentRoom||isAdmin)handleInvite(ch.doc.id,m);
+        if(m.room===currentRoom||isAdmin||m.room===roomIdFor(myName))handleInvite(ch.doc.id,m);
       }else if(m.kind==="call-signal"){
         if(m.room===currentRoom)handleSignal(m);
       }else{
         if(m.room===currentRoom)renderMessage(ch.doc.id,m);
         notifyIncoming(ch.doc.id,m);
-        if(isAdmin&&!currentRoom)renderChatList();
+        if(entered&&!currentRoom)renderChatList();
         /* receiver active-a adhe chat paathutu irundha mattum read; illana single tick */
         if(isReceiverOf(m)&&m.room===currentRoom)markRoomRead();
       }
     });
     var empty=$("emptyMsg");
     if(empty&&!rendered.size&&currentRoom)empty.textContent="No messages yet — say hello!";
-    if(isAdmin&&entered&&!currentRoom)renderChatList();
+    if(entered&&!currentRoom)renderChatList();
   },function(){
     var empty=$("emptyMsg");if(empty)empty.textContent="Could not connect. Check your internet connection and try again.";
   });
@@ -3138,7 +3214,7 @@ function ring(on){
 }
 function handleInvite(docId,m){
   if(!entered||m.uid===myUid||seenInvites.has(docId))return;
-  if(!isAdmin&&m.room!==currentRoom)return;
+  if(!isAdmin&&m.room!==roomIdFor(myName))return;
   if(isAdmin&&(!m.room||m.room.indexOf("user:")!==0))return;
   seenInvites.add(docId);
   var ts=m.ts&&m.ts.toDate?m.ts.toDate().getTime():0;
