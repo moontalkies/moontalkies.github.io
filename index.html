@@ -1464,7 +1464,7 @@ function applyGateMode(){
   $("joinBtn").style.display=m==="login"?"flex":"none";
   $("adminOpenBtn").style.display=m==="admin"?"block":"none";
   $("toLoginWrap").style.display=m==="signup"?"block":"none";
-  $("toSignupWrap").style.display=(m==="login"&&!savedUserName&&!myName)?"block":"none";
+  $("toSignupWrap").style.display=m==="login"?"block":"none"; /* saved profile login keelayum Create account text link */
   $("adminBackWrap").style.display=m==="admin"?"block":"none";
   $("err").style.display="none";$("adErr").style.display="none";
 }
@@ -1476,7 +1476,7 @@ $("toLoginBtn").onclick=function(){
   $("passInput").value="";showGate("login");setDpUI();
 };
 $("toSignupBtn").onclick=function(){
-  $("nameInput").value="";$("passInput").value="";$("confirmInput").value="";
+  $("nameInput").value="";$("idInput").value="";$("passInput").value="";$("confirmInput").value="";
   pendingDp=false;myDp="";showGate("signup");setDpUI();
   setTimeout(function(){$("nameInput").focus()},50);
 };
@@ -1492,7 +1492,7 @@ $("adminOpenBtn").onclick=function(){
 $("adminPassInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("adminOpenBtn").click()});
 $("confirmInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("createBtn").click()});
 $("createBtn").onclick=async function(){
-  if(savedUserName){gateFail("Your name is already set. Log in with your password.");showGate("login");return}
+  /* saved profile irundhaalum Create account link vazhiya pudhu account create pannalam; success-la saved profile pudhu name-ku maaridum */
   var n=$("nameInput").value.trim(),uidRaw=$("idInput").value,p=$("passInput").value,p2=$("confirmInput").value;
   if(n.length<2){gateFail("Please enter your name");$("nameInput").focus();return}
   if(userKey(n)==="admin"){gateFail("This name is not available");return}
