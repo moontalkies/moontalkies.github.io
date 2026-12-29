@@ -320,7 +320,7 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 .sheetBtn.danger{color:#c62828}.sheetBtn.danger svg{color:#c62828}
 .sheetBtn.cancel{justify-content:center;color:#54656f;border-top:1px solid #e9edef;margin-top:6px;border-radius:0 0 12px 12px}
 
-/* v41 WhatsApp method: chat page name/DP click -> profile, profile DP click -> full view. v46: chat list name/DP click profile open aagadhu, chat dhaan open aagum */
+/* v41 WhatsApp method: chat page name/DP click -> profile, profile DP click -> full view. v47: profile chat page mattum (hard guard), list tap ghost-click block, list-la overlay close */
 #profileView{position:fixed;inset:0;z-index:96;background:rgba(4,10,18,.72);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(8px)}
 #profileView.show{display:flex}
 #pvCard{width:min(520px,100%);max-height:92dvh;overflow:auto;border-radius:26px 26px 0 0;padding:14px 20px calc(22px + env(safe-area-inset-bottom));color:#fff;background:linear-gradient(160deg,rgba(13,84,92,.96),rgba(43,25,84,.97) 55%,rgba(90,32,74,.96));border:1px solid rgba(255,255,255,.18);box-shadow:0 -12px 40px rgba(0,0,0,.45);text-align:center;animation:pvUp .25s ease}
@@ -2153,7 +2153,7 @@ function setChatChrome(inRoom){
   $("chatList").style.display=inRoom?"none":"block";
   $("msgs").style.display=inRoom?"flex":"none";
   $("bar").style.display=inRoom?"flex":"none";
-  if(!inRoom)$("panel").style.display="none";
+  if(!inRoom){$("panel").style.display="none";var _pv47=$("profileView");if(_pv47)_pv47.classList.remove("show")}
   $("videoBtn").style.display=inRoom?"flex":"none";
   $("chatSearchBtn").style.display=inRoom?"flex":"none";
   if(!inRoom){closeChatSearch();cancelReply()}
@@ -2185,6 +2185,7 @@ function paintPeerUserLine(){
   else{el.style.display="none";el.textContent=""}
 }
 function showChatList(){
+  closeUserProfile();
   currentRoom=null;currentRoomName="";currentPeerName="";currentPeerKey="";currentPeerId="";roomWallKnown=false;roomWallDocId="";myWall=null;applyWallpaper();
   $("chatTitle").textContent="Moontalk";$("members").textContent="Chats";paintPeerUserLine();
   setHeaderDp();refreshAdminProfile();
@@ -2192,6 +2193,7 @@ function showChatList(){
   if(isAdmin)loadChatList();else renderChatList();
 }
 function openRoom(ownerName,focus,ownerKey){
+  closeUserProfile();window.__mtRoomOpenedAt=Date.now();
   noteActivity();currentPeerName=isAdmin?ownerName:"";currentPeerKey=isAdmin?(ownerKey||userKey(ownerName)):"";
   var _oa=currentPeerKey?accountByKey[currentPeerKey]:null;
   currentPeerId=_oa?normUserId(_oa.userId||""):"";
@@ -2206,6 +2208,7 @@ function openRoom(ownerName,focus,ownerKey){
   if(focus!==false&&window.innerWidth>768)$("textBox").focus();
 }
 function openDm(peerName,peerId,focus,peerKey){
+  closeUserProfile();window.__mtRoomOpenedAt=Date.now();
   noteActivity();
   var _pa=(peerKey&&accountByKey[peerKey])||(peerId&&accountById[normUserId(peerId)])||null;
   currentPeerName=(_pa&&_pa.userName)||peerName;
@@ -2321,7 +2324,7 @@ function unreadForRoom(room){
   });
   return n;
 }
-function makeChatRow(name,dp,last,unread,online,badge,onclick,prof){
+function makeChatRow(name,dp,last,unread,online,badge,onclick){
   var row=document.createElement("button");row.type="button";row.className="chatRow"+(online?" online":"");
   var av=document.createElement("div");av.className="cav";
   av.innerHTML=dpHtml(dp,name)+(badge?adminBadge():"")+'<span class="odot"></span>';
@@ -2343,7 +2346,7 @@ function renderUserChatList(){
   var rows=$("chatRows");rows.innerHTML="";
   var items=[];
   var ai=adminInfo();
-  items.push({name:"Admin",dp:ai.dp,last:lastMsgFor(roomIdFor(myName)),unread:unreadForUser(),online:ai.online,badge:true,prof:{admin:true,dp:ai.dp},open:function(){openRoom(myName)}});
+  items.push({name:"Admin",dp:ai.dp,last:lastMsgFor(roomIdFor(myName)),unread:unreadForUser(),online:ai.online,badge:true,open:function(){openRoom(myName)}});
   /* user-user: message pannavanga mattum list-la */
   var dmRooms={};
   allMsgs.forEach(function(m){
@@ -2366,7 +2369,7 @@ function renderUserChatList(){
     if(_acc&&_acc.userId)d.peerId=normUserId(_acc.userId);
     var pr=prefsByName[d.peerKey],dp=pr?(pr.dp||""):"";
     if(!dp){var f="";allMsgs.forEach(function(m){if(m&&m.dp&&(m.senderKey||userKey(m.name||""))===d.peerKey)f=m.dp});dp=f}
-    items.push({name:peerName,dp:dp,last:d.last,unread:unreadForRoom(room),online:isOnlineName(d.peerKey),badge:false,prof:{key:d.peerKey,name:peerName,dp:dp,userId:d.peerId},
+    items.push({name:peerName,dp:dp,last:d.last,unread:unreadForRoom(room),online:isOnlineName(d.peerKey),badge:false,
       open:(function(pn,pid,pk){return function(){openDm(pn,pid,false,pk)}})(peerName,d.peerId,d.peerKey)});
   });
   items.sort(function(a,b){var ta=a.last?tsMs(a.last.ts):0,tb=b.last?tsMs(b.last.ts):0;if(tb!==ta)return tb-ta;return a.badge?-1:(b.badge?1:0)});
@@ -2374,7 +2377,7 @@ function renderUserChatList(){
   if(!visible.length){
     var e=document.createElement("div");e.id="chatListEmpty";e.textContent="No chats found.";rows.appendChild(e);return;
   }
-  visible.forEach(function(u){rows.appendChild(makeChatRow(u.name,u.dp,u.last,u.unread,u.online,u.badge,u.open,u.prof))});
+  visible.forEach(function(u){rows.appendChild(makeChatRow(u.name,u.dp,u.last,u.unread,u.online,u.badge,u.open))});
   var note=document.createElement("div");note.className="ulNote";
   note.innerHTML="Tap the chat button to search a User ID.<br>Only people you message will appear here.";
   rows.appendChild(note);
@@ -2633,6 +2636,8 @@ function profileData(o){
   return {name:name,dp:dp,userId:uid,bio:bio,status:status,admin:!!(acc&&acc.isAdmin),key:key};
 }
 function openUserProfile(o){
+  if(!entered||!currentRoom)return; /* v47: profile chat page-la mattum, chat list-la eppovum illa */
+  if(Date.now()-(window.__mtRoomOpenedAt||0)<900)return; /* list tap ghost-click bubble/header name mela padama */
   var d=profileData(o);pvCurrent=d;
   var wrap=$("pvDpWrap");
   $("pvDp").innerHTML=dpHtml(d.dp,d.name);
@@ -4687,7 +4692,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=47").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
