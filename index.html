@@ -824,6 +824,22 @@ body.userListMode .alChips{display:none}
 #myDp[data-other="1"],.row .av,.chatRow .cav{cursor:pointer}
 .onlineDotLbl{display:inline-block;width:9px;height:9px;border-radius:50%;background:#00c853;margin-right:2px;flex:none}
 .onlineDotLbl.off{background:#8696a0}
+
+.pwMask{-webkit-text-security:disc!important;text-security:disc}
+.pwMask.pwShow{-webkit-text-security:none!important;text-security:none}
+#dpCrop{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:18px}
+#dpCrop.show{display:flex}
+#dpCropCard{background:rgba(6,32,48,.96);border:1px solid rgba(255,255,255,.22);border-radius:24px;padding:18px;width:min(380px,100%);color:#fff;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#dpCropCard h3{font-size:17px;margin-bottom:4px}
+#dpCropCard p{font-size:13px;color:rgba(255,255,255,.68);margin-bottom:14px}
+#dpCropStage{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:0 auto;border-radius:50%;overflow:hidden;background:#000;touch-action:none;cursor:grab;box-shadow:0 0 0 3px rgba(45,212,191,.75)}
+#dpCropStage:active{cursor:grabbing}
+#dpCropImg{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#dpCropZoom{width:100%;margin:16px 0 4px;accent-color:#2dd4bf}
+.dpCropBtns{display:flex;gap:10px;margin-top:12px}
+.dpCropBtns button{flex:1;border:none;border-radius:999px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+#dpCropCancel{background:rgba(255,255,255,.14);color:#fff}
+#dpCropSave{background:linear-gradient(135deg,#14b8a6,#f97316);color:#fff}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -875,10 +891,10 @@ body.userListMode .alChips{display:none}
     <div id="adminHead"><div class="lock"><svg class="icn"><use href="#i-lock"/></svg></div><h2>Admin</h2><p>Enter admin password</p></div>
     <div id="savedName"><div class="snMid"><div class="snLbl">WELCOME BACK</div><div class="snName" id="savedNameText"></div></div></div>
     <div class="fld" id="nameFld"><label>Your name</label><div class="in"><input id="nameInput" placeholder="Name" maxlength="30" autocomplete="off"></div></div>
-    <div class="fld" id="passFld"><label id="passLabel">Create password</label><div class="in"><input id="passInput" type="password" placeholder="Password" autocomplete="off"><button id="eye" type="button"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
-    <div class="fld" id="confirmFld"><label>Confirm password</label><div class="in"><input id="confirmInput" type="password" placeholder="Password again" autocomplete="off"></div></div>
+    <div class="fld" id="passFld"><label id="passLabel">Create password</label><div class="in"><input id="passInput" type="text" class="pwMask" name="mt-passInput" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Password" autocomplete="off"><button id="eye" type="button"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
+    <div class="fld" id="confirmFld"><label>Confirm password</label><div class="in"><input id="confirmInput" type="text" class="pwMask" name="mt-confirmInput" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Password again" autocomplete="off"></div></div>
     <div class="gateHint" id="gateHint">Your name must be unique. After creating, your private chat opens — only you and the admin can see it.</div>
-    <div class="fld" id="adminPassFld" style="display:none"><label>Admin password</label><div class="in"><input id="adminPassInput" type="password" placeholder="Password" autocomplete="off"><button id="adminEye" type="button" style="background:none;border:none;cursor:pointer;color:#8696a0;display:flex;padding:4px"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
+    <div class="fld" id="adminPassFld" style="display:none"><label>Admin password</label><div class="in"><input id="adminPassInput" type="text" class="pwMask" name="mt-adminPassInput" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Password" autocomplete="off"><button id="adminEye" type="button" style="background:none;border:none;cursor:pointer;color:#8696a0;display:flex;padding:4px"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
     <div id="err">Wrong password</div>
     <div id="adErr"></div>
     <button id="createBtn" type="button">Create account</button>
@@ -1070,13 +1086,14 @@ body.userListMode .alChips{display:none}
 <div id="changePassPanel"><div id="changePassCard">
 <h3><svg class="icn"><use href="#i-key"/></svg>Change password<button id="changePassClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
 <p>Enter your current password, then your new password. Your name cannot be changed.</p>
-<div class="fld"><label>Current password</label><div class="in"><input id="cpCurrent" type="password" placeholder="Current password" autocomplete="off"></div></div>
-<div class="fld"><label>New password</label><div class="in"><input id="cpNew" type="password" placeholder="New password" autocomplete="off"></div></div>
-<div class="fld"><label>Confirm new password</label><div class="in"><input id="cpConfirm" type="password" placeholder="New password again" autocomplete="off"></div></div>
+<div class="fld"><label>Current password</label><div class="in"><input id="cpCurrent" type="text" class="pwMask" name="mt-cpCurrent" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Current password" autocomplete="off"></div></div>
+<div class="fld"><label>New password</label><div class="in"><input id="cpNew" type="text" class="pwMask" name="mt-cpNew" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="New password" autocomplete="off"></div></div>
+<div class="fld"><label>Confirm new password</label><div class="in"><input id="cpConfirm" type="text" class="pwMask" name="mt-cpConfirm" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="New password again" autocomplete="off"></div></div>
 <div id="cpErr"></div>
 <button class="bigBtn" id="cpSaveBtn" type="button">Change password</button>
 </div></div>
 <div id="installBar"><img src="icon-192.png" alt=""><div class="ibMid"><b>Install Moontalk</b><span id="installText">Opens like an app</span></div><button id="installBtn" type="button">Install</button><button id="installClose" type="button" title="Close">✕</button></div>
+<div id="dpCrop"><div id="dpCropCard"><h3>Adjust profile photo</h3><p>Drag to move · slide or pinch to zoom</p><div id="dpCropStage"><img id="dpCropImg" alt=""></div><input id="dpCropZoom" type="range" min="1" max="3" step="0.01" value="1"><div class="dpCropBtns"><button id="dpCropCancel" type="button">Cancel</button><button id="dpCropSave" type="button">Save DP</button></div></div></div>
 <div id="toast"></div>
 <script>
 var FB_CONFIG={apiKey:"AIzaSyAImvsJ1C6b3QKL544QnwqFHArk6TsKtHg",authDomain:"uv-studio-gifts.firebaseapp.com",projectId:"uv-studio-gifts",messagingSenderId:"267887543173",appId:"1:267887543173:web:ec429ddc7cb66cda75faec",measurementId:"G-LJETQ24XY4"};
@@ -1403,7 +1420,7 @@ $("toSignupBtn").onclick=function(){
   pendingDp=false;myDp="";showGate("signup");setDpUI();
   setTimeout(function(){$("nameInput").focus()},50);
 };
-$("adminEye").onclick=function(){var p=$("adminPassInput"),show=p.type==="password";p.type=show?"text":"password";$("adminEye").innerHTML=icon(show?"eyeoff":"eye")};
+$("adminEye").onclick=function(){var p=$("adminPassInput"),show=!p.classList.contains("pwShow");p.classList.toggle("pwShow",show);$("adminEye").innerHTML=icon(show?"eyeoff":"eye")};
 $("adminOpenBtn").onclick=function(){
   var p=$("adminPassInput").value;
   if(p!==ADMIN_PASS){var e=$("adErr");e.textContent="Wrong admin password";e.style.display="block";var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");return}
@@ -1454,17 +1471,69 @@ $("nameInput").addEventListener("change",function(){
   var pr=loadLocalPrefs(n);myDp=pr?(pr.dp||""):"";setDpUI()});
 $("dpWrap").onclick=function(){$("dpInput").click()};
 $("myDp").onclick=function(){var el=$("myDp");if(el.dataset.other){openDpViewer(el.dataset.dp||"",el.dataset.dpName||"DP");return}$("dpInput").click()};
-$("dpInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if(!f)return;
-  var url=URL.createObjectURL(f),img=new Image();
-  img.onload=function(){var s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement("canvas");c.width=c.height=160;
-    c.getContext("2d").drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,160,160);
-    myDp=c.toDataURL("image/jpeg",0.8);URL.revokeObjectURL(url);
-    if(entered){persistPrefs()}else{pendingDp=true;
-      var gn=($("nameInput").value||myName||"").trim();
-      if(gn)saveSavedDp(gn,myDp,Date.now())}
-    setDpUI();toast("Profile photo updated")};
-  img.src=url};
-$("eye").onclick=function(){var p=$("passInput"),show=p.type==="password";p.type=show?"text":"password";$("confirmInput").type=p.type;$("eye").innerHTML=icon(show?"eyeoff":"eye")};
+var dpCropState=null;
+function dpCropPaint(){
+  var st=dpCropState;if(!st)return;
+  var stage=$("dpCropStage"),size=stage.clientWidth;
+  var base=Math.max(size/st.img.naturalWidth,size/st.img.naturalHeight);
+  var w=st.img.naturalWidth*base*st.zoom,h=st.img.naturalHeight*base*st.zoom;
+  st.x=Math.min(0,Math.max(size-w,st.x));st.y=Math.min(0,Math.max(size-h,st.y));
+  var im=$("dpCropImg");im.style.width=w+"px";im.style.height=h+"px";
+  im.style.transform="translate("+st.x+"px,"+st.y+"px)";
+}
+function openDpCrop(file){
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){
+    $("dpCrop").classList.add("show");
+    var size=$("dpCropStage").clientWidth;
+    var base=Math.max(size/img.naturalWidth,size/img.naturalHeight);
+    dpCropState={img:img,url:url,zoom:1,x:(size-img.naturalWidth*base)/2,y:(size-img.naturalHeight*base)/2};
+    $("dpCropImg").src=url;$("dpCropZoom").value=1;
+    requestAnimationFrame(dpCropPaint);
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);toast("Could not open that photo")};
+  img.src=url;
+}
+function closeDpCrop(){if(dpCropState)URL.revokeObjectURL(dpCropState.url);dpCropState=null;$("dpCrop").classList.remove("show")}
+$("dpCropCancel").onclick=closeDpCrop;
+$("dpCropZoom").addEventListener("input",function(){
+  var st=dpCropState;if(!st)return;
+  var size=$("dpCropStage").clientWidth,old=st.zoom,nz=parseFloat(this.value)||1;
+  st.x=size/2-(size/2-st.x)*(nz/old);st.y=size/2-(size/2-st.y)*(nz/old);st.zoom=nz;dpCropPaint();
+});
+(function(){
+  var stage=$("dpCropStage"),drag=null,pinch=0;
+  stage.addEventListener("pointerdown",function(e){stage.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY}});
+  stage.addEventListener("pointermove",function(e){
+    var st=dpCropState;if(!st||!drag)return;
+    st.x+=e.clientX-drag.x;st.y+=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};dpCropPaint();
+  });
+  stage.addEventListener("pointerup",function(){drag=null});
+  stage.addEventListener("pointercancel",function(){drag=null});
+  stage.addEventListener("wheel",function(e){e.preventDefault();var z=$("dpCropZoom");z.value=Math.min(3,Math.max(1,parseFloat(z.value)+(e.deltaY<0?0.08:-0.08)));z.dispatchEvent(new Event("input"))},{passive:false});
+  stage.addEventListener("touchmove",function(e){
+    if(e.touches.length!==2||!dpCropState)return;e.preventDefault();
+    var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    if(pinch){var z=$("dpCropZoom");z.value=Math.min(3,Math.max(1,parseFloat(z.value)*d/pinch));z.dispatchEvent(new Event("input"))}
+    pinch=d;
+  },{passive:false});
+  stage.addEventListener("touchend",function(){pinch=0});
+})();
+$("dpCropSave").onclick=function(){
+  var st=dpCropState;if(!st)return;
+  var size=$("dpCropStage").clientWidth;
+  var base=Math.max(size/st.img.naturalWidth,size/st.img.naturalHeight)*st.zoom;
+  var c=document.createElement("canvas");c.width=c.height=320;
+  c.getContext("2d").drawImage(st.img,-st.x/base,-st.y/base,size/base,size/base,0,0,320,320);
+  myDp=c.toDataURL("image/jpeg",0.85);
+  closeDpCrop();
+  if(entered){persistPrefs()}else{pendingDp=true;
+    var gn=($("nameInput").value||myName||"").trim();
+    if(gn)saveSavedDp(gn,myDp,Date.now())}
+  setDpUI();toast("Profile photo updated");
+};
+$("dpInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if(f)openDpCrop(f)};
+$("eye").onclick=function(){var p=$("passInput"),show=!p.classList.contains("pwShow");p.classList.toggle("pwShow",show);$("confirmInput").classList.toggle("pwShow",show);$("eye").innerHTML=icon(show?"eyeoff":"eye")};
 function wrongPass(){$("err").style.display="block";var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
 function enterChat(n,admin){
   myName=n;if(admin)clearAdminRemembered();else rememberUserName(myName);
@@ -1866,16 +1935,49 @@ var deletedForMe=new Set();
 try{JSON.parse(localStorage.getItem("uvChatDeletedForMe")||"[]").forEach(function(x){deletedForMe.add(x)})}catch(e){}
 function saveDeletedForMe(){try{localStorage.setItem("uvChatDeletedForMe",JSON.stringify(Array.from(deletedForMe).slice(-1000)))}catch(e){}}
 function b64ToBlobUrl(b64,mime){var bin=atob(b64),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([bytes],{type:mime||"application/octet-stream"}))}
+function gifLoopBytes(bytes){
+  try{
+    if(bytes.length<14||bytes[0]!==0x47||bytes[1]!==0x49||bytes[2]!==0x46)return bytes;
+    var tag="NETSCAPE2.0";
+    for(var i=0;i+19<bytes.length;i++){
+      if(bytes[i]===0x21&&bytes[i+1]===0xFF&&bytes[i+2]===0x0B){
+        var ok=true;for(var k=0;k<11;k++)if(bytes[i+3+k]!==tag.charCodeAt(k)){ok=false;break}
+        if(ok&&bytes[i+14]===3&&bytes[i+15]===1){bytes[i+16]=0;bytes[i+17]=0;return bytes}
+      }
+    }
+    var packed=bytes[10],pos=13;
+    if(packed&0x80)pos+=3*Math.pow(2,(packed&7)+1);
+    var ext=[0x21,0xFF,0x0B];for(var j=0;j<11;j++)ext.push(tag.charCodeAt(j));ext.push(3,1,0,0,0);
+    var out=new Uint8Array(bytes.length+ext.length);
+    out.set(bytes.subarray(0,pos),0);out.set(ext,pos);out.set(bytes.subarray(pos),pos+ext.length);
+    return out;
+  }catch(e){return bytes}
+}
+function b64ToBytes(b64){var bin=atob(b64),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes}
+function bytesToB64(bytes){var out="";for(var i=0;i<bytes.length;i+=32768)out+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));return btoa(out)}
+function gifLoopB64(b64){try{return bytesToB64(gifLoopBytes(b64ToBytes(b64)))}catch(e){return b64}}
+async function patchRemoteGif(id,url){
+  try{
+    var r=await fetch(url);if(!r.ok)return;
+    var buf=new Uint8Array(await r.arrayBuffer());
+    if(buf.length<6||buf[0]!==0x47||buf[1]!==0x49||buf[2]!==0x46)return;
+    var blobUrl=URL.createObjectURL(new Blob([gifLoopBytes(buf)],{type:"image/gif"}));
+    var st=mediaState.get(id);if(!st)return;
+    st.url=blobUrl;st.mime="image/gif";
+    var slot=document.querySelector('[data-media="'+id+'"]');if(slot)fillMedia(slot,st);
+  }catch(e){}
+}
 function tryAssemble(id){var st=mediaState.get(id);if(!st||st.url)return;var parts=mediaParts.get(id);if(!parts||parts.size<st.total)return;
   var b64="";for(var i=0;i<st.total;i++)b64+=parts.get(i);
+  if(st.mime==="image/gif")b64=gifLoopB64(b64);
   st.url=b64ToBlobUrl(b64,st.mime);
   var slot=document.querySelector('[data-media="'+id+'"]');if(slot)fillMedia(slot,st)}
 var mediaFetchBusy=new Set(),mediaFetchAt=new Map();
-async function ensureMediaParts(id){
+async function ensureMediaParts(id,force){
   var st=mediaState.get(id);if(!st||st.url)return;
   var parts=mediaParts.get(id);if(parts&&parts.size>=st.total){tryAssemble(id);return}
   if(mediaFetchBusy.has(id))return;
-  if(Date.now()-(mediaFetchAt.get(id)||0)<8000)return;
+  if(!force&&Date.now()-(mediaFetchAt.get(id)||0)<8000)return;
   mediaFetchBusy.add(id);mediaFetchAt.set(id,Date.now());
   try{
     await ensureDb();
@@ -1887,8 +1989,13 @@ async function ensureMediaParts(id){
   mediaFetchBusy.delete(id);
 }
 window.addEventListener("online",function(){
-  document.querySelectorAll("[data-media]").forEach(function(slot){ensureMediaParts(slot.dataset.media)});
+  document.querySelectorAll("[data-media]").forEach(function(slot){ensureMediaParts(slot.dataset.media,true)});
 });
+setInterval(function(){
+  document.querySelectorAll("[data-media] .waiting").forEach(function(w){
+    var slot=w.parentElement;if(slot&&slot.dataset.media)ensureMediaParts(slot.dataset.media,true);
+  });
+},6000);
 function fmtDur(sec){if(!isFinite(sec)||sec<0)sec=0;sec=Math.round(sec);return Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2)}
 var vnCtx=null;
 function buildVoiceNote(slot,st){
@@ -2150,6 +2257,7 @@ function renderMessage(id,m){
     if(m.kind==="gif-url"&&m.url){
       mediaState.set(id,{total:1,mime:"image/gif",url:m.url});
       fillMedia(slot,mediaState.get(id));
+      patchRemoteGif(id,m.url);
       if(m.provider){var pl=document.createElement("span");pl.className="gifLbl";pl.textContent="GIF · "+m.provider;b.appendChild(pl)}
     }else{
       var _prev=mediaState.get(id);
@@ -2652,14 +2760,33 @@ function compressImage(file){return new Promise(function(res,rej){var url=URL.cr
   img.onerror=rej;img.src=url})}
 async function sendMediaB64(kind,mime,b64,room){
   room=room||currentRoom;
+  if(mime==="image/gif")b64=gifLoopB64(b64);
   var total=Math.max(1,Math.ceil(b64.length/CHUNK));
-  var mo={kind:kind,mime:mime,chunks:total,room:room};if(replyTarget)mo.replyTo=replyTarget;var ref=await postDoc(mo);cancelReply();
-  /* sender side instant preview + back/re-enter safe: local parts + url ready */
+  await ensureDb();
+  var ref=FB.doc(msgsCol);
+  var mo={kind:kind,mime:mime,chunks:total,room:room,name:myName,uid:myUid,fromAdmin:!!isAdmin,senderKey:userKey(myName),ts:FB.serverTimestamp(),clientTs:Date.now()};
+  if(myDp)mo.dp=myDp;
+  if(replyTarget)mo.replyTo=replyTarget;
+  cancelReply();
+  /* sender instant preview; local message renders even before server ack */
   if(!mediaParts.has(ref.id))mediaParts.set(ref.id,new Map());
   for(var j=0;j<total;j++)mediaParts.get(ref.id).set(j,b64.slice(j*CHUNK,(j+1)*CHUNK));
   mediaState.set(ref.id,{total:total,mime:mime,url:b64ToBlobUrl(b64,mime)});
+  var localMsg=Object.assign({},mo,{ts:Date.now()});delete localMsg.clientTs;
+  allMsgs.set(ref.id,localMsg);
+  if(room===currentRoom)renderMessage(ref.id,localMsg);
   var _slot=document.querySelector('[data-media="'+ref.id+'"]');if(_slot)fillMedia(_slot,mediaState.get(ref.id));
-  for(var i=0;i<total;i++)await FB.addDoc(msgsCol,{kind:"part",partOf:ref.id,idx:i,data:b64.slice(i*CHUNK,(i+1)*CHUNK),room:room,ts:FB.serverTimestamp()});
+  /* Queue parts FIRST, header last, all into Firestore offline persistence
+     without awaiting server acks — leaving/closing the app or going offline
+     no longer strands a header with missing parts ("Loading media"). */
+  var writes=[];
+  for(var i=0;i<total;i++){
+    writes.push(FB.setDoc(FB.doc(msgsCol),{kind:"part",partOf:ref.id,idx:i,data:b64.slice(i*CHUNK,(i+1)*CHUNK),room:room,ts:FB.serverTimestamp()}));
+  }
+  writes.push(FB.setDoc(ref,mo));
+  Promise.all(writes).catch(function(){toast("Send failed — check your internet connection and try again.")});
+  triggerPush();
+  return ref;
 }
 async function handleFile(file,room){
   if(!file)return;
