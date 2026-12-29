@@ -817,6 +817,13 @@ body.userListMode .alChips{display:none}
 #remoteWrap.swapped #callStatus{background:rgba(0,0,0,.55);padding:5px 12px;border-radius:999px}
 @media (max-height:500px){#localWrap{width:76px}#remoteWrap.swapped #remoteGrid{width:76px}}
 #procVideoHidden{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
+
+/* v32 corrections: 1:1 photo thumb, DP view */
+.bubble.media .mediaWrap.isPhoto img{width:min(250px,62vw);aspect-ratio:1/1;object-fit:cover}
+.bubble.media .waiting{width:min(250px,62vw);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;gap:8px}
+#myDp[data-other="1"],.row .av,.chatRow .cav{cursor:pointer}
+.onlineDotLbl{display:inline-block;width:9px;height:9px;border-radius:50%;background:#00c853;margin-right:2px;flex:none}
+.onlineDotLbl.off{background:#8696a0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -891,7 +898,7 @@ body.userListMode .alChips{display:none}
     <button class="ic" id="chatSearchBtn" type="button" title="Search in chat"><svg class="icn"><use href="#i-search"/></svg></button>
     <button class="ic" id="videoBtn" type="button" title="Video call"><svg class="icn"><use href="#i-video"/></svg></button><button class="ic" id="voiceBtn" type="button" title="Voice call"><svg class="icn"><use href="#i-phone"/></svg></button>
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
-    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="changePassMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-key"/></svg>Change password</button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notifications</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
+    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="changePassMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-key"/></svg>Change password</button><button id="onlineToggleBtn" type="button" style="display:none"><span class="onlineDotLbl" id="onlineDotLbl"></span><span id="onlineToggleLbl">Online: On</span></button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notifications</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
   </header>
   <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Search in this chat" autocomplete="off" maxlength="60"><span id="chatSearchCount"></span><button class="csBtn" id="chatSearchPrev" type="button" title="Previous">↑</button><button class="csBtn" id="chatSearchNext" type="button" title="Next">↓</button><button class="csBtn" id="chatSearchClose" type="button" title="Close search">✕</button></div>
   <div id="chatList">
@@ -913,7 +920,7 @@ body.userListMode .alChips{display:none}
       <button class="alItem" id="alSetBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>Settings<svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="alSub2" id="alSetSub">
         <button class="alItem" id="alCreateBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M18.5 5v6M15.5 8h6"/></svg>Create user</button>
-        <button class="alItem" id="alNotifyBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Notifications</button><button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install app</button><button class="alItem" id="alUsersBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></svg>Users</button><button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
+        <button class="alItem" id="alOnlineBtn" type="button" style="display:none"><span class="onlineDotLbl" id="alOnlineDot"></span><span id="alOnlineLbl">Online: On</span></button><button class="alItem" id="alNotifyBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Notifications</button><button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install app</button><button class="alItem" id="alUsersBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></svg>Users</button><button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
       </div>
       <button class="alItem alDanger" id="alLogOffBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log off</button>
       <div class="alFoot" id="alFoot">Admin options only — users will not see this menu.</div>
@@ -1078,7 +1085,9 @@ async function ensureDb(){
   if(db)return;
   var appMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
   FB=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-  db=FB.getFirestore(appMod.initializeApp(FB_CONFIG));
+  var _app=appMod.initializeApp(FB_CONFIG);
+  try{db=FB.initializeFirestore(_app,{localCache:FB.persistentLocalCache({tabManager:FB.persistentMultipleTabManager()})})}
+  catch(e){db=FB.getFirestore(_app)}
   msgsCol=FB.collection(db,"chats","openroom","messages");
 }
 var CHAT_PASS="uv1234";
@@ -1237,7 +1246,7 @@ function roomIdFor(name){return "user:"+userKey(name)}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
 function icon(n){return '<svg class="icn"><use href="#i-'+n+'"/></svg>'}
 function nameColor(n){var h=0;n=n||"?";for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return "hsl("+h+",70%,68%)"}
-function fmtTime(ts){if(!ts)return"";var d=ts.toDate?ts.toDate():new Date(ts);return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function fmtTime(ts){if(!ts)return"";var d=ts.toDate?ts.toDate():new Date(ts);return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true})}
 function nearBottom(){var m=$("msgs");return m.scrollHeight-m.scrollTop-m.clientHeight<180}
 function scrollDown(){$("msgs").scrollTop=$("msgs").scrollHeight}
 function dpHtml(dp,name){return dp?'<img src="'+dp+'">':((name||"?").trim().charAt(0).toUpperCase())}
@@ -1272,15 +1281,15 @@ function setHeaderDp(){
   if(entered&&currentRoom&&!isAdmin){
     var ai=(typeof adminInfo==="function")?adminInfo():{dp:"",name:"Admin"};
     el.innerHTML=dpHtml(ai.dp,"Admin")+adminBadge();
-    el.title="Admin";el.dataset.other="1";el.style.cursor="default";
+    el.title="View Admin DP";el.dataset.other="1";el.dataset.dp=ai.dp||"";el.dataset.dpName="Admin";el.style.cursor="pointer";
   }else if(entered&&currentRoom&&isAdmin&&currentRoomName&&userKey(currentRoomName)!==userKey(myName)){
     var pr=prefsByName[userKey(currentRoomName)],dp=pr?(pr.dp||""):"";
     if(!dp){var found="";allMsgs.forEach(function(m){if(m&&m.dp&&m.senderKey===userKey(currentRoomName))found=m.dp});dp=found}
     el.innerHTML=dpHtml(dp,currentRoomName);
-    el.title=currentRoomName;el.dataset.other="1";el.style.cursor="default";
+    el.title="View "+currentRoomName+" DP";el.dataset.other="1";el.dataset.dp=dp||"";el.dataset.dpName=currentRoomName;el.style.cursor="pointer";
   }else{
     el.innerHTML=dpHtml(myDp,myName)+(isAdmin?adminBadge():"");
-    el.title="DP";delete el.dataset.other;el.style.cursor="pointer";
+    el.title="DP";delete el.dataset.other;delete el.dataset.dp;delete el.dataset.dpName;el.style.cursor="pointer";
   }
 }
 function setDpUI(){var gn=entered?myName:(($("nameInput")&&$("nameInput").value.trim())||myName);$("dpImg").innerHTML=dpHtml(myDp,gn);setHeaderDp();if(typeof refreshAdminProfile==="function")refreshAdminProfile();refreshBubbleDps()}
@@ -1337,6 +1346,9 @@ function setAdminUI(){
   $("gifKeysMenuBtn").style.display="none";
   $("changePassMenuBtn").style.display=(!isAdmin&&myAccountId)?"flex":"none";
   if(isAdmin)$("installMenuBtn").style.display="none";
+  var _ot=$("onlineToggleBtn");if(_ot)_ot.style.display=isAdmin?"flex":"none";
+  var _ao=$("alOnlineBtn");if(_ao)_ao.style.display=isAdmin?"flex":"none";
+  if(typeof paintOnlineToggle==="function")paintOnlineToggle();
   if(!isAdmin){$("adminMenu").classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
   if(isAdmin&&!myAccountId)$("changePassPanel").classList.remove("show");
   var tb=$("turnAdminBox");if(tb)tb.style.display=isAdmin?"block":"none";var pb=$("pushAdminBox");if(pb)pb.style.display=isAdmin?"block":"none";var pi=$("pushRelayUrl");if(pi)pi.value=pushRelayUrl;
@@ -1441,7 +1453,7 @@ $("nameInput").addEventListener("change",function(){
   var n=$("nameInput").value.trim();if(!n)return;
   var pr=loadLocalPrefs(n);myDp=pr?(pr.dp||""):"";setDpUI()});
 $("dpWrap").onclick=function(){$("dpInput").click()};
-$("myDp").onclick=function(){if($("myDp").dataset.other)return;$("dpInput").click()};
+$("myDp").onclick=function(){var el=$("myDp");if(el.dataset.other){openDpViewer(el.dataset.dp||"",el.dataset.dpName||"DP");return}$("dpInput").click()};
 $("dpInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if(!f)return;
   var url=URL.createObjectURL(f),img=new Image();
   img.onload=function(){var s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement("canvas");c.width=c.height=160;
@@ -1512,16 +1524,41 @@ $("nameInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("pass
 
 /* ---------- online / offline presence + log off ---------- */
 function presenceDocId(){return "presence-"+userKey(myName).replace(/[^a-z0-9]+/g,"-")}
-async function sendPresence(online){
+var adminOnlinePref=true,adminOfflineAt=0,lastPresenceOnline=null;
+try{adminOnlinePref=localStorage.getItem("moontalkAdminOnline")!=="0";adminOfflineAt=+localStorage.getItem("moontalkAdminOfflineAt")||0}catch(e){}
+function adminHidden(){return !!(isAdmin&&!adminOnlinePref)}
+function paintOnlineToggle(){
+  var lbl=adminOnlinePref===false?"Online: Off":"Online: On";
+  var a=$("onlineToggleLbl");if(a)a.textContent=lbl;
+  var b=$("alOnlineLbl");if(b)b.textContent=lbl;
+  var d1=$("onlineDotLbl");if(d1)d1.classList.toggle("off",adminOnlinePref===false);
+  var d2=$("alOnlineDot");if(d2)d2.classList.toggle("off",adminOnlinePref===false);
+  var dot=document.querySelector(".alDpWrap .alDot");if(dot)dot.style.display=(isAdmin&&!adminOnlinePref)?"none":"";
+}
+async function sendPresence(online,force){
   if(!myName)return;
+  var eff=!!online&&!adminHidden();
+  if(adminHidden()&&online&&!force&&lastPresenceOnline===false)return;
+  lastPresenceOnline=eff;
   try{
     await ensureDb();
     await FB.setDoc(FB.doc(msgsCol,presenceDocId()),{
       kind:"user-presence",nameLower:userKey(myName),userName:myName,uid:myUid,
-      isAdmin:!!isAdmin,online:!!online,lastSeen:Date.now(),typingRoom:(online&&typingState)?currentRoom:"",typingAt:(online&&typingState)?Date.now():0,ts:FB.serverTimestamp()
+      isAdmin:!!isAdmin,online:eff,lastSeen:adminHidden()?(adminOfflineAt||Date.now()):Date.now(),typingRoom:(eff&&typingState)?currentRoom:"",typingAt:(eff&&typingState)?Date.now():0,ts:FB.serverTimestamp()
     },{merge:true});
   }catch(e){}
 }
+function toggleAdminOnline(){
+  if(!isAdmin)return;
+  adminOnlinePref=!adminOnlinePref;
+  adminOfflineAt=adminOnlinePref?0:Date.now();
+  try{localStorage.setItem("moontalkAdminOnline",adminOnlinePref?"1":"0");localStorage.setItem("moontalkAdminOfflineAt",String(adminOfflineAt))}catch(e){}
+  paintOnlineToggle();refreshAdminProfile();refreshPresenceUI();
+  sendPresence(adminOnlinePref,true);
+  toast(adminOnlinePref?"You are online now":"You appear offline now");
+}
+$("onlineToggleBtn").onclick=function(){$("adminMenu").classList.remove("show");toggleAdminOnline()};
+$("alOnlineBtn").onclick=function(){closeAlDrawer();toggleAdminOnline()};
 function startPresence(){
   stopPresenceTimers();
   sendPresence(true);
@@ -1542,7 +1579,7 @@ function lastSeenText(nameLower){
   if(!pr||!pr.lastSeen)return "Password protected";
   if(isOnlineName(nameLower))return "Online";
   var d=new Date(pr.lastSeen),today=new Date();
-  var time=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  var time=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true});
   if(d.toDateString()===today.toDateString())return "Last seen today at "+time;
   return "Last seen "+d.toLocaleDateString([],{day:"numeric",month:"short"})+" at "+time;
 }
@@ -1683,18 +1720,19 @@ function refreshAdminProfile(chatCount){
   $("alDrawerName").textContent=myName||"Admin";if(isAdmin)$("alDrawerName").insertAdjacentHTML("beforeend",verifiedTick());
   if(isAdmin){
     var c=(typeof chatCount==="number")?chatCount:null;
-    $("alAdminSub").innerHTML="<b>Online</b> · Moontalk Admin"+(c===null?"":" · "+c+(c===1?" chat":" chats"));
+    $("alAdminSub").innerHTML="<b>"+(adminOnlinePref?"Online":"Offline")+"</b> · Moontalk Admin"+(c===null?"":" · "+c+(c===1?" chat":" chats"));
+    paintOnlineToggle();
     $("alDrawerSub").textContent="Moontalk Admin";
     $("alFoot").textContent="Admin options only — users will not see this menu.";
     $("chatListHead").textContent="PRIVATE CHATS";
-    $("alCreateBtn").style.display="";$("alUsersBtn").style.display="";$("alGifBtn").style.display="";
+    $("alCreateBtn").style.display="";$("alUsersBtn").style.display="";$("alGifBtn").style.display="";$("alOnlineBtn").style.display="flex";
     $("alChangePassBtn").style.display="none";
   }else{
     $("alAdminSub").innerHTML="<b>Online</b> · Moontalk";
     $("alDrawerSub").textContent="Moontalk";
     $("alFoot").textContent="Only Admin is shown here. No other users are visible.";
     $("chatListHead").textContent="PRIVATE CHAT";
-    $("alCreateBtn").style.display="none";$("alUsersBtn").style.display="none";$("alGifBtn").style.display="none";
+    $("alCreateBtn").style.display="none";$("alUsersBtn").style.display="none";$("alGifBtn").style.display="none";$("alOnlineBtn").style.display="none";
     $("alChangePassBtn").style.display="";
   }
 }
@@ -1729,6 +1767,7 @@ function renderUserChatList(){
   var row=document.createElement("button");row.type="button";row.className="chatRow"+(ai.online?" online":"");
   var av=document.createElement("div");av.className="cav";
   av.innerHTML=dpHtml(ai.dp,"Admin")+adminBadge()+'<span class="odot"></span>';
+  av.title="View Admin DP";av.onclick=function(e){e.stopPropagation();openDpViewer(ai.dp,"Admin")};
   var mid=document.createElement("div");mid.className="cmid";
   var nm=document.createElement("div");nm.className="cname";
   var nmTxt=document.createElement("span");nmTxt.textContent="Admin";nm.appendChild(nmTxt);nm.insertAdjacentHTML("beforeend",verifiedTick());
@@ -1790,6 +1829,7 @@ function renderChatList(){
     var av=document.createElement("div");av.className="cav";
     var pr=prefsByName[u.nameLower];
     av.innerHTML=dpHtml(pr?pr.dp:"",u.name)+(u.isAdmin?adminBadge():"")+'<span class="odot"></span>';
+    av.title="View DP";av.onclick=function(e){e.stopPropagation();var pp=prefsByName[u.nameLower];openDpViewer(pp?pp.dp:"",u.name)};
     if(isOnlineName(u.nameLower))row.classList.add("online");
     var mid=document.createElement("div");mid.className="cmid";
     var nm=document.createElement("div");nm.className="cname";
@@ -1830,6 +1870,25 @@ function tryAssemble(id){var st=mediaState.get(id);if(!st||st.url)return;var par
   var b64="";for(var i=0;i<st.total;i++)b64+=parts.get(i);
   st.url=b64ToBlobUrl(b64,st.mime);
   var slot=document.querySelector('[data-media="'+id+'"]');if(slot)fillMedia(slot,st)}
+var mediaFetchBusy=new Set(),mediaFetchAt=new Map();
+async function ensureMediaParts(id){
+  var st=mediaState.get(id);if(!st||st.url)return;
+  var parts=mediaParts.get(id);if(parts&&parts.size>=st.total){tryAssemble(id);return}
+  if(mediaFetchBusy.has(id))return;
+  if(Date.now()-(mediaFetchAt.get(id)||0)<8000)return;
+  mediaFetchBusy.add(id);mediaFetchAt.set(id,Date.now());
+  try{
+    await ensureDb();
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("partOf","==",id)));
+    if(!mediaParts.has(id))mediaParts.set(id,new Map());
+    snap.docs.forEach(function(d){var m=d.data();if(typeof m.idx==="number")mediaParts.get(id).set(m.idx,m.data)});
+    tryAssemble(id);
+  }catch(e){}
+  mediaFetchBusy.delete(id);
+}
+window.addEventListener("online",function(){
+  document.querySelectorAll("[data-media]").forEach(function(slot){ensureMediaParts(slot.dataset.media)});
+});
 function fmtDur(sec){if(!isFinite(sec)||sec<0)sec=0;sec=Math.round(sec);return Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2)}
 var vnCtx=null;
 function buildVoiceNote(slot,st){
@@ -1906,10 +1965,20 @@ function saveMedia(id){
   toast("Saving — check your downloads");
 }
 var viewerId=null;
+function openDpViewer(dp,name){
+  viewerId=null;
+  var img=$("viewerImg");
+  if(dp)img.src=dp;
+  else{var ini=((name||"?").trim().charAt(0)||"?").toUpperCase();
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="#2a3942"/><text x="50%" y="54%" font-size="300" font-family="sans-serif" font-weight="700" fill="#aebac1" text-anchor="middle" dominant-baseline="middle">'+ini+'</text></svg>')}
+  $("viewerName").textContent=name||"DP";
+  $("viewerSave").style.display=dp?"":"none";
+  $("viewer").classList.add("show");
+}
 function openViewer(id){
   var st=mediaState.get(id);if(!st||!st.url)return;
   viewerId=id;$("viewerImg").src=st.url;
-  var meta=msgMeta.get(id)||{};$("viewerName").textContent=meta.name||"Photo";
+  var meta=msgMeta.get(id)||{};$("viewerName").textContent=meta.name||"Photo";$("viewerSave").style.display="";
   $("viewer").classList.add("show");
 }
 $("viewerClose").onclick=function(){$("viewer").classList.remove("show");$("viewerImg").removeAttribute("src");viewerId=null};
@@ -1962,7 +2031,7 @@ function fillMedia(slot,st){slot.innerHTML="";var el;
   else if((st.mime||"").indexOf("audio")===0){buildVoiceNote(slot,st);return}
   else{el=document.createElement("img");el.alt="shared image";el.loading="lazy"}
   el.src=st.url;
-  var wrap=document.createElement("div");wrap.className="mediaWrap"+(el.tagName==="VIDEO"?" isVideo":"");
+  var wrap=document.createElement("div");wrap.className="mediaWrap"+(el.tagName==="VIDEO"?" isVideo":(((st.mime||"").indexOf("image")===0&&(st.mime||"")!=="image/gif")?" isPhoto":" isGif"));
   wrap.appendChild(el);
   var mid=slot.dataset.media;
   if(el.tagName==="IMG")el.onclick=function(){openViewer(mid)};
@@ -2052,6 +2121,7 @@ function renderMessage(id,m){
   var row=document.createElement("div");row.className="row "+(mine?"me":"other");row.dataset.mid=id;
   var av=document.createElement("div");av.className="av";
   var _dp=senderDp(m,mine);av.dataset.dpKey=(_dp||"")+"|"+(m.name||"")+"|"+(m.fromAdmin?1:0);av.innerHTML=dpHtml(_dp,m.name)+(m.fromAdmin?adminBadge():"");
+  av.title="View DP";av.onclick=function(e){e.stopPropagation();var mm=allMsgs.get(id)||m;openDpViewer(senderDp(mm,mine),mm.name||"DP")};
   var b=document.createElement("div");
   b.className="bubble"+(m.sticker?" sticker":"")+((m.kind&&m.kind!=="text")?" media":"");
   var nmRow=document.createElement("div");nmRow.className="nmRow";
@@ -2082,10 +2152,15 @@ function renderMessage(id,m){
       fillMedia(slot,mediaState.get(id));
       if(m.provider){var pl=document.createElement("span");pl.className="gifLbl";pl.textContent="GIF · "+m.provider;b.appendChild(pl)}
     }else{
-      slot.innerHTML='<div class="waiting"><div class="spin"></div>Loading media…</div>';
-      mediaState.set(id,{total:m.chunks||1,mime:m.mime||"",url:null});
-      if(!mediaParts.has(id))mediaParts.set(id,new Map());
-      tryAssemble(id);
+      var _prev=mediaState.get(id);
+      if(_prev&&_prev.url){mediaState.set(id,{total:m.chunks||_prev.total||1,mime:m.mime||_prev.mime||"",url:_prev.url});fillMedia(slot,mediaState.get(id))}
+      else{
+        slot.innerHTML='<div class="waiting"><div class="spin"></div>Loading media…</div>';
+        mediaState.set(id,{total:m.chunks||1,mime:m.mime||"",url:null});
+        if(!mediaParts.has(id))mediaParts.set(id,new Map());
+        tryAssemble(id);
+        ensureMediaParts(id);
+      }
     }
   }
   var rr=document.createElement("div");rr.className="reactRow";rr.dataset.react=id;b.appendChild(rr);
@@ -2575,27 +2650,36 @@ function compressImage(file){return new Promise(function(res,rej){var url=URL.cr
     w=Math.round(w*sc);h=Math.round(h*sc);var c=document.createElement("canvas");c.width=w;c.height=h;
     c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.82).split(",")[1])};
   img.onerror=rej;img.src=url})}
-async function sendMediaB64(kind,mime,b64){
+async function sendMediaB64(kind,mime,b64,room){
+  room=room||currentRoom;
   var total=Math.max(1,Math.ceil(b64.length/CHUNK));
-  var mo={kind:kind,mime:mime,chunks:total};if(replyTarget)mo.replyTo=replyTarget;var ref=await postDoc(mo);cancelReply();
-  for(var i=0;i<total;i++)await FB.addDoc(msgsCol,{kind:"part",partOf:ref.id,idx:i,data:b64.slice(i*CHUNK,(i+1)*CHUNK),room:currentRoom,ts:FB.serverTimestamp()});
+  var mo={kind:kind,mime:mime,chunks:total,room:room};if(replyTarget)mo.replyTo=replyTarget;var ref=await postDoc(mo);cancelReply();
+  /* sender side instant preview + back/re-enter safe: local parts + url ready */
+  if(!mediaParts.has(ref.id))mediaParts.set(ref.id,new Map());
+  for(var j=0;j<total;j++)mediaParts.get(ref.id).set(j,b64.slice(j*CHUNK,(j+1)*CHUNK));
+  mediaState.set(ref.id,{total:total,mime:mime,url:b64ToBlobUrl(b64,mime)});
+  var _slot=document.querySelector('[data-media="'+ref.id+'"]');if(_slot)fillMedia(_slot,mediaState.get(ref.id));
+  for(var i=0;i<total;i++)await FB.addDoc(msgsCol,{kind:"part",partOf:ref.id,idx:i,data:b64.slice(i*CHUNK,(i+1)*CHUNK),room:room,ts:FB.serverTimestamp()});
 }
-async function handleFile(file){
+async function handleFile(file,room){
   if(!file)return;
   var type=file.type||"",isGif=type==="image/gif"||/\.gif$/i.test(file.name||""),
       isVideo=type.indexOf("video")===0,isImage=type.indexOf("image")===0;
+  /* pasted GIF sometimes arrives as png type — check real GIF signature */
+  if(!isGif&&isImage){try{var _h=await file.slice(0,6).text();if(_h==="GIF87a"||_h==="GIF89a")isGif=true}catch(e){}}
   if(!isGif&&!isVideo&&!isImage){toast("That file type is not supported.");return}
   if(isVideo&&file.size>MAX_VIDEO){toast("Video is too big — max 12 MB for chat sharing.");return}
   if(isGif&&file.size>MAX_GIF){toast("GIF is too big — max 10 MB.");return}
   toast(isVideo?"Sending video… big files take a few seconds":"Sending…");
-  if(isGif)await sendMediaB64("gif","image/gif",await fileToB64(file));
-  else if(isVideo)await sendMediaB64("video",type,await fileToB64(file));
-  else await sendMediaB64("image","image/jpeg",await compressImage(file));
+  if(isGif)await sendMediaB64("gif","image/gif",await fileToB64(file),room);
+  else if(isVideo)await sendMediaB64("video",type,await fileToB64(file),room);
+  else await sendMediaB64("image","image/jpeg",await compressImage(file),room);
 }
 async function handleFiles(files){
   if(!currentRoom){toast("Open a chat first");return}
+  var room=currentRoom;
   if(sending||!files.length)return;sending=true;$("sendBtn").disabled=true;
-  try{for(var i=0;i<files.length;i++)await handleFile(files[i]);toast("Sent")}
+  try{for(var i=0;i<files.length;i++)await handleFile(files[i],room);toast(navigator.onLine===false?"Saved — will send when online":"Sent")}
   catch(e){toast("Send failed — check your internet connection and try again.")}
   sending=false;$("sendBtn").disabled=false;
 }
@@ -2603,9 +2687,32 @@ $("attachBtn").onclick=function(){$("fileInput").click()};
 $("fileInput").onchange=function(e){var f=[].slice.call(e.target.files);e.target.value="";handleFiles(f)};
 $("camBtn").onclick=function(){$("camInput").click()};
 $("camInput").onchange=function(e){var f=[].slice.call(e.target.files);e.target.value="";handleFiles(f)};
+async function sendPastedGifUrl(url,room){
+  room=room||currentRoom;if(!room){toast("Open a chat first");return}
+  toast("GIF pasted — sending…");
+  try{
+    var r=await fetch(url);if(!r.ok)throw new Error(r.status);
+    var blob=await r.blob();
+    var head=await blob.slice(0,6).text();
+    if(head!=="GIF87a"&&head!=="GIF89a")throw new Error("not gif");
+    if(blob.size>MAX_GIF){toast("GIF is too big — max 10 MB.");return}
+    await sendMediaB64("gif","image/gif",await fileToB64(blob),room);toast("Sent");
+  }catch(e){
+    try{var go={kind:"gif-url",url:url,preview:url,provider:"Pasted GIF",title:"",room:room};if(replyTarget)go.replyTo=replyTarget;await postDoc(go);cancelReply();toast("Sent")}
+    catch(e2){toast("GIF send failed — check your internet connection and try again.")}
+  }
+}
 document.addEventListener("paste",function(e){
   if(!entered)return;
   var cd=e.clipboardData;if(!cd)return;
+  /* copied GIF from web: clipboard often has png first-frame + html/text with real .gif URL */
+  try{
+    var html=cd.getData("text/html")||"",txt=cd.getData("text/plain")||"";
+    var urls=(html+" "+txt).match(/https?:\/\/[^\s"'<>]+/gi)||[];
+    var gifUrl=null;
+    for(var u=0;u<urls.length;u++){var cand=urls[u].replace(/&amp;/g,"&");if(/\.gif(\?|#|$)/i.test(cand)){gifUrl=cand;break}}
+    if(gifUrl&&currentRoom){e.preventDefault();sendPastedGifUrl(gifUrl,currentRoom);return}
+  }catch(err){}
   var files=[];
   if(cd.files&&cd.files.length)files=[].slice.call(cd.files);
   if(!files.length&&cd.items){for(var i=0;i<cd.items.length;i++){if(cd.items[i].kind==="file"){var f=cd.items[i].getAsFile();if(f)files.push(f)}}}
@@ -2928,7 +3035,7 @@ $("recStop").onclick=function(){if(rec&&rec.state==="recording")rec.stop()};
 $("micBtn").onclick=function(){
   if(rec&&rec.state==="recording"){rec.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder){toast("Voice notes are not supported in this browser");return}
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){var recRoom=currentRoom;
     recChunks=[];rec=new MediaRecorder(st);
     rec.ondataavailable=function(e){if(e.data.size)recChunks.push(e.data)};
     rec.onstop=async function(){
@@ -2937,7 +3044,7 @@ $("micBtn").onclick=function(){
       st.getTracks().forEach(function(t){t.stop()});
       $("micBtn").classList.remove("rec");$("micBtn").innerHTML=icon("mic");
       toast("Sending voice note…");
-      try{await sendMediaB64("audio",blob.type,await blobToB64(blob));toast("Voice note sent")}
+      try{await sendMediaB64("audio",blob.type,await blobToB64(blob),recRoom);toast("Voice note sent")}
       catch(e){toast("Could not send the voice note")}
     };
     rec.start();startRecViz(st);$("micBtn").classList.add("rec");$("micBtn").innerHTML=icon("stop");
