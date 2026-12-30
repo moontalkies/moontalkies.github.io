@@ -690,8 +690,8 @@ header .t span{color:rgba(204,251,241,.75)}
 #emptyMsg{color:rgba(255,255,255,.65)}
 .av{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff}
 .bubble{color:#fff;border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
-.row.other .bubble{background:linear-gradient(135deg,rgba(8,32,48,.84),rgba(24,10,38,.84));border:1px solid rgba(255,255,255,.18);border-top-left-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
-.row.me .bubble{background:linear-gradient(135deg,rgba(234,88,12,.9),rgba(219,39,119,.9));border:1px solid rgba(255,255,255,.2);border-top-right-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.row.other .bubble{background:rgba(10,16,22,.82);border:1.5px solid rgba(255,209,102,.75);border-top-left-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.row.me .bubble{background:linear-gradient(135deg,#263238,#455a64);border:1px solid rgba(255,209,102,.35);border-top-right-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
 .bubble.sticker{background:none!important;border:none;box-shadow:none;backdrop-filter:none}
 .bubble.sticker .nmRow{background:rgba(10,24,38,.84);border:1px solid rgba(255,255,255,.18)}
 .meta{color:rgba(255,255,255,.88)}
@@ -962,8 +962,8 @@ body.userListMode #newChatFab{display:grid}
 .row.other .bubble{border-radius:16px;border-top-left-radius:0}
 .row.me .bubble{border-radius:16px;border-top-right-radius:0}
 .row .bubble:not(.sticker)::before{content:"";position:absolute;top:-1px;width:10px;height:18px;pointer-events:none}
-.row.other .bubble:not(.sticker)::before{left:-9px;background:linear-gradient(135deg,rgba(8,32,48,.92),rgba(13,24,44,.92));clip-path:path("M10 0 L10 18 C5.5 14 2.2 7 0 0 Z")}
-.row.me .bubble:not(.sticker)::before{right:-9px;background:linear-gradient(135deg,rgba(234,88,12,.95),rgba(225,55,110,.95));clip-path:path("M0 0 L0 18 C4.5 14 7.8 7 10 0 Z")}
+.row.other .bubble:not(.sticker)::before{left:-9px;background:rgba(10,16,22,.92);clip-path:path("M10 0 L10 18 C5.5 14 2.2 7 0 0 Z")}
+.row.me .bubble:not(.sticker)::before{right:-9px;background:#263238;clip-path:path("M0 0 L0 18 C4.5 14 7.8 7 10 0 Z")}
 .bubble.sticker::before{display:none!important}
 
 /* v54 short icons: ore combined call icon + options, attach menu (camera ulla) */
@@ -1023,8 +1023,8 @@ body.userListMode #newChatFab{display:grid}
 .bubble.bareMedia .mediaSlot.isVideoSlot .metaOverlay{bottom:52px}
 .bubble.bareMedia .reactRow{margin-top:4px}
 .captionBubble{margin-top:5px;max-width:min(250px,62vw);padding:7px 10px 5px;border-radius:16px;font-size:15px;line-height:1.42;word-break:break-word;overflow-wrap:anywhere;box-shadow:0 8px 22px rgba(0,0,0,.28);color:#fff}
-.row.other .captionBubble{background:linear-gradient(135deg,rgba(8,32,48,.88),rgba(24,10,38,.88));border:1px solid rgba(255,255,255,.18);border-top-left-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
-.row.me .captionBubble{background:linear-gradient(135deg,rgba(234,88,12,.92),rgba(219,39,119,.92));border:1px solid rgba(255,255,255,.2);border-top-right-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.row.other .captionBubble{background:rgba(10,16,22,.82);border:1.5px solid rgba(255,209,102,.75);border-top-left-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.row.me .captionBubble{background:linear-gradient(135deg,#263238,#455a64);border:1px solid rgba(255,209,102,.35);border-top-right-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
 .captionBubble .meta{color:rgba(255,255,255,.88)}
 .fileCard{display:flex;align-items:center;gap:11px;width:min(250px,62vw);padding:13px 14px;background:linear-gradient(135deg,rgba(8,32,48,.9),rgba(24,10,38,.9));color:#fff}
 .row.me .fileCard{background:linear-gradient(135deg,rgba(234,88,12,.9),rgba(219,39,119,.9))}
@@ -5284,7 +5284,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=65").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=66").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
