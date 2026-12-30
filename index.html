@@ -5732,6 +5732,8 @@ document.addEventListener("visibilitychange",function(){
   function shown(id){var e=$(id);return !!(e&&e.classList.contains("show"))}
   function hide(id){var e=$(id);if(e)e.classList.remove("show")}
   function handleBack(){
+    var lc=document.getElementById("mtLogoffConfirm");
+    if(lc&&lc.style.display==="flex"){lc.style.display="none";return}
     if(shown("fingerModal")){hide("fingerModal");return}
     if(shown("viewer")){$("viewerClose").click();return}
     if(shown("dpCrop")){closeDpCrop();return}
@@ -5758,8 +5760,26 @@ document.addEventListener("visibilitychange",function(){
       if(switchMode){var sb=$("switchBackBtn");if(sb){sb.click();return}}
     }
     if(entered&&currentRoom){showChatList();return}
+    if(entered){showLogoffConfirm();return}
     var now=Date.now();
     if(now-lastRootToast>2500){lastRootToast=now;toast("You are already on the home screen")}
+  }
+  function showLogoffConfirm(){
+    var m=document.getElementById("mtLogoffConfirm");
+    if(!m){
+      m=document.createElement("div");m.id="mtLogoffConfirm";
+      m.style.cssText="position:fixed;inset:0;z-index:999;background:rgba(3,5,20,.68);display:none;align-items:center;justify-content:center;padding:22px";
+      m.innerHTML='<div style="width:100%;max-width:340px;border-radius:26px 14px;padding:26px 22px 20px;text-align:center;color:#fff;background:linear-gradient(150deg,rgba(6,63,70,.96),rgba(23,54,93,.96) 52%,rgba(91,42,110,.96));border:1px solid rgba(255,255,255,.28);box-shadow:0 24px 55px rgba(0,0,0,.45)">'
+        +'<div style="font-size:19px;font-weight:800;margin-bottom:8px">Log off and close?</div>'
+        +'<div style="font-size:14px;line-height:1.5;color:rgba(255,255,255,.85);margin-bottom:20px">You will be logged off from Moontalk.</div>'
+        +'<div style="display:flex;gap:10px"><button id="mtLogoffCancel" type="button" style="flex:1;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:16px 8px;padding:13px;font-size:15px;font-weight:700">Cancel</button>'
+        +'<button id="mtLogoffYes" type="button" style="flex:1;border:0;background:linear-gradient(90deg,#19b8a6,#ff8a3d);color:#fff;border-radius:16px 8px;padding:13px;font-size:15px;font-weight:800">Log off</button></div></div>';
+      document.body.appendChild(m);
+      m.addEventListener("click",function(e){if(e.target===m)m.style.display="none"});
+      document.getElementById("mtLogoffCancel").onclick=function(){m.style.display="none"};
+      document.getElementById("mtLogoffYes").onclick=function(){m.style.display="none";logOff();try{window.close()}catch(e){}};
+    }
+    m.style.display="flex";
   }
   function arm(){try{history.pushState({mtBackTrap:1},"",location.href)}catch(e){}}
   try{history.replaceState({mtBackBase:1},"",location.href)}catch(e){}
