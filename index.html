@@ -994,6 +994,67 @@ body.userListMode #newChatFab{display:grid}
 #fingerCard p{margin:0;color:rgba(255,255,255,.85);font-size:14.5px;line-height:1.55}
 #fingerEnableBtn{width:100%;margin-top:20px;padding:15px;border:none;border-radius:999px;background:linear-gradient(90deg,#f97316,#ec4899);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
 #fingerLaterBtn{width:100%;margin-top:8px;padding:12px;border:none;background:none;color:rgba(255,255,255,.85);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+
+/* v53 image thaniya (bubble illa), caption mattum bubble; attach caption preview */
+.row .bubble.bareMedia{background:none!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0;min-width:0;border-radius:18px}
+.row .bubble.bareMedia::before{display:none!important}
+.bubble.bareMedia .nmRow{background:rgba(10,24,38,.78);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 6px 3px 11px;width:max-content;max-width:100%;margin-bottom:5px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bubble.bareMedia .msgMenu{color:rgba(255,255,255,.85)}
+.bubble.bareMedia .fwdLbl{display:inline-block;background:rgba(10,24,38,.72);border-radius:999px;padding:2px 9px;margin-bottom:5px}
+.bubble.bareMedia .quoteBox{background:rgba(10,24,38,.78);border:1px solid rgba(255,255,255,.18);border-left:3px solid #fdba74;border-radius:12px;padding:6px 10px;margin-bottom:5px;max-width:min(250px,62vw)}
+.bubble.bareMedia .mediaSlot{position:relative;width:max-content;max-width:100%}
+.bubble.bareMedia .mediaWrap{border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.35);width:max-content;max-width:100%}
+.bubble.bareMedia .mediaWrap img,.bubble.bareMedia .mediaWrap video{border-radius:18px;display:block}
+.bubble.bareMedia .waiting{border-radius:18px;background:rgba(10,24,38,.72);color:rgba(255,255,255,.85)}
+.bubble.bareMedia .gifLbl{display:inline-block;margin-top:5px;background:rgba(10,24,38,.72);border-radius:999px;padding:2px 9px}
+.bubble.bareMedia .metaOverlay{position:absolute;right:8px;bottom:8px;z-index:3;float:none;margin:0;background:rgba(4,14,24,.62);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.bubble.bareMedia .mediaSlot.isVideoSlot .metaOverlay{bottom:52px}
+.bubble.bareMedia .reactRow{margin-top:4px}
+.captionBubble{margin-top:5px;max-width:min(250px,62vw);padding:7px 10px 5px;border-radius:16px;font-size:15px;line-height:1.42;word-break:break-word;overflow-wrap:anywhere;box-shadow:0 8px 22px rgba(0,0,0,.28);color:#fff}
+.row.other .captionBubble{background:linear-gradient(135deg,rgba(8,32,48,.88),rgba(24,10,38,.88));border:1px solid rgba(255,255,255,.18);border-top-left-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.row.me .captionBubble{background:linear-gradient(135deg,rgba(234,88,12,.92),rgba(219,39,119,.92));border:1px solid rgba(255,255,255,.2);border-top-right-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.captionBubble .meta{color:rgba(255,255,255,.88)}
+.fileCard{display:flex;align-items:center;gap:11px;width:min(250px,62vw);padding:13px 14px;background:linear-gradient(135deg,rgba(8,32,48,.9),rgba(24,10,38,.9));color:#fff}
+.row.me .fileCard{background:linear-gradient(135deg,rgba(234,88,12,.9),rgba(219,39,119,.9))}
+.fileCard .fcIco{flex:none;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.fileCard .fcIco svg{width:23px;height:23px}
+.fileCard .fcMid{flex:1;min-width:0}
+.fileCard .fcMid b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fileCard .fcMid span{display:block;font-size:12px;color:rgba(255,255,255,.75);margin-top:2px}
+.bubble.bareMedia .mediaWrap.isFile .saveBtn{position:static;margin:0 12px 12px}
+.bubble.bareMedia .mediaWrap.isFile{background:linear-gradient(135deg,rgba(8,32,48,.9),rgba(24,10,38,.9))}
+.row.me .bubble.bareMedia .mediaWrap.isFile{background:linear-gradient(135deg,rgba(234,88,12,.9),rgba(219,39,119,.9))}
+/* attach preview + caption (WhatsApp method) */
+#attachPreview{position:fixed;inset:0;z-index:98;background:#030a12;display:none;flex-direction:column;color:#fff}
+#attachPreview.show{display:flex}
+#apTop{display:flex;align-items:center;gap:10px;padding:14px 16px calc(10px + env(safe-area-inset-top))}
+#apTop b{flex:1;font-size:16.5px}
+#apCount{color:rgba(255,255,255,.65);font-size:13px;font-weight:700}
+#apCancel{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;display:grid;place-items:center;flex:none}
+#apCancel svg{width:19px;height:19px}
+#apStage{flex:1;min-height:0;display:grid;place-items:center;padding:6px 16px;overflow:hidden}
+#apStage img,#apStage video{max-width:100%;max-height:100%;border-radius:18px;object-fit:contain;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+#apFileCard{text-align:center;padding:34px 26px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);max-width:min(340px,90vw)}
+#apFileCard svg{width:56px;height:56px;color:#fdba74}
+#apFileCard b{display:block;margin-top:12px;font-size:16px;word-break:break-all}
+#apFileCard span{display:block;margin-top:5px;color:rgba(255,255,255,.65);font-size:13px}
+#apThumbs{display:none;gap:9px;padding:10px 16px 2px;overflow-x:auto;scrollbar-width:none}
+#apThumbs::-webkit-scrollbar{display:none}
+#apThumbs.show{display:flex}
+.apThumb{position:relative;flex:none;width:58px;height:58px;border-radius:13px;overflow:hidden;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);cursor:pointer;padding:0;color:#fff}
+.apThumb.on{border-color:#f97316}
+.apThumb img,.apThumb video{width:100%;height:100%;object-fit:cover;display:block}
+.apThumb .apTFile{display:grid;place-items:center;height:100%;font-size:10px;font-weight:800;padding:4px;text-align:center;word-break:break-all}
+.apThumb .apDot{position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;background:#2dd4bf;display:none}
+.apThumb.hasCap .apDot{display:block}
+#apBottom{padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+#apCapLbl{font-size:12.5px;font-weight:700;color:#5eead4;margin:0 4px 7px}
+#apRow{display:flex;align-items:flex-end;gap:10px}
+#apCaption{flex:1;min-width:0;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:24px;color:#fff;font-size:16px;font-family:inherit;padding:13px 17px;outline:none;resize:none;max-height:110px}
+#apCaption::placeholder{color:rgba(255,255,255,.45)}
+#apSend{flex:none;width:54px;height:54px;border-radius:50%;border:none;background:linear-gradient(135deg,#f97316,#ec4899);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 10px 24px rgba(236,72,153,.45)}
+#apSend svg{width:25px;height:25px}
+#apSend:active{transform:scale(.94)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -1028,6 +1089,7 @@ body.userListMode #newChatFab{display:grid}
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
 <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a7 7 0 0 1 7 7v1"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></symbol>
 <symbol id="i-forward" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12h-9a7 7 0 0 0-7 7v1"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
 <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></symbol>
@@ -1138,7 +1200,7 @@ body.userListMode #newChatFab{display:grid}
       <button id="camBtn" type="button" title="Camera" style="background:transparent;border:none;box-shadow:none;outline:none"><svg class="icn"><use href="#i-camera"/></svg></button><button id="vttLang" type="button" title="Voice to text language">\u0ba4</button><button id="micBtn" type="button" title="Tap: voice to text \u00b7 Long press: voice note"><svg class="icn"><use href="#i-mic"/></svg></button>
     </div>
     <button id="sendBtn" type="button" title="Send"><svg class="icn"><use href="#i-send"/></svg></button>
-    <input id="fileInput" type="file" accept="image/*,video/*,.gif" multiple hidden>
+    <input id="fileInput" type="file" multiple hidden>
     <input id="camInput" type="file" accept="image/*,video/*" capture="environment" hidden>
   </div>
 </div>
@@ -1197,6 +1259,7 @@ body.userListMode #newChatFab{display:grid}
 <button id="wallRemoveBtn" type="button">Remove wallpaper</button>
 <input id="wallInput" type="file" accept="image/*" hidden>
 </div></div>
+<div id="attachPreview"><div id="apTop"><b>Send file</b><span id="apCount"></span><button id="apCancel" type="button" title="Cancel"><svg class="icn"><use href="#i-x"/></svg></button></div><div id="apStage"></div><div id="apThumbs"></div><div id="apBottom"><p id="apCapLbl">Add a caption</p><div id="apRow"><textarea id="apCaption" rows="1" maxlength="1000" placeholder="Add a caption…"></textarea><button id="apSend" type="button" title="Send"><svg class="icn"><use href="#i-send"/></svg></button></div></div></div>
 <div id="sheet"><div id="sheetCard"><div class="grab"></div>
 <div id="sheetReact"></div>
 <button class="sheetBtn" id="sheetReply" type="button"><svg class="icn"><use href="#i-reply"/></svg>Reply</button>
@@ -2337,7 +2400,7 @@ function renderRoomMessages(){
   document.querySelectorAll("#msgs .row,#msgs .sys").forEach(function(el){el.remove()});
   rendered.clear();msgMeta.clear();
   var items=[];
-  allMsgs.forEach(function(m,id){if(m.room===currentRoom&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||m.kind==="emotion"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
+  allMsgs.forEach(function(m,id){if(m.room===currentRoom&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||m.kind==="file"||m.kind==="emotion"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
   items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
   items.forEach(function(it){if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])});
   var em=$("emptyMsg");
@@ -2350,7 +2413,7 @@ function lastMsgFor(room){
   var best=null,bestId=null;
   allMsgs.forEach(function(m,id){
     if(m.room!==room)return;
-    if(["text","gif-url","image","video","gif","audio","emotion"].indexOf(m.kind)<0)return;
+    if(["text","gif-url","image","video","gif","audio","file","emotion"].indexOf(m.kind)<0)return;
     if(!best||tsMs(m.ts)>=tsMs(best.ts)){best=m;bestId=id}
   });
   return best;
@@ -2359,9 +2422,10 @@ function previewText(m){
   if(!m)return "Tap to open chat";
   var who=((m.senderKey&&m.senderKey===meKey())||m.name===myName)?"You: ":"";
   if(m.kind==="text")return who+(m.sticker?"Sticker":(m.gif?"GIF":(m.text||"")));
-  if(m.kind==="gif-url"||m.kind==="gif")return who+"GIF";
-  if(m.kind==="image")return who+"Photo";
-  if(m.kind==="video")return who+"Video";
+  if(m.kind==="gif-url"||m.kind==="gif")return who+"GIF"+(m.caption?": "+m.caption:"");
+  if(m.kind==="image")return who+"Photo"+(m.caption?": "+m.caption:"");
+  if(m.kind==="video")return who+"Video"+(m.caption?": "+m.caption:"");
+  if(m.kind==="file")return who+(m.fileName||"File")+(m.caption?": "+m.caption:"");
   if(m.kind==="audio")return who+"Voice note";
   if(m.kind==="emotion")return who+emoPreview(m);
   return who+"Message";
@@ -2376,7 +2440,7 @@ function unreadFor(nameLower){
   var n=0;
   allMsgs.forEach(function(m){
     if(m.room!=="user:"+nameLower)return;
-    if(["text","gif-url","image","video","gif","audio","emotion"].indexOf(m.kind)<0)return;
+    if(["text","gif-url","image","video","gif","audio","file","emotion"].indexOf(m.kind)<0)return;
     var sk=m.senderKey||userKey(m.name||"");
     if(sk===nameLower&&!(m.readAt||m.readBy))n++;
   });
@@ -2422,7 +2486,7 @@ function unreadForUser(){
   var n=0,room=roomIdFor(myName),me=meKey();
   allMsgs.forEach(function(m){
     if(m.room!==room)return;
-    if(["text","gif-url","image","video","gif","audio","emotion"].indexOf(m.kind)<0)return;
+    if(["text","gif-url","image","video","gif","audio","file","emotion"].indexOf(m.kind)<0)return;
     var sk=m.senderKey||userKey(m.name||"");
     if(sk!==me&&!(m.readAt||m.readBy))n++;
   });
@@ -2432,7 +2496,7 @@ function unreadForRoom(room){
   var n=0,me=meKey();
   allMsgs.forEach(function(m){
     if(m.room!==room)return;
-    if(["text","gif-url","image","video","gif","audio","emotion"].indexOf(m.kind)<0)return;
+    if(["text","gif-url","image","video","gif","audio","file","emotion"].indexOf(m.kind)<0)return;
     var sk=m.senderKey||userKey(m.name||"");
     if(sk!==me&&!(m.readAt||m.readBy))n++;
   });
@@ -2466,7 +2530,7 @@ function renderUserChatList(){
   allMsgs.forEach(function(m){
     if(!isDmRoom(m.room))return;
     var pk=dmPeerKey(m.room);if(!pk)return;
-    if(["text","gif-url","image","video","gif","audio","emotion"].indexOf(m.kind)<0)return;
+    if(["text","gif-url","image","video","gif","audio","file","emotion"].indexOf(m.kind)<0)return;
     if(!dmRooms[m.room])dmRooms[m.room]={room:m.room,peerKey:pk,peerName:"",peerId:"",last:null};
     var d=dmRooms[m.room];
     var sk=m.senderKey||userKey(m.name||"");
@@ -2713,7 +2777,7 @@ function saveMedia(id){
   if(!st||!st.url){toast("Media is still loading — please wait a moment");return}
   var meta=msgMeta.get(id)||{},kind=meta.kind||"media";
   var d=new Date(),pad=function(n){return ("0"+n).slice(-2)};
-  var fname="UV-Chat-"+kind+"-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+"."+mediaExt(st.mime);
+  var fname=meta.fileName||("UV-Chat-"+kind+"-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+"."+mediaExt(st.mime));
   if(/^https?:/.test(st.url)){
     toast("Saving — check your downloads");
     fetch(st.url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()}).then(function(bl){
@@ -2838,12 +2902,19 @@ $("sheetDelAll").onclick=async function(){
     toast("Deleted for everyone");
   }catch(e){toast("Delete failed — check your internet connection and try again.")}
 };
+function fmtFileSize(n){n=+n||0;if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(1)+" MB"}
 function fillMedia(slot,st){slot.innerHTML="";var el;
-  if((st.mime||"").indexOf("video")===0){el=document.createElement("video");el.controls=true;el.playsInline=true;el.preload="metadata"}
-  else if((st.mime||"").indexOf("audio")===0){buildVoiceNote(slot,st);return}
+  var _mime=st.mime||"",_isFile=_mime.indexOf("video")!==0&&_mime.indexOf("audio")!==0&&_mime.indexOf("image")!==0;
+  if(_mime.indexOf("video")===0){el=document.createElement("video");el.controls=true;el.playsInline=true;el.preload="metadata"}
+  else if(_mime.indexOf("audio")===0){buildVoiceNote(slot,st);return}
+  else if(_isFile){el=document.createElement("div");el.className="fileCard";
+    var _fm=msgMeta.get(slot.dataset.media)||{};
+    el.innerHTML='<span class="fcIco">'+icon("file")+'</span><span class="fcMid"><b></b><span></span></span>';
+    el.querySelector("b").textContent=_fm.fileName||"File";
+    el.querySelector(".fcMid span").textContent=fmtFileSize(_fm.fileSize);}
   else{el=document.createElement("img");el.alt="shared image";el.loading="lazy"}
-  el.src=st.url;
-  var wrap=document.createElement("div");wrap.className="mediaWrap"+(el.tagName==="VIDEO"?" isVideo":(((st.mime||"").indexOf("image")===0&&(st.mime||"")!=="image/gif")?" isPhoto":" isGif"));
+  if(el.tagName==="IMG"||el.tagName==="VIDEO")el.src=st.url;
+  var wrap=document.createElement("div");wrap.className="mediaWrap"+(el.tagName==="VIDEO"?" isVideo":(_isFile?" isFile":(((_mime).indexOf("image")===0&&_mime!=="image/gif")?" isPhoto":" isGif")));
   wrap.appendChild(el);
   var mid=slot.dataset.media;
   if(el.tagName==="IMG")el.onclick=function(){openViewer(mid)};
@@ -2853,7 +2924,7 @@ function fillMedia(slot,st){slot.innerHTML="";var el;
   wrap.appendChild(sb);slot.appendChild(wrap)}
 
 /* ---------- read receipts: receiver open pannina mattum blue tick ---------- */
-var MSG_KINDS=["text","gif-url","image","video","gif","audio","emotion"];
+var MSG_KINDS=["text","gif-url","image","video","gif","audio","file","emotion"];
 function msgSide(m){
   if(m.fromAdmin===true)return "admin";
   if(m.fromAdmin===false)return "user";
@@ -2935,13 +3006,14 @@ function renderMessage(id,m){
   var empty=$("emptyMsg");if(empty)empty.remove();
   if(m.kind==="emotion"){renderEmotionPill(id,m);return}
   var mine=(m.senderKey?m.senderKey===meKey():(m.uid?(m.uid===myUid||m.name===myName):m.name===myName));
-  msgMeta.set(id,{kind:m.kind==="gif-url"?"gif":(m.kind||"text"),mime:m.mime||(m.kind==="gif-url"?"image/gif":""),name:m.name||"",mine:mine});
+  msgMeta.set(id,{kind:m.kind==="gif-url"?"gif":(m.kind||"text"),mime:m.mime||(m.kind==="gif-url"?"image/gif":""),name:m.name||"",mine:mine,fileName:m.fileName||"",fileSize:m.fileSize||0,caption:m.caption||""});
   var row=document.createElement("div");row.className="row "+(mine?"me":"other");row.dataset.mid=id;
   var av=document.createElement("div");av.className="av";
   var _dp=senderDp(m,mine);av.dataset.dpKey=(_dp||"")+"|"+(m.name||"")+"|"+(m.fromAdmin?1:0);av.innerHTML=dpHtml(_dp,m.name)+(m.fromAdmin?adminBadge():"");
   av.title="View profile";av.onclick=function(e){e.stopPropagation();var mm=allMsgs.get(id)||m;if(mine)openUserProfile({key:meKey(),name:myName,dp:myDp,userId:myUserId,bio:myBio});else if(mm.fromAdmin)openUserProfile({admin:true});else openUserProfile({key:mm.senderKey||userKey(mm.name||""),name:mm.name,dp:senderDp(mm,mine),userId:mm.senderUserId||""})};
   var b=document.createElement("div");
-  b.className="bubble"+(m.sticker?" sticker":"")+((m.kind&&m.kind!=="text")?" media":"");
+  var bareMedia=["image","video","gif","gif-url","file"].indexOf(m.kind)>=0;
+  b.className="bubble"+(m.sticker?" sticker":"")+((m.kind&&m.kind!=="text")?" media":"")+(bareMedia?" bareMedia":"")+((bareMedia&&m.caption)?" hasCaption":"");
   var nmRow=document.createElement("div");nmRow.className="nmRow";
   var nm=document.createElement("div");nm.className="nm";nm.style.color=nameColor(m.name);var _sa=m.senderKey?accountByKey[m.senderKey]:null;nm.textContent=(_sa&&_sa.userName)||m.name||"Guest";if(m.fromAdmin)nm.insertAdjacentHTML("beforeend",verifiedTick());nm.title="View profile";nm.onclick=function(e){e.stopPropagation();var mm=allMsgs.get(id)||m;if(mine)openUserProfile({key:meKey(),name:myName,dp:myDp,userId:myUserId,bio:myBio});else if(mm.fromAdmin)openUserProfile({admin:true});else openUserProfile({key:mm.senderKey||userKey(mm.name||""),name:mm.name,dp:senderDp(mm,mine),userId:mm.senderUserId||""})};nmRow.appendChild(nm);
   if(true){
@@ -2958,12 +3030,13 @@ function renderMessage(id,m){
     qb.appendChild(qbn);qb.appendChild(qbt);
     qb.onclick=function(e){e.stopPropagation();jumpToMsg(m.replyTo.id)};
     b.appendChild(qb)}
+  var mediaSlot=null;
   if(m.kind==="text"){
     if(m.gif){var g=document.createElement("span");g.className="gifBig";appendAnimText(g,m.text||"");b.appendChild(g);
       if(m.label){var l=document.createElement("span");l.className="gifLbl";l.textContent="GIF · "+m.label;b.appendChild(l)}}
     else{var s=document.createElement("span");appendAnimText(s,m.text||"");b.appendChild(s)}
   }else{
-    var slot=document.createElement("div");slot.dataset.media=id;
+    var slot=document.createElement("div");slot.dataset.media=id;slot.className="mediaSlot"+(m.kind==="video"?" isVideoSlot":"");mediaSlot=slot;
     b.appendChild(slot);
     if(m.kind==="gif-url"&&m.url){
       mediaState.set(id,{total:1,mime:"image/gif",url:m.url});
@@ -2989,11 +3062,17 @@ function renderMessage(id,m){
       }
     }
   }
-  var rr=document.createElement("div");rr.className="reactRow";rr.dataset.react=id;b.appendChild(rr);
-  paintReactions(id,m,rr);
   var meta=document.createElement("span");meta.className="meta";
   meta.innerHTML=fmtTime(m.ts)+(mine?' <span class="tickWrap">'+tickHtml(m)+"</span>":"");
-  b.appendChild(meta);var swipeHint=document.createElement("div");swipeHint.className="swipeHint";swipeHint.innerHTML=icon("reply");row.appendChild(swipeHint);row.appendChild(av);row.appendChild(b);
+  if(bareMedia&&m.caption){
+    var cap=document.createElement("div");cap.className="captionBubble";
+    var capTx=document.createElement("span");appendAnimText(capTx,m.caption);cap.appendChild(capTx);
+    cap.appendChild(meta);b.appendChild(cap);
+  }else if(bareMedia&&mediaSlot){
+    meta.classList.add("metaOverlay");mediaSlot.appendChild(meta);
+  }else b.appendChild(meta);
+  var rr=document.createElement("div");rr.className="reactRow";rr.dataset.react=id;b.appendChild(rr);
+  paintReactions(id,m,rr);var swipeHint=document.createElement("div");swipeHint.className="swipeHint";swipeHint.innerHTML=icon("reply");row.appendChild(swipeHint);row.appendChild(av);row.appendChild(b);
   b.addEventListener("contextmenu",function(e){e.preventDefault();openSheet(id)});
   /* swipe right to reply (WhatsApp style) + long-press sheet */
   var pressTimer=0,pressX=0,pressY=0,swipeActive=false,swipeDone=false,swipeDead=false,mouseDown=false;
@@ -3570,7 +3649,7 @@ function compressImage(file){return new Promise(function(res,rej){var url=URL.cr
     }
     URL.revokeObjectURL(url);res(out)};
   img.onerror=rej;img.src=url})}
-async function sendMediaB64(kind,mime,b64,room){
+async function sendMediaB64(kind,mime,b64,room,opts){
   room=room||currentRoom;
   if(mime==="image/gif")b64=gifLoopB64(b64);
   var total=Math.max(1,Math.ceil(b64.length/CHUNK));
@@ -3578,6 +3657,9 @@ async function sendMediaB64(kind,mime,b64,room){
   var ref=FB.doc(msgsCol);
   var mo={kind:kind,mime:mime,chunks:total,room:room,name:myName,uid:myUid,fromAdmin:!!isAdmin,senderKey:meKey(),senderUserId:myUserId||"",dmPeerKey:isDmRoom(room)?currentPeerKey:"",dmPeerName:isDmRoom(room)?currentPeerName:"",dmPeerId:isDmRoom(room)?(currentPeerId||""):"",ts:FB.serverTimestamp(),clientTs:Date.now()};
   if(myDp)mo.dp=myDp;
+  if(opts&&opts.caption)mo.caption=String(opts.caption).trim().slice(0,1000);
+  if(opts&&opts.fileName)mo.fileName=String(opts.fileName).slice(0,180);
+  if(opts&&opts.fileSize)mo.fileSize=+opts.fileSize||0;
   if(replyTarget)mo.replyTo=replyTarget;
   cancelReply();
   /* sender instant preview; local message renders even before server ack */
@@ -3607,30 +3689,100 @@ async function sendMediaB64(kind,mime,b64,room){
   triggerPush();
   return ref;
 }
-async function handleFile(file,room){
+async function handleFile(file,room,caption){
   if(!file)return;
   var type=file.type||"",isGif=type==="image/gif"||/\.gif$/i.test(file.name||""),
       isVideo=type.indexOf("video")===0,isImage=type.indexOf("image")===0;
   /* pasted GIF sometimes arrives as png type — check real GIF signature */
   if(!isGif&&isImage){try{var _h=await file.slice(0,6).text();if(_h==="GIF87a"||_h==="GIF89a")isGif=true}catch(e){}}
-  if(!isGif&&!isVideo&&!isImage){toast("That file type is not supported.");return}
+  var isFile=!isGif&&!isVideo&&!isImage;
   if(isVideo&&file.size>MAX_VIDEO){toast("Video is too big — max 12 MB for chat sharing.");return}
   if(isGif&&file.size>MAX_GIF){toast("GIF is too big — max 10 MB.");return}
+  if(isFile&&file.size>MAX_VIDEO){toast("File is too big — max 12 MB for chat sharing.");return}
   toast(isVideo?"Sending video… big files take a few seconds":"Sending…");
-  if(isGif)await sendMediaB64("gif","image/gif",await fileToB64(file),room);
-  else if(isVideo)await sendMediaB64("video",type,await fileToB64(file),room);
-  else await sendMediaB64("image","image/jpeg",await compressImage(file),room);
+  var _opts={caption:(caption||"").trim()};
+  if(isGif)await sendMediaB64("gif","image/gif",await fileToB64(file),room,_opts);
+  else if(isVideo)await sendMediaB64("video",type,await fileToB64(file),room,_opts);
+  else if(isFile){_opts.fileName=file.name||"File";_opts.fileSize=file.size||0;
+    await sendMediaB64("file",type||"application/octet-stream",await fileToB64(file),room,_opts);}
+  else await sendMediaB64("image","image/jpeg",await compressImage(file),room,_opts);
 }
-async function handleFiles(files){
+async function handleFiles(files,captions){
   if(!currentRoom){toast("Open a chat first");return}
   var room=currentRoom;
   if(sending||!files.length)return;sending=true;$("sendBtn").disabled=true;
-  try{for(var i=0;i<files.length;i++)await handleFile(files[i],room);toast(navigator.onLine===false?"Saved — will send when online":"Sent")}
+  try{for(var i=0;i<files.length;i++)await handleFile(files[i],room,captions?captions[i]:"");toast(navigator.onLine===false?"Saved — will send when online":"Sent")}
   catch(e){toast("Send failed — check your internet connection and try again.")}
   sending=false;$("sendBtn").disabled=false;
 }
+
+/* attach pin preview + per-file caption (WhatsApp method); paste/camera immediate, caption illa */
+var apFiles=[],apCaps=[],apUrls=[],apIdx=0;
+function apKind(f){var t=f.type||"";if(t==="image/gif"||/\.gif$/i.test(f.name||""))return "gif";if(t.indexOf("video")===0)return "video";if(t.indexOf("image")===0)return "image";return "file"}
+function openAttachPreview(files){
+  if(!currentRoom){toast("Open a chat first");return}
+  files=files.filter(function(f){
+    var k=apKind(f);
+    if(k==="video"&&f.size>MAX_VIDEO){toast("Video is too big — max 12 MB for chat sharing.");return false}
+    if(k==="gif"&&f.size>MAX_GIF){toast("GIF is too big — max 10 MB.");return false}
+    if(k==="file"&&f.size>MAX_VIDEO){toast("File is too big — max 12 MB for chat sharing.");return false}
+    return true});
+  if(!files.length)return;
+  apFiles=files;apCaps=files.map(function(){return ""});apIdx=0;
+  apUrls=files.map(function(f){return URL.createObjectURL(f)});
+  $("panel").style.display="none";
+  $("attachPreview").classList.add("show");
+  apRender();
+  setTimeout(function(){$("apCaption").focus()},60);
+}
+function closeAttachPreview(){
+  $("attachPreview").classList.remove("show");
+  apUrls.forEach(function(u){URL.revokeObjectURL(u)});
+  apFiles=[];apCaps=[];apUrls=[];apIdx=0;$("apStage").innerHTML="";$("apThumbs").innerHTML="";$("apCaption").value="";
+}
+function apRender(){
+  var f=apFiles[apIdx];if(!f)return;
+  var k=apKind(f),stage=$("apStage");stage.innerHTML="";
+  if(k==="image"||k==="gif"){var im=document.createElement("img");im.src=apUrls[apIdx];im.alt=f.name||"Photo";stage.appendChild(im)}
+  else if(k==="video"){var v=document.createElement("video");v.src=apUrls[apIdx];v.controls=true;v.playsInline=true;stage.appendChild(v)}
+  else{var fc=document.createElement("div");fc.id="apFileCard";
+    fc.innerHTML=icon("file")+"<b></b><span></span>";
+    fc.querySelector("b").textContent=f.name||"File";
+    fc.querySelector("span").textContent=fmtFileSize(f.size);stage.appendChild(fc)}
+  $("apCount").textContent=apFiles.length>1?(apIdx+1)+" / "+apFiles.length:"";
+  $("apCapLbl").textContent=apFiles.length>1?("Add a caption — file "+(apIdx+1)+" of "+apFiles.length):"Add a caption";
+  var cap=$("apCaption");cap.value=apCaps[apIdx]||"";
+  var th=$("apThumbs");th.innerHTML="";th.className=apFiles.length>1?"show":"";
+  apFiles.forEach(function(ff,i){
+    var b=document.createElement("button");b.type="button";
+    b.className="apThumb"+(i===apIdx?" on":"")+((apCaps[i]||"").trim()?" hasCap":"");
+    var kk=apKind(ff);
+    if(kk==="image"||kk==="gif"){var ti=document.createElement("img");ti.src=apUrls[i];ti.alt="";b.appendChild(ti)}
+    else if(kk==="video"){var tv=document.createElement("video");tv.src=apUrls[i];tv.muted=true;tv.playsInline=true;b.appendChild(tv)}
+    else{var tf=document.createElement("span");tf.className="apTFile";tf.textContent=ff.name||"File";b.appendChild(tf)}
+    var dot=document.createElement("span");dot.className="apDot";b.appendChild(dot);
+    b.onclick=function(){apCaps[apIdx]=$("apCaption").value;apIdx=i;apRender();$("apCaption").focus()};
+    th.appendChild(b);
+  });
+}
+$("apCaption").addEventListener("input",function(){
+  apCaps[apIdx]=this.value;
+  var th=$("apThumbs").children[apIdx];
+  if(th)th.classList.toggle("hasCap",!!this.value.trim());
+});
+$("apCaption").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("apSend").click()}
+});
+$("apCancel").onclick=closeAttachPreview;
+$("apSend").onclick=function(){
+  if(!apFiles.length)return;
+  apCaps[apIdx]=$("apCaption").value;
+  var files=apFiles.slice(),caps=apCaps.slice();
+  closeAttachPreview();
+  handleFiles(files,caps);
+};
 $("attachBtn").onclick=function(){$("fileInput").click()};
-$("fileInput").onchange=function(e){var f=[].slice.call(e.target.files);e.target.value="";handleFiles(f)};
+$("fileInput").onchange=function(e){var f=[].slice.call(e.target.files);e.target.value="";openAttachPreview(f)};
 $("camBtn").onclick=function(){$("camInput").click()};
 $("camInput").onchange=function(e){var f=[].slice.call(e.target.files);e.target.value="";handleFiles(f)};
 async function sendPastedGifUrl(url,room){
@@ -3674,9 +3826,10 @@ var replyTarget=null;
 function msgPreview(m){
   if(!m)return "Message";
   if(m.kind==="text")return m.sticker?"Sticker":(m.gif?"GIF":(m.text||"Message"));
-  if(m.kind==="gif-url"||m.kind==="gif")return "GIF";
-  if(m.kind==="image")return "Photo";
-  if(m.kind==="video")return "Video";
+  if(m.kind==="gif-url"||m.kind==="gif")return "GIF"+(m.caption?": "+m.caption:"");
+  if(m.kind==="image")return "Photo"+(m.caption?": "+m.caption:"");
+  if(m.kind==="video")return "Video"+(m.caption?": "+m.caption:"");
+  if(m.kind==="file")return (m.fileName||"File")+(m.caption?": "+m.caption:"");
   if(m.kind==="audio")return "Voice note";
   return "Message";
 }
@@ -3866,7 +4019,7 @@ async function doForward(id,targetRoom,label){
   toast("Forwarding…");
   try{
     var o={kind:m.kind,forwarded:true,room:targetRoom};
-    ["text","sticker","gif","label","url","preview","provider","title","mime","chunks","data"].forEach(function(k){
+    ["text","sticker","gif","label","url","preview","provider","title","mime","chunks","data","caption","fileName","fileSize"].forEach(function(k){
       if(m[k]!==undefined)o[k]=m[k];
     });
     var ref=await postDoc(o);
@@ -3895,8 +4048,8 @@ function runChatSearch(){
   if(q){
     var items=[];
     allMsgs.forEach(function(m,id){
-      if(m.room!==currentRoom||m.kind!=="text")return;
-      if((m.text||"").toLowerCase().indexOf(q)>-1)items.push([id,tsMs(m.ts)]);
+      if(m.room!==currentRoom||(m.kind!=="text"&&!m.caption))return;
+      if(((m.text||"")+" "+(m.caption||"")).toLowerCase().indexOf(q)>-1)items.push([id,tsMs(m.ts)]);
     });
     items.sort(function(a,b){return a[1]-b[1]});
     csMatches=items.map(function(x){return x[0]}).filter(function(id){
@@ -4820,7 +4973,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=52").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=53").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
