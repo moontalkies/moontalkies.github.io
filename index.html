@@ -965,6 +965,11 @@ body.userListMode #newChatFab{display:grid}
 .row.other .bubble:not(.sticker)::before{left:-9px;background:rgba(7,18,32,.72);clip-path:path("M10 0 L10 18 C5.5 14 2.2 7 0 0 Z")}
 .row.me .bubble:not(.sticker)::before{right:-9px;background:rgba(55,68,80,.72);clip-path:path("M0 0 L0 18 C4.5 14 7.8 7 10 0 Z")}
 .bubble.sticker::before{display:none!important}
+.stickPackTitle{grid-column:1/-1;font-size:13px;font-weight:900;color:#fff;opacity:.92;padding:8px 2px 0}
+.grid.stick button.imgStick{font-size:0;padding:4px}
+.grid.stick button.imgStick img{width:100%;height:86px;object-fit:contain;display:block}
+.bubble.sticker .stickerImg{width:min(190px,52vw);height:auto;display:block}
+
 
 /* v54 short icons: ore combined call icon + options, attach menu (camera ulla) */
 #callMenu{position:absolute;top:58px;right:46px;background:rgba(10,22,38,.94);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 14px 38px rgba(0,0,0,.5);padding:8px;z-index:72;display:none;min-width:190px;backdrop-filter:blur(14px)}
@@ -1144,14 +1149,6 @@ body.userListMode #newChatFab{display:grid}
 @keyframes mtSpHeart{0%,52%{transform:translateX(-50%) rotate(45deg) scale(0);opacity:0}82%{transform:translateX(-50%) rotate(45deg) scale(1.25);opacity:1}100%{transform:translateX(-50%) rotate(45deg) scale(1)}}
 @keyframes mtSpUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 @keyframes mtSpBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-
-/* v69 Tamil Tanglish 3D Pixar sticker pack */
-.pixarPackTitle{grid-column:1/-1;color:#fff;font-size:14px;font-weight:900;padding:4px 2px 2px;text-align:left}
-.pixarStickerBtn{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:18px!important;padding:7px 4px 5px!important;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
-.pixarStickerBtn img{width:100%;height:82px;object-fit:contain;display:block;pointer-events:none}
-.pixarStickerBtn span{font-size:11px!important;font-weight:800;color:#fff;line-height:1.15}
-.pixarStickerBtn:active{transform:scale(.96)}
-.bubble.sticker .sentStickerImg{width:min(210px,58vw);height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
 </style></head><body>
 <div id="mtSplash"><div class="bg"></div><div class="bub b1"><i></i><i></i><i></i></div><div class="bub b2"><i></i><i></i><i></i></div><div class="heart"></div><div class="glow"></div><div class="txt"><h1>Moontalk</h1><p>Connecting every conversation</p><div class="bar"><i></i></div></div></div>
 <script>
@@ -3303,7 +3300,7 @@ function renderMessage(id,m){
     b.appendChild(qb)}
   var mediaSlot=null;
   if(m.kind==="text"){
-    if(m.stickerImg&&/^stickers\/pixar-[a-z-]+\.webp$/.test(m.stickerImg)){var si=document.createElement("img");si.className="sentStickerImg";si.src=m.stickerImg;si.alt=m.text||"Sticker";si.loading="lazy";b.appendChild(si)}
+    if(m.stickerImg){var si=document.createElement("img");si.className="stickerImg";si.src=m.stickerImg;si.alt=m.text||"Sticker";si.loading="lazy";b.appendChild(si)}
     else if(m.gif){var g=document.createElement("span");g.className="gifBig";appendAnimText(g,m.text||"");b.appendChild(g);
       if(m.label){var l=document.createElement("span");l.className="gifLbl";l.textContent="GIF · "+m.label;b.appendChild(l)}}
     else{var s=document.createElement("span");appendAnimText(s,m.text||"");b.appendChild(s)}
@@ -3742,8 +3739,8 @@ function emojiShowCat(i){
   });
   emojiShowCat(1);
 })();
-/* v69: Tamil Tanglish 3D Pixar pack first, existing emoji stickers below apdiye */
-(function(){var pack=[["Super","pixar-super"],["Semma","pixar-semma"],["Paavam","pixar-paavam"],["Loosu","pixar-loosu"],["Nalla Iruku","pixar-nalla-iruku"],["Sirippu","pixar-sirippu"],["Love You","pixar-love-you"],["Thoongu","pixar-thoongu"],["Thanks","pixar-thanks"]];var t=document.createElement("div");t.className="pixarPackTitle";t.textContent="Tamil Tanglish · 3D Pixar";$("gridSticker").appendChild(t);pack.forEach(function(it){var b=document.createElement("button");b.type="button";b.className="pixarStickerBtn";b.title=it[0];var im=document.createElement("img");im.src="stickers/"+it[1]+".webp";im.alt=it[0];im.loading="lazy";var sp=document.createElement("span");sp.textContent=it[0];b.appendChild(im);b.appendChild(sp);b.onclick=function(){sendTextMsg(it[0],{sticker:true,stickerImg:"stickers/"+it[1]+".webp"}).catch(function(){})};$("gridSticker").appendChild(b)})})();
+var IMG_STICK_PACKS=[["Tamil Tanglish", [["stickers/tamil-super.webp", "Super!"], ["stickers/tamil-semma.webp", "Semma!"], ["stickers/tamil-paavam.webp", "Paavam"], ["stickers/tamil-loosu.webp", "Loosu"], ["stickers/tamil-nalla-iruku.webp", "Nalla Iruku"], ["stickers/tamil-sirippu.webp", "Sirippu"], ["stickers/tamil-love-you.webp", "Love You"], ["stickers/tamil-thoongu.webp", "Thoongu"], ["stickers/tamil-thanks-dude.webp", "Thanks Dude"]]], ["Emotions", [["stickers/emo1-miss-you.webp", "Miss You"], ["stickers/emo1-chellam.webp", "Chellam"], ["stickers/emo1-kutty.webp", "Kutty"], ["stickers/emo1-en-uyire.webp", "En Uyire"], ["stickers/emo1-kovama.webp", "Kovama?"], ["stickers/emo1-sorry-da.webp", "Sorry Da"], ["stickers/emo1-saptiya.webp", "Saptiya?"], ["stickers/emo1-paathu-po.webp", "Paathu Po"], ["stickers/emo1-seekram-va.webp", "Seekram Va"], ["stickers/emo1-enna-panra.webp", "Enna Panra?"], ["stickers/emo1-nalla-thoongu.webp", "Nalla Thoongu"], ["stickers/emo1-good-morning.webp", "Good Morning"]]], ["Emotions 2", [["stickers/emo2-azhatha.webp", "Azhatha"], ["stickers/emo2-sirichidu.webp", "Sirichidu"], ["stickers/emo2-vekkama.webp", "Vekkama?"], ["stickers/emo2-bayama-iruku.webp", "Bayama Iruku"], ["stickers/emo2-sandhosham.webp", "Sandhosham"], ["stickers/emo2-kadavule.webp", "Kadavule"], ["stickers/emo2-aiyoo.webp", "Aiyoo"], ["stickers/emo2-paravala.webp", "Paravala"], ["stickers/emo2-nambikkai.webp", "Nambikkai"], ["stickers/emo2-thookam-varudhu.webp", "Thookam Varudhu"], ["stickers/emo2-pasikudhu.webp", "Pasikudhu"], ["stickers/emo2-jolly.webp", "Jolly"]]]];
+IMG_STICK_PACKS.forEach(function(pack){var h=document.createElement("div");h.className="stickPackTitle";h.textContent=pack[0];$("gridSticker").appendChild(h);pack[1].forEach(function(it){var b=document.createElement("button");b.type="button";b.className="imgStick";b.title=it[1];var im=document.createElement("img");im.src=it[0];im.alt=it[1];im.loading="lazy";b.appendChild(im);b.onclick=function(){sendTextMsg(it[1],{sticker:true,stickerImg:it[0]}).catch(function(){})};$("gridSticker").appendChild(b)})});
 STICK.forEach(function(e){var b=document.createElement("button");b.type="button";b.textContent=e;b.onclick=function(){sendTextMsg(e,{sticker:true}).catch(function(){})};$("gridSticker").appendChild(b)});
 GIFS.forEach(function(g){var d=document.createElement("button");d.type="button";d.className="gifCard";d.innerHTML='<span class="g">'+g[0]+'</span><span>GIF · '+g[1]+'</span>';
   d.onclick=function(){sendTextMsg(g[0],{gif:true,label:g[1]}).catch(function(){})};$("gridGif").appendChild(d)});
@@ -4311,7 +4308,7 @@ async function doForward(id,targetRoom,label){
     for(var n=0;n<items.length;n++){
       var srcId=items[n][0],src=items[n][1];
       var o={kind:src.kind,forwarded:true,room:targetRoom};
-      ["text","sticker","gif","label","url","preview","provider","title","mime","chunks","data","caption","fileName","fileSize"].forEach(function(k){
+      ["text","sticker","stickerImg","gif","label","url","preview","provider","title","mime","chunks","data","caption","fileName","fileSize"].forEach(function(k){
         if(src[k]!==undefined)o[k]=src[k];
       });
       if(newAlbumId){o.albumId=newAlbumId;o.albumIdx=n;o.albumCount=items.length;if(n>0)delete o.caption}
@@ -5295,7 +5292,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=69").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=70").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
