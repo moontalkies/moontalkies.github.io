@@ -5248,7 +5248,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=60").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=61").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -5781,21 +5781,23 @@ document.addEventListener("visibilitychange",function(){
    Root #/list-la back vandha #/gate entry varum: logoff confirm kaati
    hash-a #/list-ku restore pannum, Cancel-na list-laye irukum. */
 (function(){
-  var applying=false,suppressHash="",lastChat=null,underLock="",skipOnce="";
+  var applying=false,suppressHash="",lastChat=null,underLock="",skipOnce="",stack=["#/gate"],exiting=false;
   function route(){return location.hash||"#/gate"}
   function go(r){ /* programmatic navigation: hash entry push */
     if(route()===r)return;
     suppressHash=r;
+    stack.push(r);
     location.hash=r;
   }
   function replace(r){
+    if(stack.length)stack[stack.length-1]=r;else stack.push(r);
     try{history.replaceState({mtRoute:r},"",r)}catch(e){}
   }
   function shown(id){var e=$(id);return !!(e&&e.classList.contains("show"))}
   function hide(id){var e=$(id);if(e)e.classList.remove("show")}
   /* topmost layer open irundha back adha close pannum, route restore */
   function closeLayer(){
-    var lc=document.getElementById("mtLogoffConfirm");
+    var lc=document.getElementById("mtExitConfirm");
     if(lc&&lc.style.display==="flex"){lc.style.display="none";return true}
     if(shown("fingerModal")){hide("fingerModal");return true}
     if(shown("viewer")){$("viewerClose").click();return true}
@@ -5818,28 +5820,44 @@ document.addEventListener("visibilitychange",function(){
     var sug=$("loginSuggest");if(sug&&sug.classList.contains("show")){hideLoginSuggest();return true}
     return false;
   }
-  function showLogoffConfirm(){
-    var m=document.getElementById("mtLogoffConfirm");
+  function exitApp(){
+    /* v61: logoff illa, exit mattum. Session logoff aagadhu; thirumba
+       open panna auto-lock password dhaan kekum.
+       Installed PWA: window.close() app-a close pannum.
+       Browser tab: history-la namma entries-ku munnaadi pona site
+       vittu veliya pogum; fresh tab-na kadaisiya about:blank, site
+       screen-la irukaadhu (tab-a browser dhaan close panna mudiyum). */
+    exiting=true;window.__mtExiting=true;
+    try{mtCover(true)}catch(e){}
+    try{window.close()}catch(e){}
+    setTimeout(function(){
+      try{history.go(-stack.length)}catch(e){}
+      setTimeout(function(){
+        try{location.replace("about:blank")}catch(e){}
+      },800);
+    },350);
+  }
+  function showExitConfirm(){
+    var m=document.getElementById("mtExitConfirm");
     if(!m){
-      m=document.createElement("div");m.id="mtLogoffConfirm";
+      m=document.createElement("div");m.id="mtExitConfirm";
       m.style.cssText="position:fixed;inset:0;z-index:999;background:rgba(3,5,20,.68);display:none;align-items:center;justify-content:center;padding:22px";
       m.innerHTML='<div style="width:100%;max-width:340px;border-radius:26px 14px;padding:26px 22px 20px;text-align:center;color:#fff;background:linear-gradient(150deg,rgba(6,63,70,.96),rgba(23,54,93,.96) 52%,rgba(91,42,110,.96));border:1px solid rgba(255,255,255,.28);box-shadow:0 24px 55px rgba(0,0,0,.45)">'
-        +'<div style="font-size:19px;font-weight:800;margin-bottom:8px">Log off and close?</div>'
-        +'<div style="font-size:14px;line-height:1.5;color:rgba(255,255,255,.85);margin-bottom:20px">You will be logged off from Moontalk.</div>'
-        +'<div style="display:flex;gap:10px"><button id="mtLogoffCancel" type="button" style="flex:1;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:16px 8px;padding:13px;font-size:15px;font-weight:700">Cancel</button>'
-        +'<button id="mtLogoffYes" type="button" style="flex:1;border:0;background:linear-gradient(90deg,#19b8a6,#ff8a3d);color:#fff;border-radius:16px 8px;padding:13px;font-size:15px;font-weight:800">Log off</button></div></div>';
+        +'<div style="font-size:19px;font-weight:800;margin-bottom:8px">Exit app?</div>'
+        +'<div style="font-size:14px;line-height:1.5;color:rgba(255,255,255,.85);margin-bottom:20px">Moontalk will close. You will stay logged in — your password will be asked when you open again.</div>'
+        +'<div style="display:flex;gap:10px"><button id="mtExitCancel" type="button" style="flex:1;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:16px 8px;padding:13px;font-size:15px;font-weight:700">Cancel</button>'
+        +'<button id="mtExitYes" type="button" style="flex:1;border:0;background:linear-gradient(90deg,#19b8a6,#ff8a3d);color:#fff;border-radius:16px 8px;padding:13px;font-size:15px;font-weight:800">Exit</button></div></div>';
       document.body.appendChild(m);
       m.addEventListener("click",function(e){if(e.target===m)m.style.display="none"});
-      document.getElementById("mtLogoffCancel").onclick=function(){m.style.display="none"};
-      document.getElementById("mtLogoffYes").onclick=function(){
-        m.style.display="none";logOff();
-        replace("#/gate");
-        try{window.close()}catch(e){}
+      document.getElementById("mtExitCancel").onclick=function(){m.style.display="none"};
+      document.getElementById("mtExitYes").onclick=function(){
+        m.style.display="none";
+        exitApp();
       };
     }
     m.style.display="flex";
   }
-  window.__mtShowLogoffConfirm=showLogoffConfirm;
+  window.__mtShowExitConfirm=showExitConfirm;
   /* screen functions wrap: navigation hash entry push pannum */
   var _showChatList=showChatList;
   showChatList=function(){
@@ -5921,9 +5939,9 @@ document.addEventListener("visibilitychange",function(){
         return;
       }
       if(r.indexOf("#/gate")===0){
-        /* root list-la back: confirm + hash list-ku restore */
+        /* root list-la back: Exit confirm + hash list-ku restore */
         go("#/list");
-        showLogoffConfirm();
+        showExitConfirm();
         return;
       }
       if(r==="#/locked"){history.back();return} /* stale locked entry skip */
@@ -5938,9 +5956,12 @@ document.addEventListener("visibilitychange",function(){
     }
   });
   window.addEventListener("hashchange",function(){
+    if(exiting)return; /* exit traversal-a intercept pannaadha */
     var r=route();
     if(suppressHash&&r===suppressHash){suppressHash="";return}
     suppressHash="";
+    if(stack.length>1&&r===stack[stack.length-2])stack.pop();
+    else if(r!==stack[stack.length-1])stack.push(r);
     if(!window.__mtLocked&&closeLayer()){
       /* popup close aachu; irundha screen hash restore */
       go(entered?(currentRoom?"#/chat/"+encodeURIComponent(currentRoom):"#/list"):(gateMode==="admin"?"#/gate/admin":gateMode==="signup"?"#/gate/signup":"#/gate"));
