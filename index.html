@@ -164,7 +164,6 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
   #bar{gap:5px;padding-left:5px;padding-right:5px}
   #inputWrap{padding:3px 2px 3px 2px;border-radius:23px}
   #emojiBtn,#attachBtn{font-size:21px;padding:6px 3px}
-  #camBtn{font-size:19px!important;padding:6px 2px!important}
   #micBtn{font-size:19px;padding:6px 2px}
   #textBox{font-size:16px;padding:8px 1px}
   #sendBtn{width:43px;height:43px;font-size:18px}
@@ -221,8 +220,8 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 #panel .tabs button{display:flex;align-items:center;justify-content:center;gap:6px}
 #panel .tabs button svg{width:18px;height:18px}
 .gifCard{border:none;font-family:inherit}
-#emojiBtn,#attachBtn,#camBtn,#micBtn{display:flex}
-#emojiBtn svg,#attachBtn svg,#camBtn svg,#micBtn svg{width:24px;height:24px}
+#emojiBtn,#attachBtn,#attachCameraOpt,#micBtn{display:flex}
+#emojiBtn svg,#attachBtn svg,#micBtn svg{width:24px;height:24px}
 #sendBtn{display:flex;align-items:center;justify-content:center}#sendBtn svg{width:23px;height:23px;margin-left:2px}
 #sendBtn:disabled{opacity:.45}
 #remoteGrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(46%,1fr));gap:4px;padding:4px}
@@ -248,7 +247,7 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 @media (max-width:400px){
  header .ic svg{width:21px;height:21px}
  #myDp svg{width:17px;height:17px}
- #emojiBtn svg,#attachBtn svg,#camBtn svg,#micBtn svg{width:21px;height:21px}
+ #emojiBtn svg,#attachBtn svg,#micBtn svg{width:21px;height:21px}
  #dpImg svg{width:44px;height:44px}
 }
 @media (min-width:768px){#incoming{left:50%;right:auto;transform:translateX(-50%);width:min(860px,100%)}}
@@ -406,7 +405,7 @@ header .t span{color:#8696a0;opacity:1}
 .gifCard{background:#1f2c34;color:#e9edef}
 #inputWrap{background:#1f2c34;box-shadow:none}
 #textBox{color:#e9edef}#textBox::placeholder{color:#8696a0}
-#emojiBtn,#attachBtn,#camBtn,#micBtn{color:#8696a0}
+#emojiBtn,#attachBtn,#attachCameraOpt,#micBtn{color:#8696a0}
 #toast{background:#233138;color:#e9edef}
 #adminMenu{background:#233138;box-shadow:0 8px 28px rgba(0,0,0,.5)}
 #adminMenu button{color:#e9edef}#adminMenu button:active{background:#182229}
@@ -705,7 +704,7 @@ header .t span{color:rgba(204,251,241,.75)}
 #bar{background:transparent}
 #inputWrap{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:999px;padding:4px 8px}
 #textBox{color:#fff}#textBox::placeholder{color:rgba(255,255,255,.5)}
-#emojiBtn,#attachBtn,#camBtn,#micBtn{color:rgba(255,255,255,.8)}
+#emojiBtn,#attachBtn,#attachCameraOpt,#micBtn{color:rgba(255,255,255,.8)}
 #sendBtn{background:linear-gradient(135deg,#f97316,#ec4899);box-shadow:0 8px 20px rgba(236,72,153,.45)}
 #panel{background:rgba(6,32,48,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.18)}
 #panel .tabs button{background:rgba(255,255,255,.12);color:rgba(255,255,255,.85)}
@@ -802,12 +801,12 @@ header .t span{color:rgba(204,251,241,.75)}
 body.userListMode header{display:none}
 body.userListMode .alChips{display:none}
 .ulNote{text-align:center;color:rgba(255,255,255,.65);font-size:13.5px;line-height:1.65;padding:16px 30px 30px}
-#emojiBtn,#attachBtn,#camBtn,#micBtn{background:transparent!important;border:none!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center}
+#emojiBtn,#attachBtn,#attachCameraOpt,#micBtn{background:transparent!important;border:none!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center}
 #sendBtn{padding:0!important;display:flex;align-items:center;justify-content:center}
 #sendBtn svg{margin:0!important;display:block}
 
 /* admin chat menu trim + Instagram-style blue verified admin badge + camera no-bg */
-#emojiBtn,#attachBtn,#camBtn,#micBtn,#emojiBtn:active,#attachBtn:active,#camBtn:active,#micBtn:active,#emojiBtn:focus,#attachBtn:focus,#camBtn:focus,#micBtn:focus{background:transparent!important;background-color:transparent!important;border:none!important;box-shadow:none!important;outline:none!important}
+#emojiBtn,#attachBtn,#attachCameraOpt,#micBtn,#emojiBtn:active,#attachBtn:active,#micBtn:active,#emojiBtn:focus,#attachBtn:focus,#micBtn:focus{background:transparent!important;background-color:transparent!important;border:none!important;box-shadow:none!important;outline:none!important}
 #myDp,.av,.chatRow .cav,#alDrawerDp{position:relative;overflow:visible}
 #myDp img,.av img,.chatRow .cav img,#alBigDp img,#alDrawerDp img{border-radius:50%}
 .verifiedBadge{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;flex:none;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
@@ -966,6 +965,18 @@ body.userListMode #newChatFab{display:grid}
 .row.me .bubble:not(.sticker)::before{right:-9px;background:linear-gradient(135deg,rgba(234,88,12,.95),rgba(225,55,110,.95));clip-path:path("M0 0 L0 18 C4.5 14 7.8 7 10 0 Z")}
 .bubble.sticker::before{display:none!important}
 
+/* v54 short icons: ore combined call icon + options, attach menu (camera ulla) */
+#callMenu{position:absolute;top:58px;right:46px;background:rgba(10,22,38,.94);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 14px 38px rgba(0,0,0,.5);padding:8px;z-index:72;display:none;min-width:190px;backdrop-filter:blur(14px)}
+#callMenu.show{display:block;animation:mmIn .18s ease-out}
+#callMenu button{display:flex;align-items:center;gap:11px;width:100%;border:none;background:none;padding:11px;border-radius:12px;cursor:pointer;text-align:left;font-family:inherit;color:#fff;font-size:15px;font-weight:600}
+#callMenu button:active{background:rgba(255,255,255,.14)}
+#callMenu .icn{width:21px;height:21px}
+#attachMenu{position:fixed;left:14px;bottom:calc(76px + env(safe-area-inset-bottom));background:rgba(10,22,38,.94);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 14px 38px rgba(0,0,0,.5);padding:8px;z-index:72;display:none;min-width:205px;backdrop-filter:blur(14px)}
+#attachMenu.show{display:block;animation:mmIn .18s ease-out}
+#attachMenu button{display:flex;align-items:center;gap:11px;width:100%;border:none;background:none;padding:11px;border-radius:12px;cursor:pointer;text-align:left;font-family:inherit;color:#fff;font-size:15px;font-weight:600}
+#attachMenu button:active{background:rgba(255,255,255,.14)}
+#attachMenu .icn{width:21px;height:21px}
+#vttLang{min-width:30px;text-align:center}
 /* magic emotion icon: one header icon, options dropdown, emotion pill */
 #magicBtn{color:#fde68a}
 #magicMenu{position:absolute;top:58px;right:64px;background:rgba(10,22,38,.94);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 14px 38px rgba(0,0,0,.5);padding:8px;z-index:72;display:none;min-width:196px;backdrop-filter:blur(14px)}
@@ -1065,6 +1076,7 @@ body.userListMode #newChatFab{display:grid}
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.8a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.8-4.9A8.5 8.5 0 1 1 21 11.8z"/><path d="M8.5 10.5h7M8.5 13.8h4.5"/></symbol>
 <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.8" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.3 10.8l6-3.6v9.6l-6-3.6"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.2 3.8h3.4l1.7 4.6-2.2 1.7a13.5 13.5 0 0 0 5.8 5.8l1.7-2.2 4.6 1.7v3.4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3.2 6a2 2 0 0 1 2-2.2z"/></symbol>
+<symbol id="i-callboth" viewBox="0 0 24 24"><rect x="2.4" y="6.2" width="13" height="11.6" rx="2.6"/><path d="M15.4 10.6l6.2-3.7v10.2l-6.2-3.7"/><path transform="translate(4.6 7.4) scale(.4)" fill="currentColor" stroke="none" d="M5.2 3.8h3.4l1.7 4.6-2.2 1.7a13.5 13.5 0 0 0 5.8 5.8l1.7-2.2 4.6 1.7v3.4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3.2 6a2 2 0 0 1 2-2.2z"/></symbol>
 <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.2 14.2a5 5 0 0 0 7.6 0"/><circle cx="9" cy="9.6" r=".6" fill="currentColor"/><circle cx="15" cy="9.6" r=".6" fill="currentColor"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3.5 12.7 8.6 18 10.2 12.7 11.9 11 17 9.3 11.9 4 10.2 9.3 8.6Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></symbol>
 <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20.5 12.2l-8.2 8.2a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.5 3.5 0 0 1 5 5l-8.4 8.4a1.8 1.8 0 0 1-2.5-2.5l7.6-7.6"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></symbol>
@@ -1130,7 +1142,7 @@ body.userListMode #newChatFab{display:grid}
     <div id="myDp" title="DP">?</div>
     <div class="t"><b id="chatTitle">Moontalk</b><span id="peerUserLine" style="display:none"></span><span id="members">Password protected</span></div>
     <button class="ic" id="chatSearchBtn" type="button" title="Search in chat"><svg class="icn"><use href="#i-search"/></svg></button>
-    <button class="ic" id="magicBtn" type="button" title="Send emotion" style="display:none"><svg class="icn"><use href="#i-sparkle"/></svg></button><div id="magicMenu"><div class="mmHead">Send emotion</div><button type="button" data-emo="hug"><span class="mmEm">🤗</span>Hug<span class="mmSub">warm tone</span></button><button type="button" data-emo="poke"><span class="mmEm">👉</span>Poke<span class="mmSub">pop tone</span></button><button type="button" data-emo="kiss"><span class="mmEm">😘</span>Kiss<span class="mmSub">soft tone</span></button><button type="button" data-emo="wave"><span class="mmEm">👋</span>Wave<span class="mmSub">ding tone</span></button><button type="button" data-emo="highfive"><span class="mmEm">🙌</span>High-five<span class="mmSub">clap tone</span></button></div><button class="ic" id="videoBtn" type="button" title="Video call"><svg class="icn"><use href="#i-video"/></svg></button><button class="ic" id="voiceBtn" type="button" title="Voice call"><svg class="icn"><use href="#i-phone"/></svg></button>
+    <button class="ic" id="magicBtn" type="button" title="Send emotion" style="display:none"><svg class="icn"><use href="#i-sparkle"/></svg></button><div id="magicMenu"><div class="mmHead">Send emotion</div><button type="button" data-emo="hug"><span class="mmEm">🤗</span>Hug<span class="mmSub">warm tone</span></button><button type="button" data-emo="poke"><span class="mmEm">👉</span>Poke<span class="mmSub">pop tone</span></button><button type="button" data-emo="kiss"><span class="mmEm">😘</span>Kiss<span class="mmSub">soft tone</span></button><button type="button" data-emo="wave"><span class="mmEm">👋</span>Wave<span class="mmSub">ding tone</span></button><button type="button" data-emo="highfive"><span class="mmEm">🙌</span>High-five<span class="mmSub">clap tone</span></button></div><button class="ic" id="callBtn" type="button" title="Call" style="display:none"><svg class="icn"><use href="#i-callboth"/></svg></button><div id="callMenu"><button type="button" id="voiceCallOpt"><svg class="icn"><use href="#i-phone"/></svg>Voice call</button><button type="button" id="videoCallOpt"><svg class="icn"><use href="#i-video"/></svg>Video call</button></div>
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
     <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="profileMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-user"/></svg>Profile settings</button><button id="changePassMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-key"/></svg>Change password</button><button id="privacyMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-shield"/></svg><span id="privacyMenuLbl">Privacy</span></button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notifications</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
   </header>
@@ -1193,11 +1205,12 @@ body.userListMode #newChatFab{display:grid}
   <div id="replyBar"><div class="rbMid"><b id="replyName"></b><span id="replyText"></span></div><button id="replyCancel" type="button" title="Cancel reply">✕</button></div>
   <div id="recBar"><div id="recDot"></div><canvas id="recCanvas"></canvas><div id="recTime">0:00</div><button id="recStop" type="button" title="Stop and send"><svg class="icn"><use href="#i-stop"/></svg></button></div>
   <div id="bar">
+    <div id="attachMenu"><button type="button" id="attachCameraOpt"><svg class="icn"><use href="#i-camera"/></svg>Camera</button><button type="button" id="attachFileOpt"><svg class="icn"><use href="#i-clip"/></svg>Photo / Video / File</button></div>
     <div id="inputWrap">
       <button id="emojiBtn" type="button" title="Emoji / Sticker / GIF"><svg class="icn"><use href="#i-smile"/></svg></button>
       <textarea id="textBox" rows="1" placeholder="Message"></textarea>
       <button id="attachBtn" type="button" title="Photo / Video / GIF"><svg class="icn"><use href="#i-clip"/></svg></button>
-      <button id="camBtn" type="button" title="Camera" style="background:transparent;border:none;box-shadow:none;outline:none"><svg class="icn"><use href="#i-camera"/></svg></button><button id="vttLang" type="button" title="Voice to text language">\u0ba4</button><button id="micBtn" type="button" title="Tap: voice to text \u00b7 Long press: voice note"><svg class="icn"><use href="#i-mic"/></svg></button>
+      <button id="vttLang" type="button" title="Voice to text language">\u0ba4</button><button id="micBtn" type="button" title="Tap: voice to text \u00b7 Long press: voice note"><svg class="icn"><use href="#i-mic"/></svg></button>
     </div>
     <button id="sendBtn" type="button" title="Send"><svg class="icn"><use href="#i-send"/></svg></button>
     <input id="fileInput" type="file" multiple hidden>
@@ -2328,13 +2341,12 @@ function setChatChrome(inRoom){
   $("msgs").style.display=inRoom?"flex":"none";
   $("bar").style.display=inRoom?"flex":"none";
   if(!inRoom){$("panel").style.display="none";var _pv47=$("profileView");if(_pv47)_pv47.classList.remove("show")}
-  $("videoBtn").style.display=inRoom?"flex":"none";
+  $("callBtn").style.display=inRoom?"flex":"none";
   $("magicBtn").style.display=inRoom?"flex":"none";
-  if(!inRoom)$("magicMenu").classList.remove("show");
+  if(!inRoom){$("magicMenu").classList.remove("show");$("callMenu").classList.remove("show");$("attachMenu").classList.remove("show")}
   $("chatSearchBtn").style.display=inRoom?"flex":"none";
   if(!inRoom){closeChatSearch();cancelReply()}
-  $("voiceBtn").style.display=inRoom?"flex":"none";
-  $("backBtn").style.display=inRoom?"block":"none";
+    $("backBtn").style.display=inRoom?"block":"none";
   $("clearChatBtn").style.display=(isAdmin&&inRoom)?"flex":"none";
   var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&inRoom&&!isDmRoom(currentRoom))?"flex":"none";
   if(typeof paintOnlineToggle==="function")paintOnlineToggle();
@@ -3781,9 +3793,11 @@ $("apSend").onclick=function(){
   closeAttachPreview();
   handleFiles(files,caps);
 };
-$("attachBtn").onclick=function(){$("fileInput").click()};
+$("attachBtn").onclick=function(e){e.stopPropagation();$("attachMenu").classList.toggle("show")};
+$("attachFileOpt").onclick=function(){$("attachMenu").classList.remove("show");$("fileInput").click()};
+$("attachCameraOpt").onclick=function(){$("attachMenu").classList.remove("show");$("camInput").click()};
+document.addEventListener("click",function(e){if(!$("attachMenu").contains(e.target))$("attachMenu").classList.remove("show")});
 $("fileInput").onchange=function(e){var f=[].slice.call(e.target.files);e.target.value="";openAttachPreview(f)};
-$("camBtn").onclick=function(){$("camInput").click()};
 $("camInput").onchange=function(e){var f=[].slice.call(e.target.files);e.target.value="";handleFiles(f)};
 async function sendPastedGifUrl(url,room){
   room=room||currentRoom;if(!room){toast("Open a chat first");return}
@@ -4162,9 +4176,35 @@ function stopRecViz(){
 $("recStop").onclick=function(){if(rec&&rec.state==="recording")rec.stop()};
 /* ---------- voice to text (mic tap) + voice note (mic long-press) ---------- */
 var vttRec=null,vttLang=localStorage.getItem("moontalkVttLang")||"ta-IN",vttBase="";
-function vttLangLabel(){$("vttLang").textContent=vttLang==="ta-IN"?"\u0ba4":"EN";$("vttLang").title="Voice to text: "+(vttLang==="ta-IN"?"Tamil":"English")+" (tap to change)"}
+if(["en-IN","ta-IN","tanglish"].indexOf(vttLang)<0)vttLang="ta-IN";
+function vttLangName(){return vttLang==="en-IN"?"English":vttLang==="tanglish"?"Tanglish":"Tamil"}
+function vttLangLabel(){$("vttLang").textContent=vttLang==="en-IN"?"EN":vttLang==="tanglish"?"TA":"\u0ba4";$("vttLang").title="Voice to text: "+vttLangName()+" (tap to change)"}
 vttLangLabel();
-$("vttLang").onclick=function(){vttLang=vttLang==="ta-IN"?"en-IN":"ta-IN";try{localStorage.setItem("moontalkVttLang",vttLang)}catch(e){}vttLangLabel();toast("Voice to text language: "+(vttLang==="ta-IN"?"Tamil":"English"))};
+$("vttLang").onclick=function(){vttLang=vttLang==="en-IN"?"ta-IN":vttLang==="ta-IN"?"tanglish":"en-IN";try{localStorage.setItem("moontalkVttLang",vttLang)}catch(e){}vttLangLabel();toast("Voice to text language: "+vttLangName())};
+function tamilToTanglish(txt){
+  var words={"டூட்":"dude","போட்டோ":"photo","ஃபோட்டோ":"photo","ரெடி":"ready","ஸ்டூடியோ":"studio","ஓகே":"ok","சூப்பர்":"super","தேங்க்ஸ்":"thanks","ஹாய்":"hi","ப்ளீஸ்":"please","வாட்ஸ்அப்":"WhatsApp","நாளைக்கு":"naalaiku","இன்னைக்கு":"innaiku","நேத்து":"nethu","எப்படி":"eppadi","இருக்க":"iruka","இருக்கீங்க":"irukeenga","ஆகிடும்":"aagidum","ஆயிடும்":"aayidum","வேணும்":"venum","வேண்டாம்":"vendam","பண்ணு":"pannu","பண்ணுங்க":"pannunga","சொல்லு":"sollu","சொல்லுங்க":"sollunga","பாரு":"paaru","பாருங்க":"paarunga","வா":"vaa","வாங்க":"vaanga","போ":"po","போங்க":"ponga","நான்":"naan","நீ":"nee","நீங்க":"neenga","எனக்கு":"enakku","உனக்கு":"unakku","அவன்":"avan","அவள்":"aval","இது":"idhu","அது":"adhu","என்ன":"enna","எங்க":"enga","எப்போ":"eppo","ஏன்":"yen","ஆமா":"aama","இல்ல":"illa","சரி":"sari","கொஞ்சம்":"konjam","ரொம்ப":"romba","நல்லா":"nalla","வீடு":"veedu","கடை":"kadai","வேலை":"velai","பணம்":"panam","சாப்பாடு":"saapadu","தண்ணி":"thanni","காபி":"coffee","டீ":"tea","போன்":"phone","வீடியோ":"video","கால்":"call","மெசேஜ்":"message","அனுப்பு":"anupu","அனுப்புங்க":"anupunga"};
+  txt=String(txt||"");
+  var stems=[["ஸ்டூடியோ","studio"],["போட்டோ","photo"],["ஃபோட்டோ","photo"],["வீடியோ","video"],["வாட்ஸ்அப்","WhatsApp"],["வெயிட்","wait"],["ஸ்ரீ","sri"],["சாப்பிட்டீங்களா","saapitteengala"],["சாப்பிட்டியா","saapittiya"],["ச்ச","ch"],["ஞ்ச","nj"]];
+  stems.forEach(function(pr){txt=txt.split(pr[0]).join(pr[1])});
+  txt=txt.replace(/[^\s.,!?]+/g,function(w){return words[w]||w});
+  var vowels={"அ":"a","ஆ":"aa","இ":"i","ஈ":"ee","உ":"u","ஊ":"oo","எ":"e","ஏ":"ae","ஐ":"ai","ஒ":"o","ஓ":"oo","ஔ":"au","ஃ":"k"};
+  var cons={"க":"k","ங":"ng","ச":"s","ஞ":"ny","ட":"d","ண":"n","த":"th","ந":"n","ப":"p","ம":"m","ய":"y","ர":"r","ல":"l","வ":"v","ழ":"zh","ள":"l","ற":"r","ன":"n","ஜ":"j","ஷ":"sh","ஸ":"s","ஹ":"h"};
+  var signs={"ா":"aa","ி":"i","ீ":"ee","ு":"u","ூ":"oo","ெ":"e","ே":"ae","ை":"ai","ொ":"o","ோ":"oo","ௌ":"au"};
+  var out="",i=0;
+  while(i<txt.length){
+    if(txt.substr(i,3)==="க்ஷ"){var nx=txt[i+3];if(nx==="்"){out+="ksh";i+=4}else if(signs[nx]){out+="ksh"+signs[nx];i+=4}else{out+="ksha";i+=3}continue}
+    var ch=txt[i];
+    if(cons[ch]){
+      var n=txt[i+1];
+      if(n==="்"){out+=cons[ch];i+=2}
+      else if(signs[n]){out+=cons[ch]+signs[n];i+=2}
+      else{out+=cons[ch]+"a";i+=1}
+    }else if(vowels[ch]){out+=vowels[ch];i+=1}
+    else if(signs[ch]||ch==="்"){i+=1}
+    else{out+=ch;i+=1}
+  }
+  return out;
+}
 function startVoiceNote(){
   if(rec&&rec.state==="recording"){rec.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder){toast("Voice notes are not supported in this browser");return}
@@ -4190,12 +4230,12 @@ function startVoiceToText(){
   if(vttRec){stopVoiceToText();return}
   var box=$("textBox");vttBase=box.value?box.value.replace(/\s+$/,"")+" ":"";
   var r=new SR();vttRec=r;
-  r.lang=vttLang;r.interimResults=true;r.continuous=false;
+  r.lang=vttLang==="tanglish"?"ta-IN":vttLang;r.interimResults=true;r.continuous=false;
   r.onstart=function(){$("micBtn").classList.add("listening");box.placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now")};
   r.onresult=function(e){
     var txt="";
     for(var i=0;i<e.results.length;i++)txt+=e.results[i][0].transcript;
-    box.value=vttBase+txt;
+    box.value=vttBase+(vttLang==="tanglish"?tamilToTanglish(txt):txt);
     box.style.height="auto";box.style.height=Math.min(100,box.scrollHeight)+"px";
     noteTyping();
   };
@@ -4843,8 +4883,10 @@ $("localWrap").addEventListener("click",function(e){if(callId&&callIsVideo&&!cal
 $("remoteGrid").addEventListener("click",function(e){if(callId&&callIsVideo&&callSwapped){e.stopPropagation();setCallSwapped(false);playLocalPreview();resumeRemoteMedia()}});
 $("soundBtn").onclick=function(){resumeRemoteMedia();toast("Sound turned on")};
 $("call").addEventListener("click",function(){if(callId)resumeRemoteMedia()});
-$("videoBtn").onclick=function(){startCall(true)};
-$("voiceBtn").onclick=function(){startCall(false)};
+$("callBtn").onclick=function(e){e.stopPropagation();$("magicMenu").classList.remove("show");$("adminMenu").classList.remove("show");$("callMenu").classList.toggle("show")};
+$("videoCallOpt").onclick=function(){$("callMenu").classList.remove("show");startCall(true)};
+$("voiceCallOpt").onclick=function(){$("callMenu").classList.remove("show");startCall(false)};
+document.addEventListener("click",function(e){if(!$("callMenu").contains(e.target))$("callMenu").classList.remove("show")});
 $("acceptBtn").onclick=acceptCall;
 $("declineBtn").onclick=function(){
   var inv=pendingInvite;pendingInvite=null;$("incoming").classList.remove("show");ring(false);
@@ -4973,7 +5015,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=53").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=54").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -5395,7 +5437,7 @@ async function sendEmotion(k){
   catch(e){toast("Could not send — check your internet connection and try again.")}
   emoSending=false;
 }
-$("magicBtn").onclick=function(e){e.stopPropagation();$("adminMenu").classList.remove("show");$("magicMenu").classList.toggle("show")};
+$("magicBtn").onclick=function(e){e.stopPropagation();$("adminMenu").classList.remove("show");$("callMenu").classList.remove("show");$("magicMenu").classList.toggle("show")};
 document.addEventListener("click",function(e){if(!$("magicMenu").contains(e.target))$("magicMenu").classList.remove("show")});
 document.querySelectorAll("#magicMenu button[data-emo]").forEach(function(b){
   b.onclick=function(e){e.stopPropagation();$("magicMenu").classList.remove("show");sendEmotion(b.dataset.emo)};
@@ -5462,7 +5504,7 @@ function captureSuppress(ms){captureSuppressUntil=Math.max(captureSuppressUntil,
 document.addEventListener("click",function(e){
   var t=e.target;
   if(!t||!t.closest)return;
-  if(t.closest("input[type=file],a[download],.saveBtn,#attachBtn,#camBtn,#micBtn,#viewerSave,#sheetSave,#acceptBtn,#declineBtn,#endBtn,#voiceBtn,#videoBtn"))captureSuppress(6000);
+  if(t.closest("input[type=file],a[download],.saveBtn,#attachBtn,#attachCameraOpt,#micBtn,#viewerSave,#sheetSave,#acceptBtn,#declineBtn,#endBtn,#callBtn,#voiceCallOpt,#videoCallOpt"))captureSuppress(6000);
 },true);
 /* Desktop definite shortcuts. */
 window.addEventListener("keydown",function(e){
