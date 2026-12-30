@@ -5248,7 +5248,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=58").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=59").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -5827,10 +5827,35 @@ document.addEventListener("visibilitychange",function(){
     }
     m.style.display="flex";
   }
-  function arm(){try{history.pushState({mtBackTrap:1},"",location.href)}catch(e){}}
+  /* v59 root fix: Chrome Android history-manipulation intervention
+     user activation illama push panna state-a back gesture-la SKIP
+     pannidum (headless history.back() idha kaatadhu) — adhaan chat
+     back swipe site close aachu. Guard states ellaame real user
+     tap/key gesture kullaye push pannanum: login tap, chat row tap,
+     unlock tap, cancel tap ellaame guard-a replenish pannum.
+     Popstate-la arm pannaadha (activation illa, skip aagidum);
+     oru gesture-la pala guard states munnaadiye vecha, touch illama
+     aduthadutha back swipe-um intercept aagum. */
+  var guardDepth=0,guardTarget=24,guardSeq=0;
+  function arm(){
+    while(guardDepth<guardTarget){
+      try{history.pushState({mtBackTrap:1,seq:++guardSeq},"",location.href)}catch(e){break}
+      guardDepth++;
+    }
+    window.__mtBackGuardDepth=guardDepth;
+  }
   try{history.replaceState({mtBackBase:1},"",location.href)}catch(e){}
-  arm();
-  window.addEventListener("popstate",function(){handleBack();arm()});
+  window.__mtBackGuardDepth=0;
+  /* Ella user gesture-um guard replenish: pointerdown chat row /
+     login / unlock / cancel click-ku munnadiye varum. */
+  document.addEventListener("pointerdown",arm,true);
+  document.addEventListener("touchstart",arm,{capture:true,passive:true});
+  document.addEventListener("keydown",arm,true);
+  window.addEventListener("popstate",function(){
+    guardDepth=Math.max(0,guardDepth-1);
+    window.__mtBackGuardDepth=guardDepth;
+    handleBack();
+  });
 })();
 
 /* v58 high-security auto-lock + recents privacy cover.
