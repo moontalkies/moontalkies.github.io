@@ -2004,6 +2004,56 @@ async function fetchUsers(){
   var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-account")));
   return snap.docs.map(function(d){var u=d.data();u.id=d.id;return u});
 }
+/* v55 admin list instant: ella user-account docs-um ore realtime directory
+   listener-la varum; snapshot vandhadhum knownUsers ore time-la replace aagi
+   ore render-la ella users-um display aagum. Pazhaya method-la new user
+   accountByKey-la mattum update aagi, knownUsers update aagama thirumba
+   server fetch panna dhaan list-la vandhaanga — adhaan late display.
+   Cache-la password fields save pannaadhu, name/id mattum. */
+var directoryListening=false,directoryReady=false;
+try{knownUsers=JSON.parse(localStorage.getItem("moontalkDirectoryV1")||"[]")||[]}catch(e){knownUsers=[]}
+knownUsers.forEach(function(u){if(u.nameLower)accountByKey[u.nameLower]=u;var _cu=normUserId(u.userId||"");if(_cu)accountById[_cu]=u});
+function cacheKnownUsers(){
+  try{localStorage.setItem("moontalkDirectoryV1",JSON.stringify(knownUsers.map(function(u){
+    return {id:u.id||"",nameLower:u.nameLower||"",userName:u.userName||"",userId:u.userId||"",
+      isAdmin:!!u.isAdmin,bio:u.bio||"",blocked:!!u.blocked,selfCreated:!!u.selfCreated};
+  })))}catch(e){}
+}
+function applyDirectory(users){
+  knownUsers=users;accountByKey={};accountById={};
+  users.forEach(function(u){
+    if(u.nameLower)accountByKey[u.nameLower]=u;
+    var uid=normUserId(u.userId||"");if(uid)accountById[uid]=u;
+    if(typeof onAccountDoc==="function")onAccountDoc(u);
+  });
+  cacheKnownUsers();
+  if(entered&&!currentRoom)renderChatList();
+  if(entered&&currentRoom){paintPeerUserLine();refreshPresenceUI()}
+}
+function upsertKnownUser(m){
+  if(!m||!m.nameLower)return;
+  var i=knownUsers.findIndex(function(u){return (m.id&&u.id===m.id)||u.nameLower===m.nameLower});
+  if(i>=0)knownUsers[i]=m;else knownUsers.push(m);
+  accountByKey[m.nameLower]=m;
+  var uid=normUserId(m.userId||"");if(uid)accountById[uid]=m;
+  cacheKnownUsers();
+}
+function removeKnownUser(id){
+  var gone=knownUsers.find(function(u){return u.id===id});
+  knownUsers=knownUsers.filter(function(u){return u.id!==id});
+  if(gone&&gone.nameLower)delete accountByKey[gone.nameLower];
+  cacheKnownUsers();
+}
+async function startDirectoryListening(){
+  if(directoryListening)return;directoryListening=true;
+  try{
+    await ensureDb();
+    FB.onSnapshot(FB.query(msgsCol,FB.where("kind","==","user-account")),function(snap){
+      directoryReady=true;
+      applyDirectory(snap.docs.map(function(d){var u=d.data();u.id=d.id;return u}));
+    },function(){directoryListening=false});
+  }catch(e){directoryListening=false}
+}
 function blockedMsg(){
   var e=$("err");e.textContent="This account is blocked. Please contact the admin.";e.style.display="block";
   var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");
@@ -2352,11 +2402,9 @@ function setChatChrome(inRoom){
   if(typeof paintOnlineToggle==="function")paintOnlineToggle();
 }
 async function refreshDirectory(){
-  try{var users=await fetchUsers();knownUsers=users;accountByKey={};accountById={};
-    users.forEach(function(u){if(u.nameLower)accountByKey[u.nameLower]=u;var uid=normUserId(u.userId||"");if(uid)accountById[uid]=u});
-    if(entered&&!currentRoom)renderChatList();
-    if(entered&&currentRoom){paintPeerUserLine();refreshPresenceUI()}
-  }catch(e){}
+  startDirectoryListening();
+  if(directoryReady)return;
+  try{applyDirectory(await fetchUsers())}catch(e){}
 }
 function peerAccount(){
   if(currentPeerKey&&accountByKey[currentPeerKey])return accountByKey[currentPeerKey];
@@ -2444,8 +2492,9 @@ function previewText(m){
 }
 async function loadChatList(){
   if(!isAdmin)return;
-  try{knownUsers=await fetchUsers()}catch(e){}
-  renderChatList();
+  renderChatList(); /* cache/known users instant display, fetch-ku wait venda */
+  startDirectoryListening();
+  if(!directoryReady){try{applyDirectory(await fetchUsers())}catch(e){}}
 }
 var alFilter="all",alQuery="";
 function unreadFor(nameLower){
@@ -2573,7 +2622,12 @@ function renderUserChatList(){
   rows.appendChild(note);
 }
 function closeAlDrawer(){var d=$("alDrawer"),sc=$("alScrim");if(d)d.classList.remove("open");if(sc)sc.classList.remove("open")}
+var _renderListQueued=false;
 function renderChatList(){
+  if(_renderListQueued)return;_renderListQueued=true;
+  queueMicrotask(function(){_renderListQueued=false;renderChatListNow()});
+}
+function renderChatListNow(){
   if(currentRoom)return;
   if(!isAdmin){renderUserChatList();return}
   var rows=$("chatRows");rows.innerHTML="";
@@ -3154,15 +3208,16 @@ var listening=false,seenInvites=new Set();
 async function startListening(){
   if(listening)return;listening=true;
   try{await ensureDb()}catch(e){listening=false;var em=$("emptyMsg");if(em)em.textContent="Could not connect. Check your internet connection and refresh.";return}
+  startDirectoryListening();
   var q=FB.query(msgsCol,FB.orderBy("ts"),FB.limitToLast(600));
   FB.onSnapshot(q,function(snap){
     snap.docChanges().forEach(function(ch){
-      if(ch.type==="removed"){allMsgs.delete(ch.doc.id);removeRow(ch.doc.id);if(entered&&!currentRoom)renderChatList();return}
+      if(ch.type==="removed"){var _rd=ch.doc.data();if(_rd&&_rd.kind==="user-account")removeKnownUser(ch.doc.id);allMsgs.delete(ch.doc.id);removeRow(ch.doc.id);if(entered&&!currentRoom)renderChatList();return}
       if(ch.type==="modified"){
         var mm=ch.doc.data();
         if(mm.kind==="admin-privacy"){applyPrivacyDoc(mm);return}
         if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;if(mm.isAdmin&&mm.privacyMaster)applyPrivacyState(mm.privacyMaster,mm.privacyUsers,mm.privacyUpdatedAt||0);refreshPresenceUI();return}
-        if(mm.kind==="user-account"){mm.id=ch.doc.id;if(mm.nameLower)accountByKey[mm.nameLower]=mm;var _uid=normUserId(mm.userId||"");if(_uid)accountById[_uid]=mm;onAccountDoc(mm);paintPeerUserLine();if(entered&&!currentRoom)renderChatList();if(isAdmin&&!currentRoom)loadChatList();return}
+        if(mm.kind==="user-account"){mm.id=ch.doc.id;upsertKnownUser(mm);onAccountDoc(mm);paintPeerUserLine();if(entered&&!currentRoom)renderChatList();return}
         if(mm.kind==="turn-config"){applyTurnConfig(mm);return}
         if(mm.kind==="push-config"){applyPushConfig(mm);return}
         if(mm.kind==="push-sub")return;
@@ -3188,7 +3243,7 @@ async function startListening(){
       }
       if(ch.type!=="added")return;
       var m=ch.doc.data();
-      if(m.kind==="user-account"){m.id=ch.doc.id;if(m.nameLower)accountByKey[m.nameLower]=m;var _uid2=normUserId(m.userId||"");if(_uid2)accountById[_uid2]=m;onAccountDoc(m);paintPeerUserLine();if(entered&&!currentRoom)renderChatList();if(isAdmin&&!currentRoom)loadChatList();return}
+      if(m.kind==="user-account"){m.id=ch.doc.id;upsertKnownUser(m);onAccountDoc(m);paintPeerUserLine();if(entered&&!currentRoom)renderChatList();return}
       if(m.kind==="turn-config"){applyTurnConfig(m);return}
       if(m.kind==="push-config"){applyPushConfig(m);return}
       if(m.kind==="push-sub")return;
@@ -5015,7 +5070,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=54").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=55").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
