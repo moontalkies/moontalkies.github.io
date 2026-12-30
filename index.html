@@ -1409,7 +1409,7 @@ body.userListMode #newChatFab{display:grid}
 <div id="installBar"><img src="icon-192.png" alt=""><div class="ibMid"><b>Install Moontalk</b><span id="installText">Opens like an app</span></div><button id="installBtn" type="button">Install</button><button id="installClose" type="button" title="Close">✕</button></div>
 <div id="dpCrop"><div id="dpCropCard"><h3>Adjust profile photo</h3><p>Drag to move · slide or pinch to zoom</p><div id="dpCropStage"><img id="dpCropImg" alt=""></div><input id="dpCropZoom" type="range" min="1" max="3" step="0.01" value="1"><div class="dpCropBtns"><button id="dpCropCancel" type="button">Cancel</button><button id="dpCropSave" type="button">Save DP</button></div></div></div>
 
-<div id="mtPrivacy" aria-hidden="true"><img src="icon-192.png?v=moonicon2" alt=""><b>Moontalk</b><span>Locked</span></div>
+<div id="mtPrivacy" aria-hidden="true"><img src="icon-192.png?v=moonicon2" alt=""><b>Moontalk</b></div>
 <div id="mtLock" role="dialog" aria-modal="true" aria-label="Moontalk locked">
   <div class="mtTop"><img src="icon-192.png?v=moonicon2" alt="">Moontalk</div>
   <div class="mtHero"><div class="mtDp" id="mtLockDp">?</div><h1 id="mtLockTitle">Welcome back</h1><div class="mtWho" id="mtLockWho"></div><div class="mtSub" id="mtLockSub">Enter your password to continue</div></div>
@@ -5248,7 +5248,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=61").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=62").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -5974,18 +5974,20 @@ document.addEventListener("visibilitychange",function(){
   window.__mtRoute=route;
 })();
 
-/* v58 high-security auto-lock + recents privacy cover.
-   Home screen / app-switcher / recents / background pona udane privacy
-   cover (logo mattum, chat theriyadhu) + lock. Return panna Welcome
-   back / Admin password screen, correct password (admin-na fingerprint-um)
-   vechu dhaan unlock, same chat/call restore aagum.
-   File picker / camera / share / save / permission prompt madhri
-   app-ulla action-ku exemption: thirumba varum bodhu lock aagadhu.
-   Active call lock-la cut aagadhu, call pinnadi continue aagum. */
+/* v62 auto-lock relax (Karthik): high security ipa venda, future-la
+   setting-la vechukalam. MT_HIGH_SECURITY_LOCK=false ipa: home screen /
+   background / recents poyi thirumba vandha password kekadhu, chat
+   apdiye continue; recents-la chat theriyama logo privacy cover mattum
+   (Locked word illa), return panna cover remove aagidum. Site close panni
+   (Exit confirm / recents-la close) again open panna fresh load gate-la
+   password dhaan. Future setting ON panna indha flag-a true aakina
+   v58 high-security behaviour (background lock + privacy cover +
+   Welcome back/Admin password, admin fingerprint) thirumba varum. */
+var MT_HIGH_SECURITY_LOCK=false;
 var mtLocked=false,mtLockSnap=null,mtExemptUntil=0,mtExemptActive=false;
 var mtHiddenAt=0,mtBlurTimer=null,mtWrong=0,mtPendingRoom="",mtUnlockBusy=false,mtPenaltyUntil=0,mtBlurred=false;
 window.__mtLocked=false;
-function mtCover(on){var c=$("mtPrivacy");if(c)c.classList.toggle("show",!!on)}
+function mtCover(on){var c=$("mtPrivacy");if(c)c.classList.toggle("show",!!on)} /* recents screen hide, Locked word illa */
 function mtExempt(ms,active){
   mtExemptUntil=Math.max(mtExemptUntil,Date.now()+(ms||15000));
   if(active)mtExemptActive=true;
@@ -6005,6 +6007,7 @@ function mtPaintLock(){
   $("mtLockErr").style.display="none";
 }
 function mtLockNow(reason,force){
+  if(!MT_HIGH_SECURITY_LOCK)return false; /* v62 relax: background lock illa */
   if(!entered||mtLocked)return false;
   if(!force&&mtIsExempt())return false;
   mtCover(true); /* snapshot-ku munnadi cover */
