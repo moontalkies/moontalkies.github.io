@@ -5248,7 +5248,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=59").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=60").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -5768,47 +5768,55 @@ document.addEventListener("visibilitychange",function(){
   if(d>=250&&d<=1500)sendCaptureAlert("capture",true,"visibility-flicker");
 });
 
-/* v57 mobile back: Android gesture back / browser back app ullaye poganum,
-   site close aagakudathu. History trap: ore extra state eppavum armed;
-   back vandha topmost layer close / chat-la irundha list / root-la list-laye
-   toast-oda stay. Apram trap thirumba arm aagum. */
+/* v60 hash router — back swipe root fix, third round.
+   v57/v59 same-URL pushState guard ella surface-layum fail (installed
+   app, Samsung Browser, Chrome): guard entries pointerdown-la push
+   aachu, pointerdown user-activation kedayadhu, so Android history
+   intervention andha entries-a back gesture-la skip panni site close
+   panniduchu. Ippo ovvoru screen-kum real hash entry:
+   #/gate, #/gate/admin, #/gate/signup, #/list, #/chat/<room>, #/locked.
+   Navigation ellaame real click/key activation apram dhaan push aagum
+   (login tap -> #/list, chat row tap -> #/chat/...), back swipe natural-a
+   previous hash-ku pogum, hashchange route apply pannum.
+   Root #/list-la back vandha #/gate entry varum: logoff confirm kaati
+   hash-a #/list-ku restore pannum, Cancel-na list-laye irukum. */
 (function(){
-  var lastRootToast=0;
+  var applying=false,suppressHash="",lastChat=null,underLock="",skipOnce="";
+  function route(){return location.hash||"#/gate"}
+  function go(r){ /* programmatic navigation: hash entry push */
+    if(route()===r)return;
+    suppressHash=r;
+    location.hash=r;
+  }
+  function replace(r){
+    try{history.replaceState({mtRoute:r},"",r)}catch(e){}
+  }
   function shown(id){var e=$(id);return !!(e&&e.classList.contains("show"))}
   function hide(id){var e=$(id);if(e)e.classList.remove("show")}
-  function handleBack(){
-    if(window.__mtLocked)return;
+  /* topmost layer open irundha back adha close pannum, route restore */
+  function closeLayer(){
     var lc=document.getElementById("mtLogoffConfirm");
-    if(lc&&lc.style.display==="flex"){lc.style.display="none";return}
-    if(shown("fingerModal")){hide("fingerModal");return}
-    if(shown("viewer")){$("viewerClose").click();return}
-    if(shown("dpCrop")){closeDpCrop();return}
-    if(shown("attachPreview")){closeAttachPreview();return}
-    if(shown("reactPicker")){closeReactPicker();return}
-    if(shown("fwdPanel")){hide("fwdPanel");fwdId=null;return}
-    if(shown("sheet")){closeSheet();return}
-    if(shown("profileView")){closeUserProfile();return}
+    if(lc&&lc.style.display==="flex"){lc.style.display="none";return true}
+    if(shown("fingerModal")){hide("fingerModal");return true}
+    if(shown("viewer")){$("viewerClose").click();return true}
+    if(shown("dpCrop")){closeDpCrop();return true}
+    if(shown("attachPreview")){closeAttachPreview();return true}
+    if(shown("reactPicker")){closeReactPicker();return true}
+    if(shown("fwdPanel")){hide("fwdPanel");fwdId=null;return true}
+    if(shown("sheet")){closeSheet();return true}
+    if(shown("profileView")){closeUserProfile();return true}
     var panels=["userDetailPanel","userPanel","profilePanel","privacyPanel","wallPanel","changePassPanel","notifyPanel","gifPanel","idSearchPanel","filterPanel"];
-    for(var i=0;i<panels.length;i++){if(shown(panels[i])){hide(panels[i]);return}}
-    if(shown("incoming")){var d=$("declineBtn");if(d)d.click();else hide("incoming");return}
-    if(shown("call")){toast("Call in progress");return}
+    for(var i=0;i<panels.length;i++){if(shown(panels[i])){hide(panels[i]);return true}}
+    if(shown("incoming")){var d=$("declineBtn");if(d)d.click();else hide("incoming");return true}
+    if(shown("call")){toast("Call in progress");return true}
     var menus=["callMenu","magicMenu","attachMenu","adminMenu"];
-    for(var j=0;j<menus.length;j++){if(shown(menus[j])){hide(menus[j]);return}}
-    var dr=$("alDrawer");if(dr&&dr.classList.contains("open")){closeAlDrawer();return}
-    if(shown("chatSearchBar")){closeChatSearch();return}
-    var panel=$("panel");if(panel&&panel.style.display==="block"){panel.style.display="none";return}
-    if(shown("replyBar")){var rc=$("replyCancel");if(rc)rc.click();else hide("replyBar");return}
-    var sug=$("loginSuggest");if(sug&&sug.classList.contains("show")){hideLoginSuggest();return}
-    var gate=$("gate");
-    if(gate&&gate.style.display!=="none"&&!entered){
-      if(gateMode==="admin"){$("adminBackBtn").click();return}
-      if(gateMode==="signup"){$("toLoginBtn").click();return}
-      if(switchMode){var sb=$("switchBackBtn");if(sb){sb.click();return}}
-    }
-    if(entered&&currentRoom){showChatList();return}
-    if(entered){showLogoffConfirm();return}
-    var now=Date.now();
-    if(now-lastRootToast>2500){lastRootToast=now;toast("You are already on the home screen")}
+    for(var j=0;j<menus.length;j++){if(shown(menus[j])){hide(menus[j]);return true}}
+    var dr=$("alDrawer");if(dr&&dr.classList.contains("open")){closeAlDrawer();return true}
+    if(shown("chatSearchBar")){closeChatSearch();return true}
+    var panel=$("panel");if(panel&&panel.style.display==="block"){panel.style.display="none";return true}
+    if(shown("replyBar")){var rc=$("replyCancel");if(rc)rc.click();else hide("replyBar");return true}
+    var sug=$("loginSuggest");if(sug&&sug.classList.contains("show")){hideLoginSuggest();return true}
+    return false;
   }
   function showLogoffConfirm(){
     var m=document.getElementById("mtLogoffConfirm");
@@ -5823,39 +5831,126 @@ document.addEventListener("visibilitychange",function(){
       document.body.appendChild(m);
       m.addEventListener("click",function(e){if(e.target===m)m.style.display="none"});
       document.getElementById("mtLogoffCancel").onclick=function(){m.style.display="none"};
-      document.getElementById("mtLogoffYes").onclick=function(){m.style.display="none";logOff();try{window.close()}catch(e){}};
+      document.getElementById("mtLogoffYes").onclick=function(){
+        m.style.display="none";logOff();
+        replace("#/gate");
+        try{window.close()}catch(e){}
+      };
     }
     m.style.display="flex";
   }
-  /* v59 root fix: Chrome Android history-manipulation intervention
-     user activation illama push panna state-a back gesture-la SKIP
-     pannidum (headless history.back() idha kaatadhu) — adhaan chat
-     back swipe site close aachu. Guard states ellaame real user
-     tap/key gesture kullaye push pannanum: login tap, chat row tap,
-     unlock tap, cancel tap ellaame guard-a replenish pannum.
-     Popstate-la arm pannaadha (activation illa, skip aagidum);
-     oru gesture-la pala guard states munnaadiye vecha, touch illama
-     aduthadutha back swipe-um intercept aagum. */
-  var guardDepth=0,guardTarget=24,guardSeq=0;
-  function arm(){
-    while(guardDepth<guardTarget){
-      try{history.pushState({mtBackTrap:1,seq:++guardSeq},"",location.href)}catch(e){break}
-      guardDepth++;
+  window.__mtShowLogoffConfirm=showLogoffConfirm;
+  /* screen functions wrap: navigation hash entry push pannum */
+  var _showChatList=showChatList;
+  showChatList=function(){
+    if(!applying&&entered&&route().indexOf("#/chat/")===0){
+      /* in-app back button: natural history back, hashchange list apply */
+      history.back();return;
     }
-    window.__mtBackGuardDepth=guardDepth;
+    _showChatList();
+    if(!applying&&entered)go("#/list");
+  };
+  function afterOpen(kind,args){
+    if(!currentRoom)return;
+    lastChat={kind:kind,args:args,room:currentRoom};
+    if(!applying)go("#/chat/"+encodeURIComponent(currentRoom));
   }
-  try{history.replaceState({mtBackBase:1},"",location.href)}catch(e){}
-  window.__mtBackGuardDepth=0;
-  /* Ella user gesture-um guard replenish: pointerdown chat row /
-     login / unlock / cancel click-ku munnadiye varum. */
-  document.addEventListener("pointerdown",arm,true);
-  document.addEventListener("touchstart",arm,{capture:true,passive:true});
-  document.addEventListener("keydown",arm,true);
+  var _openRoom=openRoom;
+  openRoom=function(ownerName,focus,ownerKey){
+    _openRoom(ownerName,focus,ownerKey);
+    afterOpen("room",[ownerName,false,ownerKey]);
+  };
+  var _openDm=openDm;
+  openDm=function(peerName,peerId,focus,peerKey){
+    _openDm(peerName,peerId,focus,peerKey);
+    afterOpen("dm",[peerName,peerId,false,peerKey]);
+  };
+  var _showGate=showGate;
+  showGate=function(m){
+    _showGate(m);
+    if(!applying&&!entered)go(m==="admin"?"#/gate/admin":m==="signup"?"#/gate/signup":"#/gate");
+  };
+  var _logOff=logOff;
+  logOff=function(){
+    _logOff();
+    lastChat=null;underLock="";
+    replace("#/gate");
+  };
+  /* auto-lock hooks (v58 code call pannum) */
+  window.__mtRouteLock=function(on){
+    if(on){
+      if(route()!=="#/locked"){underLock=route();go("#/locked")}
+    }else{
+      var back=underLock&&underLock!=="#/locked"?underLock:"#/list";
+      replace(back);
+      /* locked entry unlock-la chat/list entry-a maaridum; back vandha
+         adhe route duplicate entry varum, adha oru thadava skip pannu */
+      skipOnce=back;
+      underLock="";
+    }
+  };
+  function applyRoute(r){
+    applying=true;
+    try{
+      if(window.__mtLocked){
+        /* lock-la back: locked-laye iru, hash restore */
+        if(r!=="#/locked")go("#/locked");
+        return;
+      }
+      if(skipOnce&&r===skipOnce){skipOnce="";history.back();return}
+      if(!entered){
+        if(r==="#/gate/admin")_showGate("admin");
+        else if(r==="#/gate/signup")_showGate("signup");
+        else if(r==="#/gate")_showGate("login");
+        else replace("#/gate");
+        return;
+      }
+      if(r==="#/list"){
+        if(currentRoom)_showChatList();
+        return;
+      }
+      if(r.indexOf("#/chat/")===0){
+        var room=decodeURIComponent(r.slice(7));
+        if(currentRoom===room)return;
+        if(lastChat&&lastChat.room===room){
+          if(lastChat.kind==="dm")_openDm.apply(null,lastChat.args);
+          else _openRoom.apply(null,lastChat.args);
+        }else{
+          _showChatList();replace("#/list");
+        }
+        return;
+      }
+      if(r.indexOf("#/gate")===0){
+        /* root list-la back: confirm + hash list-ku restore */
+        go("#/list");
+        showLogoffConfirm();
+        return;
+      }
+      if(r==="#/locked"){history.back();return} /* stale locked entry skip */
+      replace(currentRoom?"#/chat/"+encodeURIComponent(currentRoom):"#/list");
+    }finally{applying=false}
+  }
+  /* unlock duplicate entry: same-hash traversal-la hashchange varadhu,
+     popstate mattum varum — adha vechu duplicate-a skip pannu */
   window.addEventListener("popstate",function(){
-    guardDepth=Math.max(0,guardDepth-1);
-    window.__mtBackGuardDepth=guardDepth;
-    handleBack();
+    if(!window.__mtLocked&&skipOnce&&route()===skipOnce){
+      skipOnce="";history.back();
+    }
   });
+  window.addEventListener("hashchange",function(){
+    var r=route();
+    if(suppressHash&&r===suppressHash){suppressHash="";return}
+    suppressHash="";
+    if(!window.__mtLocked&&closeLayer()){
+      /* popup close aachu; irundha screen hash restore */
+      go(entered?(currentRoom?"#/chat/"+encodeURIComponent(currentRoom):"#/list"):(gateMode==="admin"?"#/gate/admin":gateMode==="signup"?"#/gate/signup":"#/gate"));
+      return;
+    }
+    applyRoute(r);
+  });
+  /* initial route: fresh load gate, deep hash entered illa-na gate */
+  if(!location.hash||location.hash.indexOf("#/gate")!==0)replace("#/gate");
+  window.__mtRoute=route;
 })();
 
 /* v58 high-security auto-lock + recents privacy cover.
@@ -5895,6 +5990,7 @@ function mtLockNow(reason,force){
   mtLockSnap={name:myName,key:meKey(),accountId:myAccountId||"",isAdmin:!!isAdmin,
     adminTab:!!(isAdmin&&!myAccountId),userId:myUserId||""};
   mtLocked=true;window.__mtLocked=true;mtWrong=0;
+  try{if(window.__mtRouteLock)window.__mtRouteLock(true)}catch(e){}
   mtPaintLock();
   $("mtLockPass").value="";
   $("app").style.display="none";
@@ -5930,6 +6026,7 @@ function mtUnlockDone(){
   try{refreshPresenceUI()}catch(e){}
   try{markRoomRead()}catch(e){}
   try{if(typeof callId!=="undefined"&&callId&&typeof resumeRemoteMedia==="function")resumeRemoteMedia()}catch(e){}
+  try{if(window.__mtRouteLock)window.__mtRouteLock(false)}catch(e){}
   mtOpenPendingRoom();
 }
 function mtLockFail(msg){
@@ -6092,7 +6189,7 @@ function mtRoomFromTag(tag){
 try{
   var _nt=new URLSearchParams(location.search).get("notifyTag");
   if(_nt){mtPendingRoom=mtRoomFromTag(_nt);
-    try{history.replaceState({mtBackTrap:1},"",location.pathname)}catch(e){}}
+    try{history.replaceState({mtRoute:"#/gate"},"",location.pathname+"#/gate")}catch(e){}}
 }catch(e){}
 if("serviceWorker" in navigator){
   navigator.serviceWorker.addEventListener("message",function(e){
