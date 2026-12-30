@@ -978,6 +978,22 @@ body.userListMode #newChatFab{display:grid}
 #magicMenu button .mmSub{margin-left:auto;color:rgba(255,255,255,.55);font-size:11px;font-weight:600}
 .sys.emoSys{background:rgba(10,22,38,.78);color:#fde68a;border:1px solid rgba(253,230,138,.35);border-radius:999px;padding:7px 14px;font-size:12.5px}
 .sys.emoSys .emoTm{color:rgba(255,255,255,.6);font-weight:600;font-size:11px}
+
+/* admin-only fingerprint unlock (v52) */
+#adminPassRow{display:flex;align-items:stretch;gap:10px}
+#adminPassRow .in{flex:1;min-width:0}
+#adminFingerBtn{flex:0 0 54px;width:54px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+#adminFingerBtn:active{transform:scale(.96)}
+#adminFingerBtn svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#fingerModal{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;background:rgba(4,10,18,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:22px}
+#fingerModal.show{display:flex}
+#fingerCard{width:min(360px,100%);background:linear-gradient(150deg,#0b3b42,#1b2a52 55%,#4b2564);border:1px solid rgba(255,255,255,.28);border-radius:26px;padding:26px 22px 20px;text-align:center;color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#fingerCard .fIco{width:72px;height:72px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35)}
+#fingerCard .fIco svg{width:42px;height:42px;fill:none;stroke:#7ef0d4;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#fingerCard h3{margin:0 0 8px;font-size:20px}
+#fingerCard p{margin:0;color:rgba(255,255,255,.85);font-size:14.5px;line-height:1.55}
+#fingerEnableBtn{width:100%;margin-top:20px;padding:15px;border:none;border-radius:999px;background:linear-gradient(90deg,#f97316,#ec4899);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+#fingerLaterBtn{width:100%;margin-top:8px;padding:12px;border:none;background:none;color:rgba(255,255,255,.85);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
@@ -1034,7 +1050,7 @@ body.userListMode #newChatFab{display:grid}
     <div class="fld" id="passFld"><label id="passLabel">Create password</label><div class="in"><input id="passInput" type="text" class="pwMask" name="mt-passInput" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Password" autocomplete="off"><button id="eye" type="button"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
     <div class="fld" id="confirmFld"><label>Confirm password</label><div class="in"><input id="confirmInput" type="text" class="pwMask" name="mt-confirmInput" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Password again" autocomplete="off"></div></div>
     <div class="gateHint" id="gateHint">Your name and User ID must be unique. Friends can search your User ID and message you privately.</div>
-    <div class="fld" id="adminPassFld" style="display:none"><label>Admin password</label><div class="in"><input id="adminPassInput" type="text" class="pwMask" name="mt-adminPassInput" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Password" autocomplete="off"><button id="adminEye" type="button" style="background:none;border:none;cursor:pointer;color:#8696a0;display:flex;padding:4px"><svg class="icn"><use href="#i-eye"/></svg></button></div></div>
+    <div class="fld" id="adminPassFld" style="display:none"><label>Admin password</label><div id="adminPassRow"><div class="in"><input id="adminPassInput" type="text" class="pwMask" name="mt-adminPassInput" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Password" autocomplete="off"><button id="adminEye" type="button" style="background:none;border:none;cursor:pointer;color:#8696a0;display:flex;padding:4px"><svg class="icn"><use href="#i-eye"/></svg></button></div><button id="adminFingerBtn" type="button" title="Unlock with fingerprint" aria-label="Unlock with fingerprint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a3 3 0 0 1 3 3c0 2-.2 4-.7 6"/><path d="M9.2 13.2c.1 2.5-.2 5-1 7.3"/><path d="M6.7 10.5A6 6 0 0 1 18 12c0 2.3-.2 4.4-.6 6.4"/><path d="M4.8 8.2A9 9 0 0 1 21 12c0 1.7-.1 3.3-.3 4.9"/><path d="M3.2 12c0 3-.3 5.8-1 8.5"/><path d="M12 14v3"/></svg></button></div></div>
     <div id="err">Wrong password</div>
     <div id="adErr"></div>
     <button id="createBtn" type="button">Create account</button>
@@ -1262,6 +1278,7 @@ body.userListMode #newChatFab{display:grid}
 </div></div>
 <div id="installBar"><img src="icon-192.png" alt=""><div class="ibMid"><b>Install Moontalk</b><span id="installText">Opens like an app</span></div><button id="installBtn" type="button">Install</button><button id="installClose" type="button" title="Close">✕</button></div>
 <div id="dpCrop"><div id="dpCropCard"><h3>Adjust profile photo</h3><p>Drag to move · slide or pinch to zoom</p><div id="dpCropStage"><img id="dpCropImg" alt=""></div><input id="dpCropZoom" type="range" min="1" max="3" step="0.01" value="1"><div class="dpCropBtns"><button id="dpCropCancel" type="button">Cancel</button><button id="dpCropSave" type="button">Save DP</button></div></div></div>
+<div id="fingerModal" role="dialog" aria-modal="true"><div id="fingerCard"><div class="fIco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a3 3 0 0 1 3 3c0 2-.2 4-.7 6"/><path d="M9.2 13.2c.1 2.5-.2 5-1 7.3"/><path d="M6.7 10.5A6 6 0 0 1 18 12c0 2.3-.2 4.4-.6 6.4"/><path d="M4.8 8.2A9 9 0 0 1 21 12c0 1.7-.1 3.3-.3 4.9"/><path d="M3.2 12c0 3-.3 5.8-1 8.5"/><path d="M12 14v3"/></svg></div><h3>Enable fingerprint unlock?</h3><p>Next time, tap the fingerprint icon beside the Admin password and use the fingerprint already set on this phone. Your admin password will still work.</p><button id="fingerEnableBtn" type="button">Enable fingerprint</button><button id="fingerLaterBtn" type="button">Not now</button></div></div>
 <div id="toast"></div>
 <script>
 var FB_CONFIG={apiKey:"AIzaSyAImvsJ1C6b3QKL544QnwqFHArk6TsKtHg",authDomain:"uv-studio-gifts.firebaseapp.com",projectId:"uv-studio-gifts",messagingSenderId:"267887543173",appId:"1:267887543173:web:ec429ddc7cb66cda75faec",measurementId:"G-LJETQ24XY4"};
@@ -1689,14 +1706,87 @@ $("switchBackBtn").onclick=function(){
   setTimeout(function(){$("passInput").focus()},60);
 };
 $("adminEye").onclick=function(){var p=$("adminPassInput"),show=!p.classList.contains("pwShow");p.classList.toggle("pwShow",show);$("adminEye").innerHTML=icon(show?"eyeoff":"eye")};
-$("adminOpenBtn").onclick=function(){
-  var p=$("adminPassInput").value;
-  if(p!==ADMIN_PASS){var e=$("adErr");e.textContent="Wrong admin password";e.style.display="block";var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");return}
-  var an="";try{an=localStorage.getItem("moontalkAdminName")||""}catch(e){}
-  if(!an)an=(localStorage.getItem("uvChatAdmin")==="1"&&myName)?myName:"Admin";
-  try{localStorage.setItem("moontalkAdminName",an)}catch(e){}
-  $("adminPassInput").value="";myAccountId="";myUserId="";myBio="";enterChat(an,true,userKey(an));
-};
+function enterAdminNow(){
+   var an="";try{an=localStorage.getItem("moontalkAdminName")||""}catch(e){}
+   if(!an)an=(localStorage.getItem("uvChatAdmin")==="1"&&myName)?myName:"Admin";
+   try{localStorage.setItem("moontalkAdminName",an)}catch(e){}
+   $("adminPassInput").value="";myAccountId="";myUserId="";myBio="";
+   enterChat(an,true,userKey(an));
+ }
+ /* admin-only fingerprint unlock: phone platform authenticator (WebAuthn).
+    Normal user login/create fields never get this icon or handler. */
+ var FINGER_CRED_KEY="moontalkAdminFingerCred",FINGER_SNOOZE_KEY="moontalkAdminFingerSnooze";
+ function fingerCredId(){try{return localStorage.getItem(FINGER_CRED_KEY)||""}catch(e){return ""}}
+ function fingerSupported(){return !!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&navigator.credentials.get&&window.isSecureContext)}
+ function b64u(buf){var b=new Uint8Array(buf),x="";for(var i=0;i<b.length;i++)x+=String.fromCharCode(b[i]);return btoa(x).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+ function unb64u(v){v=v.replace(/-/g,"+").replace(/_/g,"/");while(v.length%4)v+="=";var x=atob(v),b=new Uint8Array(x.length);for(var i=0;i<x.length;i++)b[i]=x.charCodeAt(i);return b.buffer}
+ function fingerChallenge(){var b=new Uint8Array(32);crypto.getRandomValues(b);return b}
+ function adminGateError(m){var e=$("adErr");e.textContent=m;e.style.display="block"}
+ async function enableAdminFingerprint(){
+   if(!fingerSupported()){toast("Fingerprint unlock is not supported on this browser. Please use the admin password.");return false}
+   try{
+     var cred=await navigator.credentials.create({publicKey:{
+       challenge:fingerChallenge(),
+       rp:{name:"Moontalk"},
+       user:{id:new TextEncoder().encode("moontalk-admin"),name:"admin",displayName:"Admin"},
+       pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+       authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},
+       timeout:60000,attestation:"none"
+     }});
+     if(!cred||!cred.rawId)throw new Error("no credential");
+     try{localStorage.setItem(FINGER_CRED_KEY,b64u(cred.rawId));localStorage.removeItem(FINGER_SNOOZE_KEY)}catch(e){}
+     toast("Fingerprint unlock enabled for Admin");
+     return true;
+   }catch(e){
+     toast("Fingerprint was not enabled. Admin password will still work.");
+     return false;
+   }
+ }
+ function maybeOfferAdminFingerprint(){
+   if(!fingerSupported())return;
+   if(fingerCredId()&&!window.__fingerNeedsReenable)return;
+   var snooze=0;try{snooze=+localStorage.getItem(FINGER_SNOOZE_KEY)||0}catch(e){}
+   if(!window.__fingerNeedsReenable&&Date.now()-snooze<7*24*60*60*1000)return;
+   setTimeout(function(){$("fingerModal").classList.add("show")},700);
+ }
+ $("fingerLaterBtn").onclick=function(){
+   $("fingerModal").classList.remove("show");
+   try{localStorage.setItem(FINGER_SNOOZE_KEY,String(Date.now()))}catch(e){}
+ };
+ $("fingerEnableBtn").onclick=async function(){
+   $("fingerModal").classList.remove("show");
+   if(await enableAdminFingerprint())window.__fingerNeedsReenable=false;
+ };
+ $("adminFingerBtn").onclick=async function(){
+   if(gateMode!=="admin")return;
+   $("adErr").style.display="none";
+   if(!fingerSupported()){adminGateError("Fingerprint unlock is not supported on this browser. Please use the admin password.");return}
+   var cid=fingerCredId();
+   if(!cid){
+     adminGateError("First log in with the admin password, then enable fingerprint unlock.");
+     $("adminPassInput").focus();return;
+   }
+   try{
+     var assertion=await navigator.credentials.get({publicKey:{
+       challenge:fingerChallenge(),
+       allowCredentials:[{type:"public-key",id:unb64u(cid),transports:["internal"]}],
+       userVerification:"required",timeout:60000
+     }});
+     if(!assertion||b64u(assertion.rawId)!==cid)throw new Error("credential mismatch");
+     var authData=new Uint8Array(assertion.response.authenticatorData);
+     if(authData.length<37||!(authData[32]&0x04))throw new Error("user verification missing");
+     enterAdminNow();
+   }catch(e){
+     window.__fingerNeedsReenable=true;
+     adminGateError("Fingerprint unlock failed. Please use the admin password.");
+   }
+ };
+ $("adminOpenBtn").onclick=function(){
+   var p=$("adminPassInput").value;
+   if(p!==ADMIN_PASS){var e=$("adErr");e.textContent="Wrong admin password";e.style.display="block";var c=$("gateCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");return}
+   enterAdminNow();
+   maybeOfferAdminFingerprint();
+ };
 $("adminPassInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("adminOpenBtn").click()});
 $("confirmInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("createBtn").click()});
 $("createBtn").onclick=async function(){
@@ -4730,7 +4820,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=51").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=52").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
