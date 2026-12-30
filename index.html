@@ -969,6 +969,9 @@ body.userListMode #newChatFab{display:grid}
 .grid.stick button.imgStick{font-size:0;padding:4px}
 .grid.stick button.imgStick img{width:100%;height:86px;object-fit:contain;display:block}
 .bubble.sticker .stickerImg{width:min(190px,52vw);height:auto;display:block}
+.grid.stick button.myStickAdd{font-size:13px;font-weight:900;color:#fff;border:2px dashed rgba(255,255,255,.55);border-radius:18px;min-height:94px;line-height:1.35}
+.grid.stick button.myStickAdd span{font-size:30px;display:block;line-height:1}
+.grid.stick button.myStick{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 
 
 /* v54 short icons: ore combined call icon + options, attach menu (camera ulla) */
@@ -3740,11 +3743,105 @@ function emojiShowCat(i){
   emojiShowCat(1);
 })();
 var IMG_STICK_PACKS=[["Tamil Tanglish", [["stickers/tamil-super.webp", "Super!"], ["stickers/tamil-semma.webp", "Semma!"], ["stickers/tamil-paavam.webp", "Paavam"], ["stickers/tamil-loosu.webp", "Loosu"], ["stickers/tamil-nalla-iruku.webp", "Nalla Iruku"], ["stickers/tamil-sirippu.webp", "Sirippu"], ["stickers/tamil-love-you.webp", "Love You"], ["stickers/tamil-thoongu.webp", "Thoongu"], ["stickers/tamil-thanks-dude.webp", "Thanks Dude"]]], ["Emotions", [["stickers/emo1-miss-you.webp", "Miss You"], ["stickers/emo1-chellam.webp", "Chellam"], ["stickers/emo1-kutty.webp", "Kutty"], ["stickers/emo1-en-uyire.webp", "En Uyire"], ["stickers/emo1-kovama.webp", "Kovama?"], ["stickers/emo1-sorry-da.webp", "Sorry Da"], ["stickers/emo1-saptiya.webp", "Saptiya?"], ["stickers/emo1-paathu-po.webp", "Paathu Po"], ["stickers/emo1-seekram-va.webp", "Seekram Va"], ["stickers/emo1-enna-panra.webp", "Enna Panra?"], ["stickers/emo1-nalla-thoongu.webp", "Nalla Thoongu"], ["stickers/emo1-good-morning.webp", "Good Morning"]]], ["Emotions 2", [["stickers/emo2-azhatha.webp", "Azhatha"], ["stickers/emo2-sirichidu.webp", "Sirichidu"], ["stickers/emo2-vekkama.webp", "Vekkama?"], ["stickers/emo2-bayama-iruku.webp", "Bayama Iruku"], ["stickers/emo2-sandhosham.webp", "Sandhosham"], ["stickers/emo2-kadavule.webp", "Kadavule"], ["stickers/emo2-aiyoo.webp", "Aiyoo"], ["stickers/emo2-paravala.webp", "Paravala"], ["stickers/emo2-nambikkai.webp", "Nambikkai"], ["stickers/emo2-thookam-varudhu.webp", "Thookam Varudhu"], ["stickers/emo2-pasikudhu.webp", "Pasikudhu"], ["stickers/emo2-jolly.webp", "Jolly"]]]];
+
+/* ===== My Stickers: user add panna sticker avanga account-ku mattum ===== */
+var myStickers=[],myStickersDocId="",myStickersUpdatedAt=0,myStickersLoadedFor="";
+function myStickersLocalKey(){return "moontalkMyStickers:"+meKey()}
+function saveMyStickersLocal(){try{localStorage.setItem(myStickersLocalKey(),JSON.stringify({items:myStickers,updatedAt:myStickersUpdatedAt}))}catch(e){}}
+function loadMyStickersLocal(){try{var o=JSON.parse(localStorage.getItem(myStickersLocalKey())||"null");if(o&&Array.isArray(o.items)){myStickers=o.items;myStickersUpdatedAt=o.updatedAt||0}}catch(e){}}
+async function syncMyStickersRemote(){
+  if(!myName)return;
+  try{await ensureDb();
+    var data={kind:"user-stickers",nameLower:meKey(),items:myStickers,updatedAt:myStickersUpdatedAt};
+    if(myStickersDocId){await FB.updateDoc(FB.doc(db,"chats","openroom","messages",myStickersDocId),data);return}
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-stickers"),FB.where("nameLower","==",meKey())));
+    if(snap.docs.length){myStickersDocId=snap.docs[0].id;await FB.updateDoc(FB.doc(db,"chats","openroom","messages",myStickersDocId),data)}
+    else{var ref=await postDoc(data);myStickersDocId=ref.id}
+  }catch(e){/* local per-account save already done */}
+}
+async function fetchMyStickersRemote(){
+  if(!myName)return;
+  try{await ensureDb();
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-stickers"),FB.where("nameLower","==",meKey())));
+    snap.docs.forEach(function(d){var o=d.data();myStickersDocId=d.id;
+      if((o.updatedAt||0)>myStickersUpdatedAt&&Array.isArray(o.items)){myStickers=o.items;myStickersUpdatedAt=o.updatedAt;saveMyStickersLocal();renderMyStickers()}});
+  }catch(e){}
+}
+function persistMyStickers(){myStickersUpdatedAt=Date.now();saveMyStickersLocal();renderMyStickers();syncMyStickersRemote()}
+function renderMyStickers(){
+  var grid=$("gridSticker");if(!grid)return;
+  grid.querySelectorAll(".myStickZone").forEach(function(x){x.remove()});
+  var h=document.createElement("div");h.className="stickPackTitle myStickZone";h.textContent="My Stickers";
+  grid.insertBefore(h,grid.firstChild);
+  var add=document.createElement("button");add.type="button";add.className="myStickAdd myStickZone";
+  add.innerHTML="<span>+</span>Add Sticker";add.title="Add sticker from phone";
+  add.onclick=function(){$("myStickerFile").click()};
+  h.after(add);
+  var anchor=add;
+  myStickers.forEach(function(src,idx){
+    var b=document.createElement("button");b.type="button";b.className="imgStick myStick myStickZone";b.title="Sticker — long press to delete";
+    var im=document.createElement("img");im.src=src;im.alt="My sticker";im.loading="lazy";b.appendChild(im);
+    var lpTimer=null,lpFired=false;
+    function lpStart(){lpFired=false;clearTimeout(lpTimer);lpTimer=setTimeout(function(){lpFired=true;
+      if(confirm("Delete this sticker from My Stickers?")){myStickers.splice(idx,1);persistMyStickers();toast("Sticker deleted")}},550)}
+    function lpCancel(){clearTimeout(lpTimer)}
+    b.addEventListener("pointerdown",lpStart);b.addEventListener("pointerup",lpCancel);
+    b.addEventListener("pointerleave",lpCancel);b.addEventListener("pointercancel",lpCancel);
+    b.addEventListener("contextmenu",function(e){e.preventDefault();lpCancel();
+      if(confirm("Delete this sticker from My Stickers?")){myStickers.splice(idx,1);persistMyStickers();toast("Sticker deleted")}});
+    b.onclick=function(){if(lpFired){lpFired=false;return}sendTextMsg("Sticker",{sticker:true,stickerImg:src}).catch(function(){})};
+    anchor.after(b);anchor=b;
+  });
+}
+function ensureMyStickers(){
+  if(!myName||myStickersLoadedFor===meKey())return;
+  myStickersLoadedFor=meKey();myStickers=[];myStickersDocId="";myStickersUpdatedAt=0;
+  loadMyStickersLocal();renderMyStickers();fetchMyStickersRemote();
+}
+function fileToStickerDataUrl(file){
+  return new Promise(function(resolve,reject){
+    /* animated gif/webp small-na apdiye keep (animation pogakudathu) */
+    if((file.type==="image/gif"||file.type==="image/webp")&&file.size<=180000){
+      var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=reject;r.readAsDataURL(file);return;
+    }
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){try{
+      var max=384,sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+      var c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);resolve(c.toDataURL("image/webp",0.85));
+    }catch(e){reject(e)}};
+    im.onerror=function(){URL.revokeObjectURL(url);reject(new Error("bad image"))};
+    im.src=url;
+  });
+}
+(function(){
+  var inp=document.createElement("input");inp.type="file";inp.id="myStickerFile";
+  inp.accept="image/*,.webp,.gif";inp.multiple=true;inp.style.display="none";
+  document.body.appendChild(inp);
+  inp.addEventListener("change",async function(){
+    var files=Array.from(inp.files||[]);inp.value="";
+    if(!files.length)return;
+    ensureMyStickers();
+    var added=0;
+    for(var i=0;i<files.length;i++){
+      if(myStickers.length>=60){toast("My Stickers full (60) — delete one first");break}
+      try{var d=await fileToStickerDataUrl(files[i]);
+        if(d.length>260000){toast("One sticker was too big, skipped");continue}
+        if(myStickers.indexOf(d)<0){myStickers.push(d);added++}
+      }catch(e){}
+    }
+    if(added){persistMyStickers();toast(added+" sticker"+(added>1?"s":"")+" added to My Stickers")}
+    else toast("Could not add that sticker");
+  });
+})();
+renderMyStickers();
 IMG_STICK_PACKS.forEach(function(pack){var h=document.createElement("div");h.className="stickPackTitle";h.textContent=pack[0];$("gridSticker").appendChild(h);pack[1].forEach(function(it){var b=document.createElement("button");b.type="button";b.className="imgStick";b.title=it[1];var im=document.createElement("img");im.src=it[0];im.alt=it[1];im.loading="lazy";b.appendChild(im);b.onclick=function(){sendTextMsg(it[1],{sticker:true,stickerImg:it[0]}).catch(function(){})};$("gridSticker").appendChild(b)})});
 STICK.forEach(function(e){var b=document.createElement("button");b.type="button";b.textContent=e;b.onclick=function(){sendTextMsg(e,{sticker:true}).catch(function(){})};$("gridSticker").appendChild(b)});
 GIFS.forEach(function(g){var d=document.createElement("button");d.type="button";d.className="gifCard";d.innerHTML='<span class="g">'+g[0]+'</span><span>GIF · '+g[1]+'</span>';
   d.onclick=function(){sendTextMsg(g[0],{gif:true,label:g[1]}).catch(function(){})};$("gridGif").appendChild(d)});
-$("emojiBtn").onclick=function(){var p=$("panel");p.style.display=p.style.display==="block"?"none":"block";scrollDown()};
+$("emojiBtn").onclick=function(){ensureMyStickers();var p=$("panel");p.style.display=p.style.display==="block"?"none":"block";scrollDown()};
 var panelKeepOpen=false;
 function closePanelOnType(){if(!panelKeepOpen)$("panel").style.display="none"}
 $("textBox").addEventListener("focus",closePanelOnType);
@@ -5292,7 +5389,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=70").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=71").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -5323,6 +5420,30 @@ function playNotifySound(){
     });
   }catch(e){}
 }
+/* Soft tap sound: buttons/icons tap panna mattum. Settings Sound
+   toggle (notifyPrefs.sound) respect pannum; send/receive sound separate. */
+var tapCtx=null,lastTapAt=0;
+function playTapSound(){
+  if(!notifyPrefs.sound)return;
+  var now=Date.now();if(now-lastTapAt<70)return;lastTapAt=now;
+  try{
+    tapCtx=tapCtx||notifyCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(tapCtx.state==="suspended")tapCtx.resume();
+    var t0=tapCtx.currentTime,o=tapCtx.createOscillator(),g=tapCtx.createGain();
+    o.type="triangle";o.frequency.setValueAtTime(640,t0);
+    o.frequency.exponentialRampToValueAtTime(420,t0+0.05);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(0.045,t0+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+0.07);
+    o.connect(g);g.connect(tapCtx.destination);o.start(t0);o.stop(t0+0.08);
+  }catch(e){}
+}
+document.addEventListener("pointerdown",function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  var b=t.closest("button,[role='button']");
+  if(!b||b.disabled||b.id==="sendBtn")return;
+  playTapSound();
+},true);
 async function showSystemNotification(title,body,tag){
   if(!notifyPrefs.on)return "off";
   if(!("Notification" in window))return "unsupported";
