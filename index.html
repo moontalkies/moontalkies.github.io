@@ -5248,7 +5248,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=62").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=63").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -6007,7 +6007,7 @@ function mtPaintLock(){
   $("mtLockErr").style.display="none";
 }
 function mtLockNow(reason,force){
-  if(!MT_HIGH_SECURITY_LOCK)return false; /* v62 relax: background lock illa */
+  if(!MT_HIGH_SECURITY_LOCK&&reason!=="inactivity")return false; /* v62 relax: background lock illa, 5min inactivity mattum */
   if(!entered||mtLocked)return false;
   if(!force&&mtIsExempt())return false;
   mtCover(true); /* snapshot-ku munnadi cover */
@@ -6039,7 +6039,7 @@ function mtOpenPendingRoom(){
   }catch(e){}
 }
 function mtUnlockDone(){
-  mtLocked=false;window.__mtLocked=false;mtWrong=0;
+  mtLocked=false;window.__mtLocked=false;mtWrong=0;mtLastActivity=Date.now();mtHiddenAt=0;
   $("mtLockPass").value="";
   $("mtLock").classList.remove("show");
   mtCover(false);
@@ -6147,10 +6147,41 @@ document.addEventListener("click",function(e){
     mtExemptActive=false;mtExemptUntil=Date.now()+600;
   });
 });
+/* v63: 5 minutes inactivity-na password lock. Touch/type/scroll activity
+   timer reset pannum. Active call-la lock illa. Background-la 5 min mela
+   irundhu vandhalum lock; immediate return password illa, cover mattum. */
+var MT_INACTIVITY_MS=5*60*1000,mtLastActivity=Date.now();
+function mtNoteActivity(){mtLastActivity=Date.now()}
+["pointerdown","touchstart","keydown","input","wheel"].forEach(function(ev){
+  document.addEventListener(ev,mtNoteActivity,{passive:true,capture:true});
+});
+document.addEventListener("scroll",mtNoteActivity,{passive:true,capture:true});
+document.addEventListener("pointermove",function(){
+  if(Date.now()-mtLastActivity>5000)mtNoteActivity();
+},{passive:true});
+function mtInCall(){return !!((typeof callId!=="undefined"&&callId)||(typeof pendingInvite!=="undefined"&&pendingInvite))}
+function mtInactivityLock(){
+  if(!entered||mtLocked||mtInCall()||mtIsExempt())return false;
+  if(Date.now()-mtLastActivity<MT_INACTIVITY_MS)return false;
+  if(mtLockNow("inactivity",true)){
+    mtCover(false); /* password screen theriyanum */
+    setTimeout(function(){$("mtLockPass").focus()},80);
+    return true;
+  }
+  return false;
+}
+setInterval(function(){
+  if(mtInCall()){mtNoteActivity();return} /* call mudinja udane lock aagakudathu */
+  mtInactivityLock();
+},15000);
 function mtReturnToApp(){
   mtBlurred=false;
   if(mtBlurTimer){clearTimeout(mtBlurTimer);mtBlurTimer=null}
   if(!entered){mtCover(false);return}
+  if(!mtLocked&&mtHiddenAt&&Date.now()-mtHiddenAt>=MT_INACTIVITY_MS&&!mtInCall()&&!mtIsExempt()){
+    mtHiddenAt=0;mtLastActivity=0; /* background 5min+ : password */
+    if(mtInactivityLock())return;
+  }
   if(mtLocked){
     mtCover(false);
     setTimeout(function(){$("mtLockPass").focus()},80);
@@ -6168,6 +6199,7 @@ function mtReturnToApp(){
 }
 window.addEventListener("blur",function(){
   mtBlurred=true;
+  if(!mtHiddenAt)mtHiddenAt=Date.now();
   if(!entered)return;
   mtCover(true); /* app-switcher/recents snapshot-la chat theriyakudathu */
   if(mtBlurTimer)clearTimeout(mtBlurTimer);
@@ -6231,7 +6263,7 @@ var _mtOrigActive=isActiveViewing;
 isActiveViewing=function(){return !mtLocked&&_mtOrigActive()};
 var _mtOrigEnter=enterChat;
 enterChat=function(n,admin,key){
-  mtLocked=false;window.__mtLocked=false;
+  mtLocked=false;window.__mtLocked=false;mtLastActivity=Date.now();mtHiddenAt=0;
   $("mtLock").classList.remove("show");mtCover(false);
   _mtOrigEnter(n,admin,key);
   setTimeout(mtOpenPendingRoom,350);
