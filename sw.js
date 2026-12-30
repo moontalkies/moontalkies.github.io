@@ -1,5 +1,5 @@
 /* Moontalk service worker: app shell cache + notification click */
-var CACHE="moontalk-v15";
+var CACHE="moontalk-v16";
 var SHELL=["./","index.html","manifest.webmanifest","icon-192.png?v=moonicon2","icon-512.png?v=moonicon2","icon-maskable-512.png?v=moonicon2","apple-touch-icon.png?v=moonicon2","favicon.png?v=moonicon2"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL)}).then(function(){return self.skipWaiting()}));
@@ -33,11 +33,16 @@ self.addEventListener("fetch",function(e){
 });
 self.addEventListener("notificationclick",function(e){
   e.notification.close();
+  var tag=(e.notification.data&&e.notification.data.tag)||e.notification.tag||"";
   e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(function(list){
     for(var i=0;i<list.length;i++){
-      if("focus" in list[i])return list[i].focus();
+      if("focus" in list[i]){
+        /* password first: page lock aagi, unlock apram andha chat open aagum */
+        try{list[i].postMessage({type:"moontalk-notification",tag:tag})}catch(err){}
+        return list[i].focus();
+      }
     }
-    if(clients.openWindow)return clients.openWindow("./");
+    if(clients.openWindow)return clients.openWindow("./"+(tag?("?notifyTag="+encodeURIComponent(tag)):""));
   }));
 });
 
@@ -46,6 +51,6 @@ self.addEventListener("push",function(e){
   try{d=e.data?e.data.json():{}}catch(err){d={body:e.data?e.data.text():""}}
   e.waitUntil(self.registration.showNotification(d.title||"Moontalk",{
     body:d.body||"New message",icon:"icon-192.png?v=moonicon2",badge:"icon-192.png?v=moonicon2",
-    tag:d.tag||"moontalk",renotify:true,vibrate:[120,60,120],data:{url:d.url||"./"}
+    tag:d.tag||"moontalk",renotify:true,vibrate:[120,60,120],data:{url:d.url||"./",tag:d.tag||"moontalk"}
   }));
 });
