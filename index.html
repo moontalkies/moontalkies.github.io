@@ -5722,4 +5722,48 @@ document.addEventListener("visibilitychange",function(){
   var d=Date.now()-captureHiddenAt;captureHiddenAt=0;
   if(d>=250&&d<=1500)sendCaptureAlert("capture",true,"visibility-flicker");
 });
+
+/* v57 mobile back: Android gesture back / browser back app ullaye poganum,
+   site close aagakudathu. History trap: ore extra state eppavum armed;
+   back vandha topmost layer close / chat-la irundha list / root-la list-laye
+   toast-oda stay. Apram trap thirumba arm aagum. */
+(function(){
+  var lastRootToast=0;
+  function shown(id){var e=$(id);return !!(e&&e.classList.contains("show"))}
+  function hide(id){var e=$(id);if(e)e.classList.remove("show")}
+  function handleBack(){
+    if(shown("fingerModal")){hide("fingerModal");return}
+    if(shown("viewer")){$("viewerClose").click();return}
+    if(shown("dpCrop")){closeDpCrop();return}
+    if(shown("attachPreview")){closeAttachPreview();return}
+    if(shown("reactPicker")){closeReactPicker();return}
+    if(shown("fwdPanel")){hide("fwdPanel");fwdId=null;return}
+    if(shown("sheet")){closeSheet();return}
+    if(shown("profileView")){closeUserProfile();return}
+    var panels=["userDetailPanel","userPanel","profilePanel","privacyPanel","wallPanel","changePassPanel","notifyPanel","gifPanel","idSearchPanel","filterPanel"];
+    for(var i=0;i<panels.length;i++){if(shown(panels[i])){hide(panels[i]);return}}
+    if(shown("incoming")){var d=$("declineBtn");if(d)d.click();else hide("incoming");return}
+    if(shown("call")){toast("Call in progress");return}
+    var menus=["callMenu","magicMenu","attachMenu","adminMenu"];
+    for(var j=0;j<menus.length;j++){if(shown(menus[j])){hide(menus[j]);return}}
+    var dr=$("alDrawer");if(dr&&dr.classList.contains("open")){closeAlDrawer();return}
+    if(shown("chatSearchBar")){closeChatSearch();return}
+    var panel=$("panel");if(panel&&panel.style.display==="block"){panel.style.display="none";return}
+    if(shown("replyBar")){var rc=$("replyCancel");if(rc)rc.click();else hide("replyBar");return}
+    var sug=$("loginSuggest");if(sug&&sug.classList.contains("show")){hideLoginSuggest();return}
+    var gate=$("gate");
+    if(gate&&gate.style.display!=="none"&&!entered){
+      if(gateMode==="admin"){$("adminBackBtn").click();return}
+      if(gateMode==="signup"){$("toLoginBtn").click();return}
+      if(switchMode){var sb=$("switchBackBtn");if(sb){sb.click();return}}
+    }
+    if(entered&&currentRoom){showChatList();return}
+    var now=Date.now();
+    if(now-lastRootToast>2500){lastRootToast=now;toast("You are already on the home screen")}
+  }
+  function arm(){try{history.pushState({mtBackTrap:1},"",location.href)}catch(e){}}
+  try{history.replaceState({mtBackBase:1},"",location.href)}catch(e){}
+  arm();
+  window.addEventListener("popstate",function(){handleBack();arm()});
+})();
 </script></body></html>
