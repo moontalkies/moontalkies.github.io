@@ -5,6 +5,7 @@
 <meta name="description" content="Moontalk — private chat">
 <meta name="theme-color" content="#04121e">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="image" href="splash-anime.jpg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=moonicon2">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=moonicon2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=moonicon2">
@@ -1120,7 +1121,42 @@ body.userListMode #newChatFab{display:grid}
 #mtLockLogOff{display:block;margin:14px auto 0;background:none;border:none;color:rgba(255,255,255,.82);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 #mtLock.shake .mtCard{animation:mtShake .35s}
 @keyframes mtShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* v64 splash: 3D anime girl boy handshake, 1 sec, fresh open mattum */
+#mtSplash{position:fixed;inset:0;overflow:hidden;z-index:100000;background:#17365d;transition:opacity .3s;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+#mtSplash .bg{position:absolute;inset:-4%;background:url(splash-anime.jpg) center/cover no-repeat;animation:mtSpZoom 1s ease both}
+#mtSplash .glow{position:absolute;left:50%;top:54%;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,225,140,.95),rgba(255,170,60,.35) 42%,transparent 70%);transform:translate(-50%,-50%) scale(.35);animation:mtSpGlow 1s ease both;mix-blend-mode:screen}
+#mtSplash .bub{position:absolute;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;gap:5px;animation:mtSpFloat 1s ease both}
+#mtSplash .bub i{width:8px;height:8px;border-radius:50%;background:#fff}
+#mtSplash .b1{left:9%;top:17%;width:82px;height:58px;border-radius:22px 22px 22px 7px}
+#mtSplash .b2{right:9%;top:22%;width:82px;height:58px;border-radius:22px 22px 7px 22px;animation-delay:.08s}
+#mtSplash .heart{position:absolute;left:50%;top:31%;width:22px;height:22px;background:#ff5c8a;transform:translateX(-50%) rotate(45deg) scale(0);animation:mtSpHeart 1s ease both;box-shadow:0 0 26px rgba(255,92,138,.85)}
+#mtSplash .heart:before,#mtSplash .heart:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#ff5c8a}
+#mtSplash .heart:before{left:-11px}#mtSplash .heart:after{top:-11px}
+#mtSplash .txt{position:absolute;left:0;right:0;bottom:58px;text-align:center;padding:0 24px;color:#fff}
+#mtSplash .txt h1{margin:0;font-size:46px;text-shadow:0 4px 24px rgba(0,0,0,.45);animation:mtSpUp 1s ease both}
+#mtSplash .txt p{margin:8px 0 0;color:rgba(255,255,255,.94);font-size:15px;animation:mtSpUp 1s .1s ease both}
+#mtSplash .bar{width:150px;height:5px;background:rgba(255,255,255,.3);border-radius:99px;margin:22px auto 0;overflow:hidden}
+#mtSplash .bar i{display:block;height:100%;background:linear-gradient(90deg,#19e3c2,#ffd166,#ff8a3d);transform-origin:left;animation:mtSpBar 1s linear both}
+@keyframes mtSpZoom{from{transform:scale(1.14) translateY(18px)}to{transform:scale(1.02) translateY(0)}}
+@keyframes mtSpGlow{0%,45%{transform:translate(-50%,-50%) scale(.35);opacity:0}78%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:.85}}
+@keyframes mtSpFloat{from{transform:translateY(34px) scale(.75);opacity:0}to{transform:translateY(-12px) scale(1);opacity:1}}
+@keyframes mtSpHeart{0%,52%{transform:translateX(-50%) rotate(45deg) scale(0);opacity:0}82%{transform:translateX(-50%) rotate(45deg) scale(1.25);opacity:1}100%{transform:translateX(-50%) rotate(45deg) scale(1)}}
+@keyframes mtSpUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes mtSpBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 </style></head><body>
+<div id="mtSplash"><div class="bg"></div><div class="bub b1"><i></i><i></i><i></i></div><div class="bub b2"><i></i><i></i><i></i></div><div class="heart"></div><div class="glow"></div><div class="txt"><h1>Moontalk</h1><p>Connecting every conversation</p><div class="bar"><i></i></div></div></div>
+<script>
+/* v64 splash: fresh open/close-reopen mattum 1 sec, apram password gate.
+   Background return / inactivity unlock-la splash varadhu (overlay remove
+   aagidum; bfcache restore-na udane hide). */
+(function(){
+  var sp=document.getElementById("mtSplash");if(!sp)return;
+  function hide(){if(sp.parentNode)sp.parentNode.removeChild(sp)}
+  window.addEventListener("pageshow",function(e){if(e.persisted)hide()});
+  setTimeout(function(){sp.style.opacity="0";setTimeout(hide,320)},1000);
+})();
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></symbol>
@@ -5248,7 +5284,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=63").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=64").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -5827,15 +5863,27 @@ document.addEventListener("visibilitychange",function(){
        Browser tab: history-la namma entries-ku munnaadi pona site
        vittu veliya pogum; fresh tab-na kadaisiya about:blank, site
        screen-la irukaadhu (tab-a browser dhaan close panna mudiyum). */
+    /* v64: browser-la history exit gate/login page-la land aachu.
+       Ippo blank screen udane, browser direct about:blank (login page
+       varadhu), installed app window.close complete close. */
     exiting=true;window.__mtExiting=true;
-    try{mtCover(true)}catch(e){}
-    try{window.close()}catch(e){}
-    setTimeout(function(){
-      try{history.go(-stack.length)}catch(e){}
+    try{
+      var blk=document.createElement("div");
+      blk.style.cssText="position:fixed;inset:0;background:#fff;z-index:999999";
+      document.body.appendChild(blk);
+    }catch(e){}
+    var standalone=false;
+    try{standalone=(window.matchMedia&&((window.matchMedia("(display-mode: standalone)").matches)||(window.matchMedia("(display-mode: fullscreen)").matches)||(window.matchMedia("(display-mode: minimal-ui)").matches)))||window.navigator.standalone===true}catch(e){}
+    if(standalone){
+      try{window.close()}catch(e){}
+      setTimeout(function(){try{history.go(-history.length)}catch(e){}},250);
       setTimeout(function(){
+        try{window.close()}catch(e){}
         try{location.replace("about:blank")}catch(e){}
-      },800);
-    },350);
+      },700);
+    }else{
+      try{location.replace("about:blank")}catch(e){}
+    }
   }
   function showExitConfirm(){
     var m=document.getElementById("mtExitConfirm");
