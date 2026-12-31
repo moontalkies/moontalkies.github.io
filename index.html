@@ -687,13 +687,13 @@ header .t span{color:rgba(204,251,241,.75)}
 #myDp{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.55);color:#fff}
 #backBtn{color:#fff}
 #msgs{background-color:transparent;background-image:none}
-.day,.enc,.sys{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px}
+.day,.enc,.sys{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);border-radius:999px}
 .enc{color:#fde68a}
 #emptyMsg{color:rgba(255,255,255,.65)}
 .av{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff}
 .bubble{color:#fff;border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
-.row.other .bubble{background:rgba(7,18,32,.72);border:1px solid rgba(255,255,255,.18);border-top-left-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
-.row.me .bubble{background:rgba(55,68,80,.72);border:1px solid rgba(255,255,255,.22);border-top-right-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.row.other .bubble{background:rgba(7,18,32,.84);border:1px solid rgba(255,255,255,.18);border-top-left-radius:4px}
+.row.me .bubble{background:rgba(55,68,80,.84);border:1px solid rgba(255,255,255,.22);border-top-right-radius:4px}
 .bubble.sticker{background:none!important;border:none;box-shadow:none;backdrop-filter:none}
 .bubble.sticker .nmRow{background:rgba(10,24,38,.84);border:1px solid rgba(255,255,255,.18)}
 .meta{color:rgba(255,255,255,.88)}
@@ -739,7 +739,7 @@ header .t span{color:rgba(204,251,241,.75)}
 .alChips button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85)}
 .alChips button.on{background:linear-gradient(90deg,#f97316,#ec4899);color:#fff;border-color:transparent}
 #chatListHead{color:#ccfbf1}
-#chatList .chatRow{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff}
+#chatList .chatRow{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:24px;color:#fff}
 #chatList .chatRow:active{background:rgba(255,255,255,.16)}
 #chatList .chatRow .cav{background:linear-gradient(135deg,#14b8a6,#f97316);color:#fff}
 .chatRow .clast{color:rgba(255,255,255,.65)}
@@ -1033,8 +1033,8 @@ body.userListMode #newChatFab{display:grid}
 .bubble.bareMedia .mediaSlot.isVideoSlot .metaOverlay{bottom:52px}
 .bubble.bareMedia .reactRow{margin-top:4px}
 .captionBubble{margin-top:5px;max-width:min(250px,62vw);padding:7px 10px 5px;border-radius:16px;font-size:15px;line-height:1.42;word-break:break-word;overflow-wrap:anywhere;box-shadow:0 8px 22px rgba(0,0,0,.28);color:#fff}
-.row.other .captionBubble{background:rgba(7,18,32,.72);border:1px solid rgba(255,255,255,.18);border-top-left-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
-.row.me .captionBubble{background:rgba(55,68,80,.72);border:1px solid rgba(255,255,255,.22);border-top-right-radius:4px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.row.other .captionBubble{background:rgba(7,18,32,.84);border:1px solid rgba(255,255,255,.18);border-top-left-radius:4px}
+.row.me .captionBubble{background:rgba(55,68,80,.84);border:1px solid rgba(255,255,255,.22);border-top-right-radius:4px}
 .captionBubble .meta{color:rgba(255,255,255,.88)}
 .fileCard{display:flex;align-items:center;gap:11px;width:min(250px,62vw);padding:13px 14px;background:linear-gradient(135deg,rgba(8,32,48,.9),rgba(24,10,38,.9));color:#fff}
 .row.me .fileCard{background:linear-gradient(135deg,rgba(234,88,12,.9),rgba(219,39,119,.9))}
@@ -2899,6 +2899,7 @@ window.addEventListener("online",function(){
   document.querySelectorAll("[data-media]").forEach(function(slot){ensureMediaParts(slot.dataset.media,true)});
 });
 setInterval(function(){
+  if(document.hidden)return;
   document.querySelectorAll("[data-media] .waiting").forEach(function(w){
     var slot=w.parentElement;if(!slot||!slot.dataset.media)return;
     var _st=mediaState.get(slot.dataset.media);
@@ -3871,7 +3872,7 @@ function fileToStickerDataUrl(file){
   });
 })();
 renderMyStickers();
-IMG_STICK_PACKS.forEach(function(pack){var h=document.createElement("div");h.className="stickPackTitle";h.textContent=pack[0];$("gridSticker").appendChild(h);pack[1].forEach(function(it){var b=document.createElement("button");b.type="button";b.className="imgStick";b.title=it[1];var im=document.createElement("img");im.src=it[0];im.alt=it[1];im.loading="lazy";b.appendChild(im);b.onclick=function(){sendTextMsg(it[1],{sticker:true,stickerImg:it[0]}).catch(function(){})};$("gridSticker").appendChild(b)})});
+IMG_STICK_PACKS.forEach(function(pack){var h=document.createElement("div");h.className="stickPackTitle";h.textContent=pack[0];$("gridSticker").appendChild(h);pack[1].forEach(function(it){var b=document.createElement("button");b.type="button";b.className="imgStick";b.title=it[1];var im=document.createElement("img");im.src=it[0];im.alt=it[1];im.loading="lazy";im.decoding="async";b.appendChild(im);b.onclick=function(){sendTextMsg(it[1],{sticker:true,stickerImg:it[0]}).catch(function(){})};$("gridSticker").appendChild(b)})});
 STICK.forEach(function(e){var b=document.createElement("button");b.type="button";b.textContent=e;b.onclick=function(){sendTextMsg(e,{sticker:true}).catch(function(){})};$("gridSticker").appendChild(b)});
 GIFS.forEach(function(g){var d=document.createElement("button");d.type="button";d.className="gifCard";d.innerHTML='<span class="g">'+g[0]+'</span><span>GIF · '+g[1]+'</span>';
   d.onclick=function(){sendTextMsg(g[0],{gif:true,label:g[1]}).catch(function(){})};$("gridGif").appendChild(d)});
@@ -4531,7 +4532,7 @@ function otherTyping(){
   });
   return found;
 }
-setInterval(function(){if(entered&&currentRoom)refreshPresenceUI()},2000);
+setInterval(function(){if(entered&&currentRoom&&!document.hidden)refreshPresenceUI()},10000);
 
 /* ---------- voice note ---------- */
 var rec=null,recChunks=[];
@@ -5423,7 +5424,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=72").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=73").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
