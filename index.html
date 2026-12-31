@@ -592,6 +592,7 @@ body.adminListMode header{display:none}
 .setRow .srMid{flex:1;min-width:0}
 .setRow b{display:block;font-size:15px}
 .setRow span{display:block;font-size:12.5px;color:#8696a0;margin-top:1px}
+.toneSel{background:#202c33;color:#e9edef;border:1px solid #2a3942;border-radius:10px;padding:9px 10px;font-size:14px;font-weight:600;max-width:46%;outline:none}
 .switch{position:relative;width:48px;height:28px;flex:none}
 .switch input{opacity:0;width:0;height:0;position:absolute}
 .switch i{position:absolute;inset:0;background:#2a3942;border-radius:999px;transition:.2s}
@@ -1503,6 +1504,9 @@ body.userListMode #newChatFab{display:grid}
 <div id="notifyStatus"></div>
 <label class="setRow"><span class="srMid"><b>Message &amp; call alerts</b><span>Alert for new messages and calls</span></span><span class="switch"><input type="checkbox" id="notifyOn"><i></i></span></label>
 <label class="setRow"><span class="srMid"><b>Sound</b><span>Play a sound with the alert</span></span><span class="switch"><input type="checkbox" id="soundOn"><i></i></span></label>
+<div class="setRow"><span class="srMid"><b>Notification tone</b><span>Sound for new messages and calls — tap a tone to hear it</span></span><select id="toneMaster" class="toneSel" aria-label="Notification tone"><option value="chime">Chime</option><option value="bell">Bell</option><option value="pop">Pop</option><option value="soft">Soft</option><option value="alert">Alert</option><option value="none">None</option></select></div>
+<div class="setRow" id="toneWebsiteRow" style="display:none"><span class="srMid"><b>Website visitor tone</b><span>Website Live Chat customer messages</span></span><select id="toneWebsite" class="toneSel" aria-label="Website visitor tone"><option value="">Default</option><option value="chime">Chime</option><option value="bell">Bell</option><option value="pop">Pop</option><option value="soft">Soft</option><option value="alert">Alert</option><option value="none">None</option></select></div>
+<div class="setRow" id="toneChatRow" style="display:none"><span class="srMid"><b id="toneChatLbl">Tone for this chat</b><span>Only this chat; Default uses the tone above</span></span><select id="toneChat" class="toneSel" aria-label="Tone for this chat"><option value="">Default</option><option value="chime">Chime</option><option value="bell">Bell</option><option value="pop">Pop</option><option value="soft">Soft</option><option value="alert">Alert</option><option value="none">None</option></select></div>
 <button class="bigBtn" id="notifyEnableBtn" type="button">Enable notifications</button>
 <button class="ghostBtn" id="notifyTestBtn" type="button">Test notification</button>
 <div id="apkNotifyBox" style="display:none">
@@ -1776,7 +1780,9 @@ var currentRoom=null,currentRoomName="",allMsgs=new Map(),prefsByName={},knownUs
 var presenceByName={},presenceTimer=null,presenceUiTimer=null;
 function roomIdFor(name){if(!isAdmin&&myName&&userKey(name)===userKey(myName))return "user:"+meKey();return "user:"+userKey(name)}
 function normUserId(v){return (v||"").trim().replace(/^@+/,"").toLowerCase()}
-function validUserId(v){return /^[a-z0-9][a-z0-9._]{2,19}$/.test(normUserId(v))&&normUserId(v)!=="admin"}
+function validUserIdFormat(v){return /^[a-z0-9][a-z0-9._]{2,19}$/.test(normUserId(v))}
+/* v87: "admin" reserved — normal user edukka mudiyadhu, aana admin himself profile-la @admin set pannikalam (pfSaveBtn isAdmin check). */
+function validUserId(v){return validUserIdFormat(v)&&normUserId(v)!=="admin"}
 function dmRoomId(a,b){var x=[a,b].sort();return "dm:"+encodeURIComponent(x[0])+"|"+encodeURIComponent(x[1])}
 function isDmRoom(room){return !!(room&&room.indexOf("dm:")===0)}
 function dmPeerKey(room){if(!isDmRoom(room))return "";var parts=room.slice(3).split("|").map(function(x){try{return decodeURIComponent(x)}catch(e){return x}});var me=meKey();return parts[0]===me?parts[1]:(parts[1]===me?parts[0]:"")}
@@ -2116,6 +2122,7 @@ $("createBtn").onclick=async function(){
   var n=$("nameInput").value.trim(),uidRaw=$("idInput").value,p=$("passInput").value,p2=$("confirmInput").value;
   if(n.length<2){gateFail("Please enter your name");$("nameInput").focus();return}
   if(userKey(n)==="admin"){gateFail("This name is not available");return}
+  if(normUserId(uidRaw)==="admin"){gateFail("This username is not available");$("idInput").focus();return}
   if(!validUserId(uidRaw)){gateFail("User ID must be 3-20 letters, numbers, dot or underscore");$("idInput").focus();return}
   if(p.length<4){gateFail("Password must be at least 4 characters");$("passInput").focus();return}
   if(p!==p2){gateFail("Passwords do not match");$("confirmInput").focus();return}
@@ -5227,7 +5234,23 @@ function startVoiceNote(){
     rec.start();startRecViz(st);$("micBtn").classList.add("rec");$("micBtn").innerHTML=icon("stop");
   }).catch(function(e){if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))showPermPanel("mic",function(){startVoiceNote()});else toast("Please allow microphone permission to send a voice note")});
 }
-function stopVoiceToText(){if(vttRec){try{vttRec.stop()}catch(e){}}try{if(window.MTAdmin&&typeof MTAdmin.stopVoiceText==="function")MTAdmin.stopVoiceText()}catch(e){}if(vttApkActive)window.mtApkVoiceEnd()}
+/* v87 bridge names: web pazhaya startVoiceText, APK v3 startVoiceToText —
+   rendu name-um support (start + stop). */
+function mtVoiceBridgeStart(lang){
+  if(!window.MTAdmin)return false;
+  if(typeof MTAdmin.startVoiceText==="function"){MTAdmin.startVoiceText(lang);return true}
+  if(typeof MTAdmin.startVoiceToText==="function"){MTAdmin.startVoiceToText(lang);return true}
+  return false;
+}
+function mtVoiceBridgeStop(){
+  if(!window.MTAdmin)return;
+  try{if(typeof MTAdmin.stopVoiceText==="function")MTAdmin.stopVoiceText()}catch(e){}
+  try{if(typeof MTAdmin.stopVoiceToText==="function")MTAdmin.stopVoiceToText()}catch(e){}
+}
+function mtVoiceBridgeHas(){
+  return !!(window.MTAdmin&&(typeof MTAdmin.startVoiceText==="function"||typeof MTAdmin.startVoiceToText==="function"));
+}
+function stopVoiceToText(){if(vttRec){try{vttRec.stop()}catch(e){}}mtVoiceBridgeStop();if(vttApkActive)window.mtApkVoiceEnd()}
 /* v86 APK voice hook (native -> web): mtApkVoiceText(text,lang,isFinal)
    Replace-style: interim text previous interim-a replace pannum (append
    aagadhu), isFinal=true-na andha text commit aagi adutha utterance
@@ -5265,18 +5288,19 @@ function vttUnsupportedNote(){
 }
 function startVoiceToText(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){
-    /* APK native voice: bridge start panna, result mtApkVoiceText vazhi varum */
+  /* APK native voice first (MTAdmin irundha): bridge start panna, result
+     mtApkVoiceText vazhi varum. WebView SR partial-a irundhaalum native-e. */
+  if(mtVoiceBridgeHas()){
     try{
-      if(window.MTAdmin&&typeof MTAdmin.startVoiceText==="function"){
-        if(vttApkActive){if(typeof MTAdmin.stopVoiceText==="function")MTAdmin.stopVoiceText();window.mtApkVoiceEnd();return}
-        vttApkBase=null;vttApkActive=true;$("micBtn").classList.add("listening");
-        $("textBox").placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now");
-        MTAdmin.startVoiceText(vttLang);return;
-      }
+      if(vttApkActive){mtVoiceBridgeStop();window.mtApkVoiceEnd();return}
+      vttApkBase=null;vttApkActive=true;$("micBtn").classList.add("listening");
+      $("textBox").placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now");
+      if(mtVoiceBridgeStart(vttLang))return;
+      window.mtApkVoiceEnd();
     }catch(e){window.mtApkVoiceEnd()}
-    vttUnsupportedNote();return;
+    if(!SR){vttUnsupportedNote();return}
   }
+  if(!SR){vttUnsupportedNote();return}
   if(vttRec){stopVoiceToText();return}
   var box=$("textBox");vttBase=box.value?box.value.replace(/\s+$/,"")+" ":"";
   var r=new SR();vttRec=r;
@@ -5303,21 +5327,46 @@ function startVoiceToText(){
   };
   try{r.start()}catch(e){vttRec=null;toast("Voice to text could not start")}
 }
-var micPressTimer=0,micLongPressed=false,micDownAt=null;
+/* v87 mic: tap = voice-to-text, long-press (600ms) = voice note.
+   pointerId track + pointerleave/cancel-la timer cancel — tap-la
+   voice note varakoodadhu. APK-layum long-press voice note dhaan. */
+var micPressTimer=0,micLongPressed=false,micDownAt=null,micDownId=null,micDownTime=0;
+function micPressReset(){clearTimeout(micPressTimer);micPressTimer=0;micDownAt=null;micDownId=null}
 $("micBtn").addEventListener("pointerdown",function(e){
+  if(micDownId!==null)return; /* second finger ignore */
   micLongPressed=false;micDownAt={x:e.clientX,y:e.clientY};
+  micDownId=e.pointerId;micDownTime=Date.now();
+  /* touch implicit capture release panna dhaan finger slide-off-la
+     pointerleave varum, timer cancel aagum */
+  try{$("micBtn").releasePointerCapture(e.pointerId)}catch(err){}
   clearTimeout(micPressTimer);
-  micPressTimer=setTimeout(function(){micLongPressed=true;stopVoiceToText();startVoiceNote()},450);
+  var pid=e.pointerId;
+  micPressTimer=setTimeout(function(){
+    if(micDownId!==pid)return; /* already up/leave/cancel — note venda */
+    micLongPressed=true;stopVoiceToText();startVoiceNote();
+  },600);
 });
 $("micBtn").addEventListener("pointerup",function(e){
-  clearTimeout(micPressTimer);
-  if(micDownAt&&Math.hypot(e.clientX-micDownAt.x,e.clientY-micDownAt.y)>24){micDownAt=null;return}
-  micDownAt=null;
-  if(micLongPressed)return;
+  if(micDownId===null||e.pointerId!==micDownId)return;
+  var held=Date.now()-micDownTime,wasLong=micLongPressed;
+  var moved=micDownAt&&Math.hypot(e.clientX-micDownAt.x,e.clientY-micDownAt.y)>24;
+  micPressReset();
+  if(moved)return;
+  if(wasLong)return; /* voice note already start aachu */
   if(rec&&rec.state==="recording"){rec.stop();return}
-  startVoiceToText();
+  if(held>=600){stopVoiceToText();startVoiceNote();return} /* timer throttle aanaalum hold = note */
+  startVoiceToText(); /* tap */
 });
-$("micBtn").addEventListener("pointercancel",function(){clearTimeout(micPressTimer);micDownAt=null});
+$("micBtn").addEventListener("pointerleave",function(e){
+  if(micDownId!==null&&e.pointerId===micDownId)micPressReset();
+});
+$("micBtn").addEventListener("pointercancel",function(e){
+  if(micDownId===null||e.pointerId===micDownId)micPressReset();
+});
+window.addEventListener("pointerup",function(e){
+  /* mic veliya release aana timer kandippa cancel (tap action illa) */
+  if(micDownId!==null&&e.pointerId===micDownId&&e.target!==$("micBtn"))micPressReset();
+},true);
 $("micBtn").addEventListener("contextmenu",function(e){e.preventDefault()});
 /* ---------- free group call (WebRTC mesh, Firestore signaling in same room) ---------- */
 /* Fix v4: STUN mattum irundha mobile data / vera network-la media connect aagama
@@ -6159,15 +6208,15 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=85").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=87").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
 /* ---------- notifications + sound (on/off settings) ---------- */
-var notifyPrefs={on:true,sound:true};
+var notifyPrefs={on:true,sound:true,tone:"chime",websiteTone:"",chatTones:{}};
 try{
   var _np=JSON.parse(localStorage.getItem("moontalkNotify")||"null");
-  if(_np)notifyPrefs={on:_np.on!==false,sound:_np.sound!==false};
+  if(_np)notifyPrefs={on:_np.on!==false,sound:_np.sound!==false,tone:_np.tone||"chime",websiteTone:_np.websiteTone||"",chatTones:(_np.chatTones&&typeof _np.chatTones==="object")?_np.chatTones:{}};
 }catch(e){}
 function saveNotifyPrefs(){
   try{localStorage.setItem("moontalkNotify",JSON.stringify(notifyPrefs))}catch(e){}
@@ -6190,22 +6239,44 @@ if("serviceWorker" in navigator){
   });
 }
 var notifyCtx=null;
-function playNotifySound(){
-  if(!notifyPrefs.sound)return;
+/* v87 notification tones (web WebAudio synth, file illa — APK native tone
+   names-e match: Chime/Bell/Pop/Soft/Alert/None).
+   Note = [freq, startAt, dur, vol, type, endFreq?] */
+var MT_TONES={
+  chime:[[880,0,0.32,0.16,"sine"],[1174.7,0.14,0.32,0.16,"sine"]],
+  bell:[[1568,0,0.7,0.18,"sine"],[2093,0.02,0.55,0.08,"sine"],[2637,0.02,0.35,0.04,"sine"]],
+  pop:[[720,0,0.14,0.3,"triangle",290],[760,0.16,0.14,0.3,"triangle",300]],
+  soft:[[523.25,0,0.5,0.12,"sine"],[659.25,0.16,0.6,0.12,"sine"]],
+  alert:[[988,0,0.16,0.2,"triangle"],[988,0.2,0.16,0.2,"triangle"],[1318.5,0.4,0.28,0.2,"triangle"]],
+  none:[]
+};
+function mtToneName(name){return MT_TONES.hasOwnProperty(name)?name:"chime"}
+function playToneByName(name){
+  var notes=MT_TONES[mtToneName(name)];
+  if(!notes.length)return; /* None = silent */
   try{
     notifyCtx=notifyCtx||new (window.AudioContext||window.webkitAudioContext)();
     if(notifyCtx.state==="suspended")notifyCtx.resume();
     var t0=notifyCtx.currentTime;
-    [[880,0],[1174.7,0.14]].forEach(function(n){
+    notes.forEach(function(n){
       var o=notifyCtx.createOscillator(),g=notifyCtx.createGain();
-      o.type="sine";o.frequency.value=n[0];
+      o.type=n[4]||"sine";o.frequency.setValueAtTime(n[0],t0+n[1]);
+      if(n[5])o.frequency.exponentialRampToValueAtTime(n[5],t0+n[1]+n[2]*0.8);
       g.gain.setValueAtTime(0.0001,t0+n[1]);
-      g.gain.exponentialRampToValueAtTime(0.16,t0+n[1]+0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001,t0+n[1]+0.32);
+      g.gain.exponentialRampToValueAtTime(n[3],t0+n[1]+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+n[1]+n[2]);
       o.connect(g);g.connect(notifyCtx.destination);
-      o.start(t0+n[1]);o.stop(t0+n[1]+0.36);
+      o.start(t0+n[1]);o.stop(t0+n[1]+n[2]+0.05);
     });
   }catch(e){}
+}
+/* tone select panna udane preview kekanum — Sound toggle off aanalum
+   select panna tone preview play aagum (explicit tap), None silent. */
+function previewTone(name){playToneByName(name||notifyPrefs.tone||"chime")}
+function chatToneFor(room){return (room&&notifyPrefs.chatTones[room])||""}
+function playNotifySound(toneName){
+  if(!notifyPrefs.sound)return;
+  playToneByName(toneName||notifyPrefs.tone||"chime");
 }
 /* Soft tap sound: buttons/icons tap panna mattum. Settings Sound
    toggle (notifyPrefs.sound) respect pannum; send/receive sound separate. */
@@ -6313,7 +6384,7 @@ function notifyIncoming(id,m){
   window.__mtLastIncoming={room:m.room,at:Date.now()};
   try{localStorage.setItem("moontalkLastIncomingRoom",m.room)}catch(e){}
   if(viewing)return; /* adhe chat open: notification-um sound-um venda */
-  playNotifySound();
+  playNotifySound(chatToneFor(m.room));
   if(navigator.vibrate)navigator.vibrate(120);
   if(document.visibilityState==="visible"&&!window.__mtLocked){if(entered&&!currentRoom)renderChatList();return} /* app open: banner venda, sound+badge podhum */
   var body=m.kind==="text"?(m.text||"New message"):
@@ -6323,13 +6394,21 @@ function notifyIncoming(id,m){
   showSystemNotification(window.__mtLocked?"Moontalk":(m.name||"Moontalk"),window.__mtLocked?"New message":body,"moontalk-"+m.room);
 }
 function notifyCall(m){
-  playNotifySound();
+  playNotifySound(chatToneFor(m.room));
   if(document.visibilityState==="visible")return;
   showSystemNotification(m.name||"Moontalk",(m.video?"Video call":"Voice call")+" incoming","moontalk-call");
 }
 function refreshNotifyUI(){
   $("notifyOn").checked=!!notifyPrefs.on;
   $("soundOn").checked=!!notifyPrefs.sound;
+  $("toneMaster").value=mtToneName(notifyPrefs.tone);
+  $("toneWebsite").value=notifyPrefs.websiteTone||"";
+  $("toneWebsiteRow").style.display=isAdmin?"flex":"none";
+  var _tc=$("toneChatRow");
+  if(currentRoom){_tc.style.display="flex";
+    $("toneChatLbl").textContent="Tone for "+(currentPeerName||currentRoomName||"this chat");
+    $("toneChat").value=chatToneFor(currentRoom);
+  }else _tc.style.display="none";
   var st=$("notifyStatus"),btn=$("notifyEnableBtn");
   if(!("Notification" in window)){
     st.textContent="Notifications are not supported in this browser. Sound will still play while Moontalk is open.";
@@ -6383,6 +6462,21 @@ $("notifyOn").onchange=function(){
 $("soundOn").onchange=function(){
   notifyPrefs.sound=$("soundOn").checked;saveNotifyPrefs();
   if(notifyPrefs.sound)playNotifySound();
+};
+$("toneMaster").onchange=function(){
+  notifyPrefs.tone=mtToneName($("toneMaster").value);saveNotifyPrefs();
+  previewTone(notifyPrefs.tone);
+};
+$("toneWebsite").onchange=function(){
+  notifyPrefs.websiteTone=$("toneWebsite").value;saveNotifyPrefs();
+  previewTone(notifyPrefs.websiteTone);
+};
+$("toneChat").onchange=function(){
+  if(!currentRoom)return;
+  if($("toneChat").value)notifyPrefs.chatTones[currentRoom]=$("toneChat").value;
+  else delete notifyPrefs.chatTones[currentRoom];
+  saveNotifyPrefs();
+  previewTone(chatToneFor(currentRoom));
 };
 async function enableNotifications(){
   if(!("Notification" in window)){toast("Notifications are not supported in this browser");return}
@@ -6582,13 +6676,14 @@ $("pfSaveBtn").onclick=async function(){
   if(name.length<2){pfFail("Please enter your display name");$("pfName").focus();return}
   if(userKey(name)==="admin"&&!isAdmin){pfFail("This name is not available");return}
   var uid=normUserId(uidRaw);
-  if(uidRaw&&!validUserId(uidRaw)){pfFail("Username must be 3-20 letters, numbers, dot or underscore");$("pfUserId").focus();return}
+  if(uidRaw&&!validUserIdFormat(uidRaw)){pfFail("Username must be 3-20 letters, numbers, dot or underscore");$("pfUserId").focus();return}
+  if(uid==="admin"&&!isAdmin){pfFail("This username is not available");$("pfUserId").focus();return}
   var btn=$("pfSaveBtn");btn.disabled=true;
   try{
     if(isAdmin&&!myAccountId){
       await ensureDb();
       var _users=await fetchUsers();
-      if(uid&&_users.some(function(x){return normUserId(x.userId||"")===uid})){pfFail("This username is already taken. Choose another.");$("pfUserId").focus();return}
+      if(uid&&_users.some(function(x){return !x.isAdmin&&normUserId(x.userId||"")===uid})){pfFail("This username is already taken. Choose another.");$("pfUserId").focus();return}
       myName=name;myUserId=uid;myBio=bio;
       try{localStorage.setItem("moontalkAdminName",name);localStorage.setItem("moontalkAdminUserId",uid);localStorage.setItem("moontalkAdminBio",bio)}catch(e){}
       saveLocalPrefs();persistPrefs();refreshAdminProfile();setDpUI();
@@ -6604,7 +6699,7 @@ $("pfSaveBtn").onclick=async function(){
     if(!me){pfFail("No account found. Please contact the admin.");return}
     if(users.some(function(x){return x.id!==me.id&&(x.userName||"").toLowerCase()===name.toLowerCase()})){
       pfFail("This display name is already taken. Choose another.");$("pfName").focus();return}
-    if(uid&&users.some(function(x){return x.id!==me.id&&normUserId(x.userId||"")===uid})){
+    if(uid&&users.some(function(x){return x.id!==me.id&&!(isAdmin&&x.isAdmin)&&normUserId(x.userId||"")===uid})){
       pfFail("This username is already taken. Choose another.");$("pfUserId").focus();return}
     await FB.updateDoc(FB.doc(msgsCol,me.id),{userName:name,userId:uid,bio:bio,profileUpdatedAt:Date.now()});
     myAccountId=me.id;myName=name;myUserId=uid;myBio=bio;
@@ -6842,7 +6937,7 @@ function wcNotifyIncoming(id,m){
   if(ts&&(ts<enteredAt-3000||Date.now()-ts>180000))return; /* pazhaya msg-ku alert venda */
   var viewing=wcView==="chat"&&wcCurrent===m.sessionId&&document.visibilityState==="visible"&&!window.__mtLocked;
   if(viewing)return; /* adhe website chat open-na notification/sound venda */
-  playNotifySound();
+  playNotifySound(notifyPrefs.websiteTone||"");
   if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
   if(document.visibilityState==="visible"&&!window.__mtLocked)return; /* app open: banner venda */
   var s=wcSessions.get(m.sessionId);
