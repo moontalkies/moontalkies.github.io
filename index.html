@@ -1263,6 +1263,29 @@ body.userListMode #newChatFab{display:grid}
 #msgs.mtSlidePart,#wcMsgs.mtSlidePart,#wcScreen.mtSlidePart{box-shadow:-14px 0 28px rgba(0,0,0,.38)}
 .mtBehind{position:absolute!important;inset:0;z-index:0!important;pointer-events:none!important;overflow:hidden;will-change:transform,filter}
 @media (prefers-reduced-motion:reduce){.mtSlidePart,.mtBehind{will-change:auto}}
+
+/* v101 bubble responsive + admin badge cut fix (ella width-um):
+   bubble flex min-content overflow + badge row edge-ku veliya ponadhala
+   avatar/badge cut aachu. Bubble ipa row-kulla shrink aagum, media/voice/
+   album width screen-ku adapt aagum, badge-ku row padding reserve. */
+#msgs{overflow-x:hidden;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+.row{box-sizing:border-box;max-width:min(88%,560px);padding:0 5px;min-width:0}
+.row .av{flex:0 0 30px}
+.row .bubble{flex:0 1 auto;min-width:0;max-width:calc(100% - 41px);box-sizing:border-box}
+.av .verifiedBadge{right:-3px;bottom:-3px}
+.nmRow{min-width:0}
+.nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vn{width:min(248px,58vw);max-width:100%;box-sizing:border-box}
+.bubble.media img,.bubble.media video,.bubble.media .mediaWrap.isPhoto img,.bubble.media .waiting{width:min(250px,58vw);max-width:100%}
+.bubble.bareMedia .mediaWrap,.bubble.bareMedia .mediaSlot{max-width:100%}
+.bubble.bareMedia .mediaWrap img,.bubble.bareMedia .mediaWrap video{max-width:100%;height:auto}
+.albumGrid{width:min(282px,62vw);max-width:100%}
+.captionBubble,.fileCard{max-width:min(250px,58vw)}
+.bubble.sticker .stickerImg{width:min(190px,50vw)}
+.bubble audio{width:min(230px,54vw);max-width:100%}
+.quoteBox span{max-width:100%}
+@media (max-width:400px){.row{max-width:93%}}
+@media (min-width:768px){.row{max-width:min(72%,560px)}}
 </style></head><body>
 <div id="mtSplash"><div class="bg"></div><div class="bub b1"><i></i><i></i><i></i></div><div class="bub b2"><i></i><i></i><i></i></div><div class="heart"></div><div class="glow"></div><div class="txt"><h1>Moontalk</h1><p>Connecting every conversation</p><div class="bar"><i></i></div></div></div>
 <script>
@@ -1529,6 +1552,7 @@ body.userListMode #newChatFab{display:grid}
 <h3><svg class="icn"><use href="#i-bell"/></svg>Notification Settings<button id="notifyPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
 <p id="notifyIntro">User message and call alerts. Website visitor and Website Live Chat alerts always stay on. With push on, alerts arrive even if Moontalk is closed from recent apps.</p>
 <div id="notifyStatus"></div>
+<label class="setRow" id="browserAlertsRow" style="display:none"><span class="srMid"><b>Alerts in this browser</b><span>OFF = Moontalk Admin app only, no double tone. Turn ON only if you want browser alerts too</span></span><span class="switch"><input type="checkbox" id="browserAlertsOn"><i></i></span></label>
 <label class="setRow" id="notifyOnRow"><span class="srMid"><b>User message &amp; call alerts</b><span>OFF = user messages only. Website visitor &amp; Live Chat alerts always on</span></span><span class="switch"><input type="checkbox" id="notifyOn"><i></i></span></label>
 <label class="setRow"><span class="srMid"><b>Sound</b><span>Play a sound with the alert</span></span><span class="switch"><input type="checkbox" id="soundOn"><i></i></span></label>
 <div class="setRow"><span class="srMid"><b>Notification tone</b><span>Sound for new messages and calls — tap a tone to hear it</span></span><select id="toneMaster" class="toneSel" aria-label="Notification tone"><option value="chime">Chime</option><option value="bell">Bell</option><option value="pop">Pop</option><option value="soft">Soft</option><option value="alert">Alert</option><option value="none">None</option></select></div>
@@ -5793,6 +5817,24 @@ function urlB64ToUint8(base64){
 async function subscribePush(){
   try{
     if(!entered||!myName)return false;
+    if(typeof mtBrowserAlertsOff==="function"&&mtBrowserAlertsOff()){
+      /* pazhaya browser subscription remove + Firestore push-sub delete,
+         illana browser close panniyum push tone varum (double tone root) */
+      try{
+        if("serviceWorker" in navigator){
+          var _reg=await navigator.serviceWorker.ready;
+          var _sub=await _reg.pushManager.getSubscription();
+          if(_sub){
+            var _ep=_sub.endpoint;
+            await _sub.unsubscribe().catch(function(){});
+            await ensureDb();
+            var _snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","push-sub"),FB.where("endpoint","==",_ep)));
+            for(var _i=0;_i<_snap.docs.length;_i++)await FB.deleteDoc(FB.doc(db,"chats","openroom","messages",_snap.docs[_i].id));
+          }
+        }
+      }catch(e){}
+      return false;
+    }
     if(!("serviceWorker" in navigator)||!("PushManager" in window))return false;
     if(!("Notification" in window)||Notification.permission!=="granted")return false;
     var reg=await navigator.serviceWorker.ready;
@@ -6590,18 +6632,25 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=100").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=101").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
 /* ---------- notifications + sound (on/off settings) ---------- */
-var notifyPrefs={on:true,sound:true,tone:"chime",websiteTone:"",chatTones:{}};
+var notifyPrefs={on:true,sound:true,tone:"chime",websiteTone:"",chatTones:{},browserAlerts:false};
 try{
   var _np=JSON.parse(localStorage.getItem("moontalkNotify")||"null");
-  if(_np)notifyPrefs={on:_np.on!==false,sound:_np.sound!==false,tone:_np.tone||"chime",websiteTone:_np.websiteTone||"",chatTones:(_np.chatTones&&typeof _np.chatTones==="object")?_np.chatTones:{}};
+  if(_np)notifyPrefs={on:_np.on!==false,sound:_np.sound!==false,tone:_np.tone||"chime",websiteTone:_np.websiteTone||"",chatTones:(_np.chatTones&&typeof _np.chatTones==="object")?_np.chatTones:{},browserAlerts:_np.browserAlerts===true};
 }catch(e){}
 function saveNotifyPrefs(){
   try{localStorage.setItem("moontalkNotify",JSON.stringify(notifyPrefs))}catch(e){}
+}
+/* v101: admin browser + app rendu tone double aachu. Admin-ku browser
+   alerts default OFF (app mattum); Notification Settings-la toggle ON
+   panna mattum browser alerts varum. Normal user + APK (MTAdmin bridge)
+   affect aagadhu. */
+function mtBrowserAlertsOff(){
+  return !!(typeof isAdmin!=="undefined"&&isAdmin&&!window.MTAdmin&&!notifyPrefs.browserAlerts);
 }
 /* v78: push subscription stale/expire aana thirumba subscribe. App visible
    return + SW update rendu time-um check (5 min throttle). */
@@ -6657,6 +6706,7 @@ function playToneByName(name){
 function previewTone(name){playToneByName(name||notifyPrefs.tone||"chime")}
 function chatToneFor(room){return (room&&notifyPrefs.chatTones[room])||""}
 function playNotifySound(toneName){
+  if(typeof mtBrowserAlertsOff==="function"&&mtBrowserAlertsOff())return;
   if(!notifyPrefs.sound)return;
   playToneByName(toneName||notifyPrefs.tone||"chime");
 }
@@ -6730,6 +6780,7 @@ document.addEventListener("touchstart",unlockTapAudio,{passive:true,capture:true
 async function showSystemNotification(title,body,tag,always){
   /* v90 master alert OFF = user msg/call mattum; website visitor +
      Website Live Chat alert eppavum enable (always=true bypass). */
+  if(typeof mtBrowserAlertsOff==="function"&&mtBrowserAlertsOff())return "off";
   if(!always&&!notifyPrefs.on)return "off";
   if(!("Notification" in window))return "unsupported";
   if(Notification.permission!=="granted")return Notification.permission;
@@ -6790,6 +6841,9 @@ function refreshNotifyUI(){
      Website visitor/live-chat customize + master alert toggle admin-ku mattum. */
   $("notifyIntro").style.display=isAdmin?"":"none";
   $("notifyOnRow").style.display=isAdmin?"flex":"none";
+  var _bar=$("browserAlertsRow");
+  if(_bar){_bar.style.display=(isAdmin&&!window.MTAdmin)?"flex":"none";
+    $("browserAlertsOn").checked=!!notifyPrefs.browserAlerts;}
   $("notifyTestBtn").style.display=isAdmin?"":"none";
   $("notifyOn").checked=!!notifyPrefs.on;
   $("soundOn").checked=!!notifyPrefs.sound;
@@ -6851,6 +6905,12 @@ $("notifyOn").onchange=function(){
   if(notifyPrefs.on&&"Notification" in window&&Notification.permission==="default")enableNotifications();
   refreshNotifyUI();
 };
+$("browserAlertsOn").onchange=function(){
+  notifyPrefs.browserAlerts=$("browserAlertsOn").checked;saveNotifyPrefs();
+  if(notifyPrefs.browserAlerts){enableNotifications()}
+  else{subscribePush();toast("Browser alerts OFF — Moontalk Admin app only")}
+  refreshNotifyUI();
+};
 $("soundOn").onchange=function(){
   notifyPrefs.sound=$("soundOn").checked;saveNotifyPrefs();
   if(notifyPrefs.sound)playNotifySound();
@@ -6891,6 +6951,7 @@ $("savePushRelayBtn").onclick=async function(){
 };
 $("notifyTestBtn").onclick=async function(){
   var was=notifyPrefs.sound;notifyPrefs.sound=true;playNotifySound();notifyPrefs.sound=was;
+  if(typeof mtBrowserAlertsOff==="function"&&mtBrowserAlertsOff()){toast("Browser alerts OFF — app only. Turn ON \"Alerts in this browser\" above for browser test");return}
   if(!notifyPrefs.on){toast("User message alerts are OFF above — turn them on first");return}
   if(!("Notification" in window)){toast("This browser does not support notifications");return}
   if(Notification.permission==="default"){await enableNotifications();return}
