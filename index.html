@@ -1517,9 +1517,9 @@ body.userListMode #newChatFab{display:grid}
 
 <div id="notifyPanel"><div id="notifyCard">
 <h3><svg class="icn"><use href="#i-bell"/></svg>Notification Settings<button id="notifyPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
-<p>New message and call alerts. With push on, alerts arrive even if Moontalk is closed from recent apps.</p>
+<p>User message and call alerts. Website visitor and Website Live Chat alerts always stay on. With push on, alerts arrive even if Moontalk is closed from recent apps.</p>
 <div id="notifyStatus"></div>
-<label class="setRow"><span class="srMid"><b>Message &amp; call alerts</b><span>Alert for new messages and calls</span></span><span class="switch"><input type="checkbox" id="notifyOn"><i></i></span></label>
+<label class="setRow"><span class="srMid"><b>User message &amp; call alerts</b><span>OFF = user messages only. Website visitor &amp; Live Chat alerts always on</span></span><span class="switch"><input type="checkbox" id="notifyOn"><i></i></span></label>
 <label class="setRow"><span class="srMid"><b>Sound</b><span>Play a sound with the alert</span></span><span class="switch"><input type="checkbox" id="soundOn"><i></i></span></label>
 <div class="setRow"><span class="srMid"><b>Notification tone</b><span>Sound for new messages and calls — tap a tone to hear it</span></span><select id="toneMaster" class="toneSel" aria-label="Notification tone"><option value="chime">Chime</option><option value="bell">Bell</option><option value="pop">Pop</option><option value="soft">Soft</option><option value="alert">Alert</option><option value="none">None</option></select></div>
 <div class="setRow" id="toneWebsiteRow" style="display:none"><span class="srMid"><b>Website visitor tone</b><span>Website Live Chat customer messages</span></span><select id="toneWebsite" class="toneSel" aria-label="Website visitor tone"><option value="">Default</option><option value="chime">Chime</option><option value="bell">Bell</option><option value="pop">Pop</option><option value="soft">Soft</option><option value="alert">Alert</option><option value="none">None</option></select></div>
@@ -6252,7 +6252,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=89").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=90").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -6389,8 +6389,10 @@ document.addEventListener("pointercancel",function(){tapCand=null},true);
 document.addEventListener("scroll",function(){tapCand=null},{passive:true,capture:true});
 document.addEventListener("wheel",function(){tapCand=null},{passive:true,capture:true});
 document.addEventListener("touchstart",unlockTapAudio,{passive:true,capture:true});
-async function showSystemNotification(title,body,tag){
-  if(!notifyPrefs.on)return "off";
+async function showSystemNotification(title,body,tag,always){
+  /* v90 master alert OFF = user msg/call mattum; website visitor +
+     Website Live Chat alert eppavum enable (always=true bypass). */
+  if(!always&&!notifyPrefs.on)return "off";
   if(!("Notification" in window))return "unsupported";
   if(Notification.permission!=="granted")return Notification.permission;
   var opts={body:body,icon:new URL("icon-192.png?v=moonicon2",location.href).href,
@@ -6419,6 +6421,7 @@ function notifyIncoming(id,m){
   if(!ts||ts<enteredAt-3000||Date.now()-ts>180000)return; /* pazhaya messages-ku alert venda */
   var viewing=document.visibilityState==="visible"&&currentRoom===m.room&&!window.__mtLocked; /* v79 visible podhum, hasFocus venda */
   if(m.kind==="emotion"){
+    if(!notifyPrefs.on)return; /* v90 user alert OFF */
     playEmotionTone(m.emotion);
     if(navigator.vibrate)try{navigator.vibrate(emoVibrate(m.emotion))}catch(e){}
     if(viewing||(document.visibilityState==="visible"&&!window.__mtLocked))return;
@@ -6428,6 +6431,7 @@ function notifyIncoming(id,m){
   window.__mtLastIncoming={room:m.room,at:Date.now()};
   try{localStorage.setItem("moontalkLastIncomingRoom",m.room)}catch(e){}
   if(viewing)return; /* adhe chat open: notification-um sound-um venda */
+  if(!notifyPrefs.on){if(entered&&!currentRoom)renderChatList();return} /* v90 master OFF: user msg alert illa, badge mattum */
   playNotifySound(chatToneFor(m.room));
   if(navigator.vibrate)navigator.vibrate(120);
   if(document.visibilityState==="visible"&&!window.__mtLocked){if(entered&&!currentRoom)renderChatList();return} /* app open: banner venda, sound+badge podhum */
@@ -6438,6 +6442,7 @@ function notifyIncoming(id,m){
   showSystemNotification(window.__mtLocked?"Moontalk":(m.name||"Moontalk"),window.__mtLocked?"New message":body,"moontalk-"+m.room);
 }
 function notifyCall(m){
+  if(!notifyPrefs.on)return; /* v90 user call alert OFF */
   playNotifySound(chatToneFor(m.room));
   if(document.visibilityState==="visible")return;
   showSystemNotification(m.name||"Moontalk",(m.video?"Video call":"Voice call")+" incoming","moontalk-call");
@@ -6543,7 +6548,7 @@ $("savePushRelayBtn").onclick=async function(){
 };
 $("notifyTestBtn").onclick=async function(){
   var was=notifyPrefs.sound;notifyPrefs.sound=true;playNotifySound();notifyPrefs.sound=was;
-  if(!notifyPrefs.on){toast("Notifications are OFF above — turn them on first");return}
+  if(!notifyPrefs.on){toast("User message alerts are OFF above — turn them on first");return}
   if(!("Notification" in window)){toast("This browser does not support notifications");return}
   if(Notification.permission==="default"){await enableNotifications();return}
   if(Notification.permission==="denied"){toast("Blocked — allow notifications in browser/site settings");return}
@@ -6986,7 +6991,7 @@ function wcNotifyIncoming(id,m){
   if(document.visibilityState==="visible"&&!window.__mtLocked)return; /* app open: banner venda */
   var s=wcSessions.get(m.sessionId);
   showSystemNotification(window.__mtLocked?"Moontalk":(((s&&s.name)||m.name||"Website customer")+" · Website"),
-    window.__mtLocked?"New message":(m.text||"New message"),"moontalk-website-"+m.sessionId);
+    window.__mtLocked?"New message":(m.text||"New message"),"moontalk-website-"+m.sessionId,true);
 }
 /* admin chat list-la mela Website Chats entry (unread badge total) */
 function wcAdminRow(){
