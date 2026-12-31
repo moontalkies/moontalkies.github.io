@@ -1867,7 +1867,7 @@ function setAdminUI(){
   $("createUserMenuBtn").style.display="none";
   $("clearChatBtn").style.display=(isAdmin&&currentRoom)?"flex":"none";
   $("gifKeysMenuBtn").style.display="none";
-  $("changePassMenuBtn").style.display=(!isAdmin&&myAccountId)?"flex":"none";var _pf=$("profileMenuBtn");if(_pf)_pf.style.display=(!isAdmin&&myAccountId)?"flex":"none";var _ap=$("alProfileBtn");if(_ap)_ap.style.display=(!isAdmin&&myAccountId)?"flex":"none";
+  $("changePassMenuBtn").style.display=(!isAdmin&&myAccountId)?"flex":"none";var _pf=$("profileMenuBtn");if(_pf)_pf.style.display=(isAdmin||myAccountId)?"flex":"none";var _ap=$("alProfileBtn");if(_ap)_ap.style.display=(isAdmin||myAccountId)?"flex":"none";
   if(isAdmin)$("installMenuBtn").style.display="none";
   var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&currentRoom&&!isDmRoom(currentRoom))?"flex":"none";
   var _ao=$("alMasterPrivacyBtn");if(_ao)_ao.style.display=isAdmin?"flex":"none";
@@ -2008,7 +2008,7 @@ function enterAdminNow(){
    var an="";try{an=localStorage.getItem("moontalkAdminName")||""}catch(e){}
    if(!an)an=(localStorage.getItem("uvChatAdmin")==="1"&&myName)?myName:"Admin";
    try{localStorage.setItem("moontalkAdminName",an)}catch(e){}
-   $("adminPassInput").value="";myAccountId="";myUserId="";myBio="";
+   $("adminPassInput").value="";myAccountId="";try{myUserId=localStorage.getItem("moontalkAdminUserId")||"";myBio=localStorage.getItem("moontalkAdminBio")||""}catch(e){myUserId="";myBio=""}
    enterChat(an,true,userKey(an));
  }
  /* admin-only fingerprint unlock: phone platform authenticator (WebAuthn).
@@ -3355,7 +3355,8 @@ function profileData(o){
   o=o||{};
   if(o.admin){
     var ai=(typeof adminInfo==="function")?adminInfo():{dp:""};
-    return {name:"Admin",dp:o.dp||ai.dp||"",userId:"",bio:"Moontalk Admin",status:(typeof adminPresenceText==="function")?adminPresenceText():"",admin:true};
+    var _an="Admin",_au="",_ab="Moontalk Admin";try{if(isAdmin){_an=myName||"Admin";_au=myUserId||"";_ab=myBio||_ab}else{_an=localStorage.getItem("moontalkAdminName")||"Admin";_au=localStorage.getItem("moontalkAdminUserId")||"";_ab=localStorage.getItem("moontalkAdminBio")||_ab}}catch(e){}
+    return {name:_an,dp:o.dp||ai.dp||"",userId:_au,bio:_ab,status:(typeof adminPresenceText==="function")?adminPresenceText():"",admin:true};
   }
   var key=o.key||(o.name?userKey(o.name):"");
   var acc=key?accountByKey[key]:null;
@@ -5985,7 +5986,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=84").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=85").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -6350,7 +6351,7 @@ function onAccountDoc(m){
 function pfFail(msg){var e=$("pfErr");e.textContent=msg;e.style.display="block"}
 function paintProfileDp(){$("pfDp").innerHTML=dpHtml(myDp,myName)}
 function openProfileSettings(){
-  if(isAdmin&&!myAccountId)return;
+  if(!isAdmin&&!myAccountId)return;
   $("adminMenu").classList.remove("show");closeAlDrawer();
   $("pfName").value=myName||"";
   $("pfUserId").value=myUserId?("@"+myUserId):"";
@@ -6364,15 +6365,28 @@ $("profileClose").onclick=function(){$("profilePanel").classList.remove("show")}
 $("profilePanel").addEventListener("click",function(e){if(e.target===$("profilePanel"))$("profilePanel").classList.remove("show")});
 $("pfDpBtn").onclick=function(){$("dpInput").click()};
 $("pfSaveBtn").onclick=async function(){
-  if(isAdmin&&!myAccountId)return;
+  if(!isAdmin&&!myAccountId)return;
   var name=$("pfName").value.trim(),uidRaw=$("pfUserId").value.trim(),bio=$("pfBio").value.trim();
   $("pfErr").style.display="none";
   if(name.length<2){pfFail("Please enter your display name");$("pfName").focus();return}
-  if(userKey(name)==="admin"){pfFail("This name is not available");return}
+  if(userKey(name)==="admin"&&!isAdmin){pfFail("This name is not available");return}
   var uid=normUserId(uidRaw);
   if(uidRaw&&!validUserId(uidRaw)){pfFail("Username must be 3-20 letters, numbers, dot or underscore");$("pfUserId").focus();return}
   var btn=$("pfSaveBtn");btn.disabled=true;
   try{
+    if(isAdmin&&!myAccountId){
+      await ensureDb();
+      var _users=await fetchUsers();
+      if(uid&&_users.some(function(x){return normUserId(x.userId||"")===uid})){pfFail("This username is already taken. Choose another.");$("pfUserId").focus();return}
+      myName=name;myUserId=uid;myBio=bio;
+      try{localStorage.setItem("moontalkAdminName",name);localStorage.setItem("moontalkAdminUserId",uid);localStorage.setItem("moontalkAdminBio",bio)}catch(e){}
+      saveLocalPrefs();persistPrefs();refreshAdminProfile();setDpUI();
+      if(!currentRoom)renderChatList();
+      sendPresence(true);
+      $("profilePanel").classList.remove("show");
+      toast(uid?"Profile saved — @"+uid:"Profile saved");
+      return;
+    }
     await ensureDb();
     var users=await fetchUsers();
     var me=users.find(function(x){return (myAccountId&&x.id===myAccountId)||x.nameLower===meKey()});
@@ -7491,4 +7505,39 @@ logOff=function(){
   _mtOrigLogOff();
 };
 
+
+/* v85 Admin APK hooks: native fingerprint + Notification Settings menu.
+   Browser/PWA-la bridge illa, so indha items varadhu; WebAuthn apdiye. */
+window.mtApkState=function(){return {entered:!!entered,isAdmin:!!isAdmin,room:currentRoom||"",peer:currentPeerName||"",locked:!!window.__mtLocked,gateMode:(typeof gateMode!=="undefined"?gateMode:"")}};
+window.mtApkFingerSuccess=function(mode){
+  if(mode==="lock"){if(window.__mtLocked&&typeof mtUnlockDone==="function")mtUnlockDone();return}
+  if(!entered&&typeof enterAdminNow==="function")enterAdminNow();
+};
+window.mtApkFingerFail=function(msg){
+  if(window.__mtLocked){var e=$("mtLockErr");if(e){e.textContent=msg||"Fingerprint unlock failed. Please use the password.";e.style.display="block"}}
+  else if(typeof adminGateError==="function")adminGateError(msg||"Fingerprint unlock failed. Please use the admin password.");
+};
+(function(){
+  if(!window.MTAdmin)return;
+  function bellSvg(){return '<svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>'}
+  function ensureMenus(){
+    var sub=$("alSetSub");
+    if(sub&&isAdmin&&!$("alApkNotifyBtn")){
+      var b=document.createElement("button");b.className="alItem";b.id="alApkNotifyBtn";b.type="button";
+      b.innerHTML=bellSvg()+"Notification Settings";
+      b.onclick=function(){closeAlDrawer();try{MTAdmin.openNotificationSettings("")}catch(e){}};
+      sub.appendChild(b);
+    }
+    var menu=$("adminMenu");
+    if(menu&&isAdmin&&!$("apkChatNotifyBtn")){
+      var c=document.createElement("button");c.id="apkChatNotifyBtn";c.type="button";
+      c.innerHTML='<svg class="icn"><use href="#i-bell"/></svg><span>Notification tone</span>';
+      c.onclick=function(){menu.classList.remove("show");try{MTAdmin.openNotificationSettings(currentPeerName||currentRoomName||"")}catch(e){}};
+      var log=$("logOffBtn");if(log)menu.insertBefore(c,log);else menu.appendChild(c);
+    }
+    var cb=$("apkChatNotifyBtn");
+    if(cb)cb.style.display=(isAdmin&&currentRoom&&currentPeerName)?"flex":"none";
+  }
+  setInterval(ensureMenus,800);
+})();
 </script></body></html>
