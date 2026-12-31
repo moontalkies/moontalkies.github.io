@@ -2390,6 +2390,9 @@ async function sendPresence(online,force){
       kind:"user-presence",nameLower:meKey(),userName:myName,userId:myUserId||"",bio:myBio||"",uid:myUid,
       isAdmin:!!isAdmin,online:!!online,lastSeen:Date.now(),
       typingRoom:(online&&typingState)?currentRoom:"",typingAt:(online&&typingState)?Date.now():0,
+      viewingRoom:(online&&entered&&currentRoom&&document.visibilityState==="visible"&&!window.__mtLocked)?currentRoom:"",
+      wcViewing:(online&&entered&&isAdmin&&typeof wcView!=="undefined"&&wcView==="chat"&&wcCurrent&&document.visibilityState==="visible"&&!window.__mtLocked)?wcCurrent:"",
+      viewingAt:Date.now(),
       ts:FB.serverTimestamp()
     };
     if(isAdmin){
@@ -2568,6 +2571,7 @@ window.addEventListener("pagehide",function(){if(entered)sendPresence(false)});
 document.addEventListener("visibilitychange",function(){
   if(!entered)return;
   if(document.visibilityState==="visible"&&!window.__mtLocked){noteActivity();sendPresence(true);refreshPresenceUI();markRoomRead()}
+  else if(document.visibilityState==="hidden"){sendPresence(true)} /* v76 background: viewingRoom clear, push varanum */
 });
 /* ---------- private rooms: one chat per user, admin sees the list ---------- */
 function setChatChrome(inRoom){
@@ -2613,6 +2617,7 @@ function showChatList(){
   $("chatTitle").textContent="Moontalk";$("members").textContent="Chats";paintPeerUserLine();
   setHeaderDp();refreshAdminProfile();
   setChatChrome(false);
+  try{sendPresence(true)}catch(e){} /* list-ku vandhuta viewingRoom clear */
   if(isAdmin)loadChatList();else renderChatList();
 }
 function openRoom(ownerName,focus,ownerKey){
@@ -2626,7 +2631,10 @@ function openRoom(ownerName,focus,ownerKey){
   setHeaderDp();
   refreshPresenceUI();
   setChatChrome(true);
+  mtLoadCachedRoom(currentRoom);
   renderRoomMessages();
+  if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);
+  try{sendPresence(true)}catch(e){}
   markRoomRead();
   if(focus!==false&&window.innerWidth>768)$("textBox").focus();
 }
@@ -2640,8 +2648,33 @@ function openDm(peerName,peerId,focus,peerKey){
   currentRoom=dmRoomId(meKey(),currentPeerKey);currentRoomName=currentPeerName;
   loadRoomWallpaper(peerName);
   $("chatTitle").textContent=currentPeerName;paintPeerUserLine();
-  setHeaderDp();refreshPresenceUI();setChatChrome(true);renderRoomMessages();markRoomRead();
+  setHeaderDp();refreshPresenceUI();setChatChrome(true);mtLoadCachedRoom(currentRoom);renderRoomMessages();if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);try{sendPresence(true)}catch(e){}markRoomRead();
   if(focus!==false&&window.innerWidth>768)$("textBox").focus();
+}
+/* v76 instant paint: latest room messages localStorage cache (heavy data strip).
+   Notification tap / chat open-la Firestore varadhukulla cache render aagum,
+   apram priority fetch + main listener real docs vechu update pannum. */
+function mtCacheRoom(room){
+  try{
+    if(!room)return;
+    var items=[];
+    allMsgs.forEach(function(m,id){
+      if(m.room!==room||MSG_KINDS.indexOf(m.kind)<0)return;
+      var c={};["kind","name","senderKey","senderUserId","fromAdmin","text","caption","sticker","gif","mime","fileName","fileSize","albumId","albumIdx","albumCount","emotion","replyTo","forwarded","readAt","readBy"].forEach(function(k){if(m[k]!==undefined)c[k]=m[k]});
+      if(m.stickerImg&&String(m.stickerImg).length<3000)c.stickerImg=m.stickerImg;
+      c.room=room;c.ts=tsMs(m.ts);c._cached=1;items.push([id,c]);
+    });
+    items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
+    localStorage.setItem("moontalkRoomCache:"+room,JSON.stringify(items.slice(-60)));
+  }catch(e){}
+}
+function mtLoadCachedRoom(room){
+  try{
+    var raw=localStorage.getItem("moontalkRoomCache:"+room);if(!raw)return 0;
+    var items=JSON.parse(raw)||[],n=0;
+    items.forEach(function(it){if(it&&it[0]&&it[1]&&!allMsgs.has(it[0])){allMsgs.set(it[0],it[1]);n++}});
+    return n;
+  }catch(e){return 0}
 }
 function renderRoomMessages(){
   document.querySelectorAll("#msgs .row,#msgs .sys").forEach(function(el){el.remove()});
@@ -2649,7 +2682,9 @@ function renderRoomMessages(){
   var items=[];
   allMsgs.forEach(function(m,id){if(m.type!=="website-chat"&&m.type!=="website-msg"&&m.room===currentRoom&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||m.kind==="file"||m.kind==="emotion"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
   items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
+  items=items.slice(-120); /* v76: latest 120 mattum render — full history render dhaan late paint root */
   items.forEach(function(it){if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])});
+  mtCacheRoom(currentRoom);
   var em=$("emptyMsg");
   if(!items.length){if(!em){em=document.createElement("div");em.id="emptyMsg";$("msgs").appendChild(em)}em.textContent="No messages yet — say hello!"}
   else if(em)em.remove();
@@ -3501,22 +3536,42 @@ var listening=false,seenInvites=new Set();
    Password mudinja apram mattum call aagum (openRoom post-login). */
 async function mtPriorityRoomFetch(room){
   if(!room)return;
+  var t0=performance.now();
   try{
     await ensureDb();
-    var q=FB.query(msgsCol,FB.where("room","==",room));
-    var apply=function(snap){
-      var docs=snap.docs.slice().sort(function(a,b){return tsMs(a.data().ts)-tsMs(b.data().ts)}).slice(-80);
-      var changed=false;
+    var found=0;
+    var apply=function(snap,phase){
+      var docs=snap.docs.slice().sort(function(a,b){return tsMs(a.data().ts)-tsMs(b.data().ts)});
+      var fresh=[];
       docs.forEach(function(d){var m=d.data();
+        if(!m||m.room!==room)return;
         if(m.type==="website-chat"||m.type==="website-msg")return;
-        if(["text","gif-url","image","video","gif","audio","file","emotion"].indexOf(m.kind)<0)return;
-        if(!allMsgs.has(d.id)){allMsgs.set(d.id,m);changed=true}
-        if(m.kind==="part")return;
+        if(MSG_KINDS.indexOf(m.kind)<0&&m.kind!=="capture-alert")return;
+        found++;
+        var old=allMsgs.get(d.id);
+        if(!old||old._cached){allMsgs.set(d.id,m);if(!old)fresh.push([d.id,m])}
       });
-      if(changed&&currentRoom===room)renderRoomMessages();
+      if(fresh.length&&currentRoom===room){
+        /* pudhu msg latest-na append mattum; pazhaya missing-na capped re-render */
+        var rows=document.querySelectorAll("#msgs .row,#msgs .sys");
+        if(rows.length&&tsMs(fresh[0][1].ts)>=tsMs((allMsgs.get(rows[rows.length-1].dataset.mid)||{}).ts))fresh.forEach(function(it){renderMessage(it[0],it[1])});
+        else renderRoomMessages();
+        mtCacheRoom(room);
+      }
+      window.__mtNotifTiming={room:room,phase:phase,ms:Math.round(performance.now()-t0),found:found};
     };
-    try{apply(await FB.getDocsFromCache(q))}catch(e){}
-    apply(await FB.getDocs(q));
+    /* v76 bounded: latest 40 docs overall (single-field ts index, part/media
+       chunks ellaam download pannaadhu). Pazhaya method room full query —
+       ella part docs-um varum, adhaan notification msg late display root. */
+    var q=FB.query(msgsCol,FB.orderBy("ts","desc"),FB.limit(40));
+    try{apply(await FB.getDocsFromCache(q),"cache")}catch(e){}
+    apply(await FB.getDocs(q),"server");
+    if(!found){
+      /* room romba pazhasu / latest 40-la illa-na mattum kind-filtered fallback */
+      var q2=FB.query(msgsCol,FB.where("room","==",room),FB.where("kind","in",MSG_KINDS),FB.limit(80));
+      try{apply(await FB.getDocsFromCache(q2),"cache-room")}catch(e){}
+      apply(await FB.getDocs(q2),"server-room");
+    }
   }catch(e){}
 }
 window.__mtPriorityRoomFetch=mtPriorityRoomFetch;
@@ -4810,6 +4865,13 @@ async function triggerPush(toOverride){
     if(!pushRelayUrl||(!currentRoom&&!toOverride))return;
     var to=toOverride||(isAdmin?currentRoom:"admin");
     if(!toOverride&&isDmRoom(currentRoom))to="user:"+currentPeerKey;
+    /* v76: receiver adhe chat open panni paathutu irundha push venda.
+       Vera chat / list / background / close-na mattum push with sound. */
+    try{
+      var _pr=to==="admin"?(typeof bestAdminPresence==="function"?bestAdminPresence():null)
+        :(to.indexOf("user:")===0?presenceByName[to.slice(5)]:null);
+      if(_pr&&_pr.online!==false&&currentRoom&&_pr.viewingRoom===currentRoom&&Date.now()-(_pr.viewingAt||_pr.lastSeen||0)<35000)return;
+    }catch(e){}
     await ensureDb();
     var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","push-sub"),FB.where("pushTo","==",to)));
     var endpoints=[];
@@ -5499,7 +5561,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=75").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=76").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -5598,6 +5660,7 @@ async function showSystemNotification(title,body,tag){
   }
 }
 var notifySeen=new Set();
+window.__mtLastIncoming={room:"",at:0};
 function notifyIncoming(id,m){
   if(!entered||!m||notifySeen.has(id))return;
   notifySeen.add(id);
@@ -5613,9 +5676,10 @@ function notifyIncoming(id,m){
     showSystemNotification("Moontalk",window.__mtLocked?"New message":emoNotifyText(m),"moontalk-emo-"+m.room);
     return;
   }
+  window.__mtLastIncoming={room:m.room,at:Date.now()};
+  if(viewing)return; /* v76 adhe chat open-la paathutu irundha notification-um sound-um venda */
   playNotifySound();
-  if(navigator.vibrate&&!viewing)navigator.vibrate(120);
-  if(viewing)return; /* chat paathutu irundha sound mattum */
+  if(navigator.vibrate)navigator.vibrate(120);
   var body=m.kind==="text"?(m.text||"New message"):
     m.kind==="audio"?"Voice note":
     m.kind==="video"?"Video":
@@ -6149,9 +6213,9 @@ function wcNotifyIncoming(id,m){
   var ts=wcTime(m.ts);
   if(ts&&(ts<enteredAt-3000||Date.now()-ts>180000))return; /* pazhaya msg-ku alert venda */
   var viewing=wcView==="chat"&&wcCurrent===m.sessionId&&document.visibilityState==="visible"&&!window.__mtLocked;
+  if(viewing)return; /* v76 adhe website chat open-na notification/sound venda */
   playNotifySound();
-  if(navigator.vibrate&&!viewing)try{navigator.vibrate(120)}catch(e){}
-  if(viewing)return; /* adhe chat paathutu irundha sound mattum */
+  if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
   var s=wcSessions.get(m.sessionId);
   showSystemNotification(window.__mtLocked?"Moontalk":(((s&&s.name)||m.name||"Website customer")+" · Website"),
     window.__mtLocked?"New message":(m.text||"New message"),"moontalk-website-"+m.sessionId);
@@ -6837,6 +6901,26 @@ if("serviceWorker" in navigator){
     if(entered&&!mtLocked){mtCover(true);mtLockNow("notification",true)}
     mtReturnToApp();
     if(entered&&!mtLocked)mtOpenPendingRoom();
+  });
+}
+/* v76 SW push check: adhe chat viewing + recent incoming-na SW notification suppress */
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message",function(e){
+    var d=e.data||{};if(d.type!=="moontalk-push-check"||!e.ports||!e.ports[0])return;
+    var port=e.ports[0],tries=0;
+    var answer=function(){
+      var viewing=(entered&&currentRoom&&document.visibilityState==="visible"&&document.hasFocus()&&!window.__mtLocked)?currentRoom:"";
+      var wc=(entered&&isAdmin&&typeof wcView!=="undefined"&&wcView==="chat"&&wcCurrent&&document.visibilityState==="visible"&&document.hasFocus()&&!window.__mtLocked)?wcCurrent:"";
+      var last=window.__mtLastIncoming||{room:"",at:0};
+      var suppress=!!(viewing&&last.room===viewing&&Date.now()-last.at<15000);
+      try{port.postMessage({viewingRoom:viewing,wcViewing:wc,lastRoom:last.room,suppress:suppress})}catch(err){}
+    };
+    var wait=function(){
+      var last=window.__mtLastIncoming||{at:0};
+      if(Date.now()-last.at<15000||tries>=5){answer();return}
+      tries++;setTimeout(wait,200); /* Firestore listener msg kondu varum varaikum short wait */
+    };
+    wait();
   });
 }
 /* lock-la read receipt / presence leak aagakudathu; login/logoff lock clear */
