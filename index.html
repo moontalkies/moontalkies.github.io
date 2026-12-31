@@ -2173,7 +2173,7 @@ function enterChat(n,admin,key){
   entered=true;enteredAt=Date.now();startListening();refreshDirectory();if(typeof fetchPrivacy==="function")fetchPrivacy();setTimeout(function(){subscribePush()},1500);setTimeout(function(){subscribePush()},8000);
   startPresence();
   if(isAdmin&&typeof wcStartListening==="function")wcStartListening();else if(typeof wcStopListening==="function")wcStopListening();
-  showChatList()
+  if(!(typeof mtPendingRoom!=="undefined"&&(mtPendingRoom||mtPendingLatest)))showChatList()
 }
 async function hashPass(nameLower,pass){
   var raw="uvchat:"+nameLower+":"+pass;
@@ -3549,7 +3549,7 @@ async function mtPriorityRoomFetch(room){
         if(MSG_KINDS.indexOf(m.kind)<0&&m.kind!=="capture-alert")return;
         found++;
         var old=allMsgs.get(d.id);
-        if(!old||old._cached){allMsgs.set(d.id,m);if(!old)fresh.push([d.id,m])}
+        if(!old||old._cached){allMsgs.set(d.id,m);if(!rendered.has(d.id))fresh.push([d.id,m])}
       });
       if(fresh.length&&currentRoom===room){
         /* pudhu msg latest-na append mattum; pazhaya missing-na capped re-render */
@@ -3563,12 +3563,12 @@ async function mtPriorityRoomFetch(room){
     /* v76 bounded: latest 40 docs overall (single-field ts index, part/media
        chunks ellaam download pannaadhu). Pazhaya method room full query —
        ella part docs-um varum, adhaan notification msg late display root. */
-    var q=FB.query(msgsCol,FB.orderBy("ts","desc"),FB.limit(40));
+    var q=FB.query(msgsCol,FB.orderBy("ts","desc"),FB.limit(20));
     try{apply(await FB.getDocsFromCache(q),"cache")}catch(e){}
     apply(await FB.getDocs(q),"server");
     if(!found){
-      /* room romba pazhasu / latest 40-la illa-na mattum kind-filtered fallback */
-      var q2=FB.query(msgsCol,FB.where("room","==",room),FB.where("kind","in",MSG_KINDS),FB.limit(80));
+      /* room latest20-la illana mattum kind-filtered room fallback background-la */
+      var q2=FB.query(msgsCol,FB.where("room","==",room),FB.where("kind","in",MSG_KINDS),FB.limit(30));
       try{apply(await FB.getDocsFromCache(q2),"cache-room")}catch(e){}
       apply(await FB.getDocs(q2),"server-room");
     }
@@ -3580,19 +3580,19 @@ async function startListening(){
   try{await ensureDb()}catch(e){listening=false;var em=$("emptyMsg");if(em)em.textContent="Could not connect. Check your internet connection and refresh.";return}
   startDirectoryListening();
   var q=FB.query(msgsCol,FB.orderBy("ts"),FB.limitToLast(600));
-  FB.onSnapshot(q,function(snap){
-    var _bulkRoom=false,_changes=snap.docChanges();
+  setTimeout(function(){FB.onSnapshot(q,function(snap){
+    var _bulkRoom=false,_changes=snap.docChanges(),_bulk=_changes.length>25;
     _changes.forEach(function(ch){
       var _wd=ch.doc.data();if(_wd&&(_wd.type==="website-chat"||_wd.type==="website-msg"))return; /* v75 website docs: admin Website Chats mattum, normal flow-la varadhu */
       if(ch.type==="removed"){var _rd=ch.doc.data();if(_rd&&_rd.kind==="user-account")removeKnownUser(ch.doc.id);allMsgs.delete(ch.doc.id);removeRow(ch.doc.id);return}
       if(ch.type==="modified"){
         var mm=ch.doc.data();
         if(mm.kind==="admin-privacy"){applyPrivacyDoc(mm);return}
-        if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;if(mm.isAdmin&&mm.privacyMaster)applyPrivacyState(mm.privacyMaster,mm.privacyUsers,mm.privacyUpdatedAt||0);refreshPresenceUI();return}
+        if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;if(mm.isAdmin&&mm.privacyMaster)applyPrivacyState(mm.privacyMaster,mm.privacyUsers,mm.privacyUpdatedAt||0);if(!_bulk)refreshPresenceUI();return}
         if(mm.kind==="user-account"){mm.id=ch.doc.id;upsertKnownUser(mm);onAccountDoc(mm);paintPeerUserLine();return}
         if(mm.kind==="turn-config"){applyTurnConfig(mm);return}
         if(mm.kind==="push-config"){applyPushConfig(mm);return}
-        if(mm.kind==="push-sub")return;
+        if(mm.kind==="push-sub"||mm.kind==="latest-pointer")return;
         if(mm.kind==="user-prefs"){if(mm.nameLower)prefsByName[mm.nameLower]=mm;setHeaderDp();refreshBubbleDps();return}
         if(mm.kind==="room-wallpaper"){
           if(mm.room&&mm.room===currentRoom&&(!roomWallKnown||(mm.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(mm.wallpaper,mm.updatedAt,ch.doc.id);
@@ -3618,7 +3618,7 @@ async function startListening(){
       if(m.kind==="user-account"){m.id=ch.doc.id;upsertKnownUser(m);onAccountDoc(m);paintPeerUserLine();return}
       if(m.kind==="turn-config"){applyTurnConfig(m);return}
       if(m.kind==="push-config"){applyPushConfig(m);return}
-      if(m.kind==="push-sub")return;
+      if(m.kind==="push-sub"||m.kind==="latest-pointer")return;
       if(m.kind==="gif-config"){applyGifKeys(m.keys);return}
       if(m.kind==="user-prefs"){
         if(m.nameLower)prefsByName[m.nameLower]=m;
@@ -3661,12 +3661,13 @@ async function startListening(){
       }
     });
     if(_bulkRoom&&currentRoom)renderRoomMessages();
+    if(_bulk){try{refreshPresenceUI()}catch(e){}}
     var empty=$("emptyMsg");
     if(empty&&!rendered.size&&currentRoom)empty.textContent="No messages yet — say hello!";
     if(entered&&!currentRoom)renderChatList();
   },function(){
     var empty=$("emptyMsg");if(empty)empty.textContent="Could not connect. Check your internet connection and try again.";
-  });
+  });},1500); /* v79 main snapshot defer: cache/fast-lane first paint */
   /* v78 fast lane: latest 20 docs mattum thani listener. Pudhu msg vandha
      main 600-doc snapshot process mudiyura varaikum wait pannama udane
      render + notify. Dedup: rendered set + notifySeen. */
@@ -3680,7 +3681,8 @@ async function startListening(){
         if(!m||!m.room||m.type==="website-chat"||m.type==="website-msg")return;
         if(MSG_KINDS.indexOf(m.kind)<0&&m.kind!=="call-invite")return;
         var ts=tsMs(m.ts);
-        if(!ts||ts<enteredAt-3000||Date.now()-ts>180000)return; /* live incoming mattum */
+        if(!ts||Date.now()-ts>7*24*3600*1000)return;
+        if(m.kind==="call-invite"&&(ts<enteredAt-3000||Date.now()-ts>180000))return; /* pazhaya call ring venda; msg render aaganum */
         fresh.push([ch.doc.id,m]);
       });
       fresh.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
@@ -3815,7 +3817,18 @@ $("createUserBtn").onclick=async function(){
   }catch(e){toast("Could not create the user — check your internet connection and try again.")}
   finally{btn.disabled=false}
 };
-async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=meKey();if(myUserId)obj.senderUserId=myUserId;if(isDmRoom(currentRoom)&&obj.kind!=="capture-alert"){obj.dmPeerKey=currentPeerKey;obj.dmPeerName=currentPeerName;if(currentPeerId)obj.dmPeerId=currentPeerId}if(myDp&&obj.kind!=="capture-alert")obj.dp=myDp;if(obj.kind!=="gif-config"&&obj.kind!=="push-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();var ref=await FB.addDoc(msgsCol,obj);if(obj.kind==="capture-alert")triggerPush("admin");else if(MSG_KINDS.indexOf(obj.kind)>=0||obj.kind==="call-invite")triggerPush();return ref}
+async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=meKey();if(myUserId)obj.senderUserId=myUserId;if(isDmRoom(currentRoom)&&obj.kind!=="capture-alert"){obj.dmPeerKey=currentPeerKey;obj.dmPeerName=currentPeerName;if(currentPeerId)obj.dmPeerId=currentPeerId}if(myDp&&obj.kind!=="capture-alert")obj.dp=myDp;if(obj.kind!=="gif-config"&&obj.kind!=="push-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();var ref=await FB.addDoc(msgsCol,obj);
+  if(MSG_KINDS.indexOf(obj.kind)>=0&&obj.room){
+    /* v79 latest pointer: notification tap-la endha chat-nu chinna doc-la
+       theriyum; 600-doc/47MB snapshot wait venda. */
+    try{
+      var _to=isDmRoom(obj.room)?("user:"+currentPeerKey):(isAdmin?obj.room:"admin");
+      await FB.setDoc(FB.doc(msgsCol,"latest-"+_to.replace(/[^a-z0-9]+/gi,"-")),
+        {kind:"latest-pointer",pushTo:_to,room:obj.room,msgId:ref.id,msgKind:obj.kind,
+         name:myName,preview:String(obj.text||obj.caption||"").slice(0,80),ts:FB.serverTimestamp()});
+    }catch(e){}
+  }
+  if(obj.kind==="capture-alert")triggerPush("admin");else if(MSG_KINDS.indexOf(obj.kind)>=0||obj.kind==="call-invite")triggerPush();return ref}
 async function sendTextMsg(text,extra){
   if(!currentRoom){toast("Open a chat first");throw new Error("no-room")}
   var o={kind:"text",text:text};if(extra)for(var k in extra)o[k]=extra[k];
@@ -5595,7 +5608,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=78").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=79").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -5719,18 +5732,20 @@ function notifyIncoming(id,m){
   if(m.albumId&&m.albumIdx>0)return;
   var ts=m.ts&&m.ts.toDate?m.ts.toDate().getTime():0;
   if(!ts||ts<enteredAt-3000||Date.now()-ts>180000)return; /* pazhaya messages-ku alert venda */
-  var viewing=document.visibilityState==="visible"&&document.hasFocus()&&currentRoom===m.room&&!window.__mtLocked; /* v78 idle-a chat open irundhalum suppress */
+  var viewing=document.visibilityState==="visible"&&currentRoom===m.room&&!window.__mtLocked; /* v79 visible podhum, hasFocus venda */
   if(m.kind==="emotion"){
     playEmotionTone(m.emotion);
     if(navigator.vibrate)try{navigator.vibrate(emoVibrate(m.emotion))}catch(e){}
-    if(viewing)return;
+    if(viewing||(document.visibilityState==="visible"&&!window.__mtLocked))return;
     showSystemNotification("Moontalk",window.__mtLocked?"New message":emoNotifyText(m),"moontalk-emo-"+m.room);
     return;
   }
   window.__mtLastIncoming={room:m.room,at:Date.now()};
-  if(viewing)return; /* v76 adhe chat open-la paathutu irundha notification-um sound-um venda */
+  try{localStorage.setItem("moontalkLastIncomingRoom",m.room)}catch(e){}
+  if(viewing)return; /* adhe chat open: notification-um sound-um venda */
   playNotifySound();
   if(navigator.vibrate)navigator.vibrate(120);
+  if(document.visibilityState==="visible"&&!window.__mtLocked){if(entered&&!currentRoom)renderChatList();return} /* app open: banner venda, sound+badge podhum */
   var body=m.kind==="text"?(m.text||"New message"):
     m.kind==="audio"?"Voice note":
     m.kind==="video"?"Video":
@@ -6123,12 +6138,13 @@ function handleCaptureAlert(id,m){
   var ts=tsMs(m.ts);
   if(!ts||ts<enteredAt-3000||Date.now()-ts>180000)return; /* pazhaya alert history-la mattum theriyum */
   if(captureAlertSeen.has(id))return;
-  var viewing=document.visibilityState==="visible"&&document.hasFocus()&&currentRoom===m.room;
+  var viewing=document.visibilityState==="visible"&&currentRoom===m.room;
   if(viewing){renderCaptureAlert(id,m,false);playNotifySound();return}
   captureAlertSeen.add(id);
   playNotifySound();
   if(navigator.vibrate)navigator.vibrate([120,60,120]);
   toast(captureAlertText(m));
+  if(document.visibilityState==="visible"&&!window.__mtLocked)return; /* app open: banner venda */
   showSystemNotification("Moontalk",window.__mtLocked?"New message":captureAlertText(m),"moontalk-capture-"+m.room);
 }
 function captureCanAlert(){
@@ -6264,9 +6280,10 @@ function wcNotifyIncoming(id,m){
   var ts=wcTime(m.ts);
   if(ts&&(ts<enteredAt-3000||Date.now()-ts>180000))return; /* pazhaya msg-ku alert venda */
   var viewing=wcView==="chat"&&wcCurrent===m.sessionId&&document.visibilityState==="visible"&&!window.__mtLocked;
-  if(viewing)return; /* v76 adhe website chat open-na notification/sound venda */
+  if(viewing)return; /* adhe website chat open-na notification/sound venda */
   playNotifySound();
   if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
+  if(document.visibilityState==="visible"&&!window.__mtLocked)return; /* app open: banner venda */
   var s=wcSessions.get(m.sessionId);
   showSystemNotification(window.__mtLocked?"Moontalk":(((s&&s.name)||m.name||"Website customer")+" · Website"),
     window.__mtLocked?"New message":(m.text||"New message"),"moontalk-website-"+m.sessionId);
@@ -6670,7 +6687,7 @@ window.__wc={sessions:wcSessions,msgs:wcMsgs,showList:wcShowList,openChat:wcOpen
    Welcome back/Admin password, admin fingerprint) thirumba varum. */
 var MT_HIGH_SECURITY_LOCK=false;
 var mtLocked=false,mtLockSnap=null,mtExemptUntil=0,mtExemptActive=false;
-var mtHiddenAt=0,mtBlurTimer=null,mtWrong=0,mtPendingRoom="",mtUnlockBusy=false,mtPenaltyUntil=0,mtBlurred=false;
+var mtHiddenAt=0,mtBlurTimer=null,mtWrong=0,mtPendingRoom="",mtPendingLatest=false,mtUnlockBusy=false,mtPenaltyUntil=0,mtBlurred=false;
 window.__mtLocked=false;
 function mtCover(on){var c=$("mtPrivacy");if(c)c.classList.toggle("show",!!on)} /* recents screen hide, Locked word illa */
 function mtExempt(ms,active){
@@ -6727,6 +6744,75 @@ function mtOpenPendingRoom(){
     if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(room);
   }catch(e){}
 }
+
+/* v79 notification tap instant: relay payload empty, room tag-la varadhu.
+   Password type pandra time-la latest docs prefetch; unlock aanadhum
+   cache/memory-la irundhu udane andha chat open + paint, network background. */
+function mtPickLatestIncoming(){
+  var best=null,bestId=null;
+  allMsgs.forEach(function(m,id){
+    if(!m||m.type==="website-chat"||m.type==="website-msg")return;
+    if(!isReceiverOf(m))return;
+    if(!best||tsMs(m.ts)>tsMs(best.ts)){best=m;bestId=id}
+  });
+  return best?{id:bestId,m:best}:null;
+}
+function mtApplyLatestDocs(docs){
+  (docs||[]).forEach(function(d){
+    var m=d.data?d.data():d.m,id=d.id;
+    if(!m||!m.room)return;
+    if(m.type==="website-chat"||m.type==="website-msg")return;
+    if(MSG_KINDS.indexOf(m.kind)<0&&m.kind!=="capture-alert")return;
+    var old=allMsgs.get(id);
+    if(!old||old._cached)allMsgs.set(id,m);
+  });
+}
+function mtPrefetchLatest(){
+  try{
+    ensureDb().then(function(){
+      var q=FB.query(msgsCol,FB.orderBy("ts","desc"),FB.limit(20));
+      FB.getDocsFromCache(q).then(function(s){window.__mtPreLatest=s.docs}).catch(function(){});
+      FB.getDocs(q).then(function(s){window.__mtPreLatest=s.docs}).catch(function(){});
+      if(typeof myPushTo==="function"&&myName){
+        var pq=FB.query(msgsCol,FB.where("kind","==","latest-pointer"),FB.where("pushTo","==",myPushTo()));
+        FB.getDocs(pq).then(function(s){window.__mtPrePointer=s.docs.map(function(x){return x.data()})}).catch(function(){});
+      }
+    }).catch(function(){});
+  }catch(e){}
+}
+function mtPointerRoom(list){
+  var best=null;
+  (list||[]).forEach(function(p){if(p&&p.room&&(!best||tsMs(p.ts)>tsMs(best.ts)))best=p});
+  return best?best.room:"";
+}
+async function mtOpenLatestIncoming(){
+  if(!mtPendingLatest||!entered||mtLocked)return;
+  mtPendingLatest=false;
+  var t0=performance.now();
+  var openPick=function(){
+    var p=mtPickLatestIncoming();
+    if(p&&p.m.room){mtPendingRoom=p.m.room;mtOpenPendingRoom();
+      window.__mtNotifTiming={phase:"latest-open",ms:Math.round(performance.now()-t0),room:p.m.room};return true}
+    return false;
+  };
+  if(window.__mtPrePointer){var _pr=mtPointerRoom(window.__mtPrePointer);window.__mtPrePointer=null;
+    if(_pr){mtPendingRoom=_pr;mtOpenPendingRoom();window.__mtNotifTiming={phase:"pointer-prefetch",ms:Math.round(performance.now()-t0),room:_pr};return}}
+  if(window.__mtPreLatest){mtApplyLatestDocs(window.__mtPreLatest);window.__mtPreLatest=null;if(openPick())return}
+  if(openPick())return; /* fast-lane/memory-la already iruku */
+  try{
+    await ensureDb();
+    try{
+      var pq=FB.query(msgsCol,FB.where("kind","==","latest-pointer"),FB.where("pushTo","==",myPushTo()));
+      var ps=await FB.getDocs(pq);
+      var _pr2=mtPointerRoom(ps.docs.map(function(x){return x.data()}));
+      if(_pr2){mtPendingRoom=_pr2;mtOpenPendingRoom();window.__mtNotifTiming={phase:"pointer-query",ms:Math.round(performance.now()-t0),room:_pr2};return}
+    }catch(e){}
+    var q=FB.query(msgsCol,FB.orderBy("ts","desc"),FB.limit(20));
+    try{var cs=await FB.getDocsFromCache(q);mtApplyLatestDocs(cs.docs);if(openPick()){mtPrefetchLatest();return}}catch(e){}
+    var ss=await FB.getDocs(q);mtApplyLatestDocs(ss.docs);if(openPick())return;
+  }catch(e){}
+  showChatList(); /* kandupudika mudiyala-na list, blank venda */
+}
 function mtUnlockDone(){
   mtLocked=false;window.__mtLocked=false;mtWrong=0;mtLastActivity=Date.now();mtHiddenAt=0;
   $("mtLockPass").value="";
@@ -6741,7 +6827,7 @@ function mtUnlockDone(){
   try{if(typeof wcMaybeMarkRead==="function")wcMaybeMarkRead()}catch(e){}
   try{if(typeof callId!=="undefined"&&callId&&typeof resumeRemoteMedia==="function")resumeRemoteMedia()}catch(e){}
   try{if(window.__mtRouteLock)window.__mtRouteLock(false)}catch(e){}
-  mtOpenPendingRoom();
+  mtOpenPendingRoom();mtOpenLatestIncoming();
 }
 function mtLockFail(msg){
   mtWrong++;
@@ -6936,7 +7022,7 @@ function mtRoomFromTag(tag){
 }
 try{
   var _nt=new URLSearchParams(location.search).get("notifyTag");
-  if(_nt){mtPendingRoom=mtRoomFromTag(_nt);
+  if(_nt){mtPendingRoom=mtRoomFromTag(_nt);if(!mtPendingRoom)mtPendingLatest=true;mtPrefetchLatest();
     try{history.replaceState({mtRoute:"#/gate"},"",location.pathname+"#/gate")}catch(e){}}
 }catch(e){}
 if("serviceWorker" in navigator){
@@ -6948,35 +7034,20 @@ if("serviceWorker" in navigator){
       if(_h.indexOf("#/website/")===0)room="website:"+decodeURIComponent(_h.slice(10));
       else if(_h==="#/website")room="website:";
       else{var _q=_u.searchParams.get("notifyTag");if(_q)room=mtRoomFromTag(_q)}}catch(e){}}
-    if(room)mtPendingRoom=room;
+    if(room)mtPendingRoom=room;else mtPendingLatest=true;
+    mtPrefetchLatest();
     if(entered&&!mtLocked){mtCover(true);mtLockNow("notification",true)}
     mtReturnToApp();
-    if(entered&&!mtLocked)mtOpenPendingRoom();
+    if(entered&&!mtLocked){mtOpenPendingRoom();mtOpenLatestIncoming()}
   });
 }
-/* v76 SW push check: adhe chat viewing + recent incoming-na SW notification suppress */
+/* v79 SW push check: app visible-na suppress udane answer, wait illa.
+   (SW-um visible client check pannum; idhu backup layer.) */
 if("serviceWorker" in navigator){
   navigator.serviceWorker.addEventListener("message",function(e){
     var d=e.data||{};if(d.type!=="moontalk-push-check"||!e.ports||!e.ports[0])return;
-    var port=e.ports[0],tries=0;
-    var answer=function(){
-      var viewing=(entered&&currentRoom&&document.visibilityState==="visible"&&document.hasFocus()&&!window.__mtLocked)?currentRoom:"";
-      var wc=(entered&&isAdmin&&typeof wcView!=="undefined"&&wcView==="chat"&&wcCurrent&&document.visibilityState==="visible"&&document.hasFocus()&&!window.__mtLocked)?wcCurrent:"";
-      var last=window.__mtLastIncoming||{room:"",at:0};
-      var suppress=!!(viewing&&last.room===viewing&&Date.now()-last.at<15000);
-      try{port.postMessage({viewingRoom:viewing,wcViewing:wc,lastRoom:last.room,suppress:suppress})}catch(err){}
-    };
-    var wait=function(){
-      var viewing=(entered&&currentRoom&&document.visibilityState==="visible"&&document.hasFocus()&&!window.__mtLocked)?currentRoom:"";
-      var wc=(entered&&isAdmin&&typeof wcView!=="undefined"&&wcView==="chat"&&wcCurrent&&document.visibilityState==="visible"&&document.hasFocus()&&!window.__mtLocked)?wcCurrent:"";
-      var last=window.__mtLastIncoming||{at:0};
-      /* v78: chat viewing illana udane answer — notification 1s delay venda.
-         Viewing-na mattum listener msg kondu varum varaikum wait. */
-      if(!viewing&&!wc){answer();return}
-      if(Date.now()-last.at<15000||tries>=10){answer();return}
-      tries++;setTimeout(wait,200);
-    };
-    wait();
+    var suppress=!!(entered&&document.visibilityState==="visible"&&!window.__mtLocked);
+    try{e.ports[0].postMessage({suppress:suppress})}catch(err){}
   });
 }
 /* lock-la read receipt / presence leak aagakudathu; login/logoff lock clear */
@@ -6987,11 +7058,11 @@ enterChat=function(n,admin,key){
   mtLocked=false;window.__mtLocked=false;mtLastActivity=Date.now();mtHiddenAt=0;
   $("mtLock").classList.remove("show");mtCover(false);
   _mtOrigEnter(n,admin,key);
-  mtOpenPendingRoom(); /* v72 instant, 350ms wait illa */
+  mtOpenPendingRoom();mtOpenLatestIncoming(); /* v79 instant, wait illa */
 };
 var _mtOrigLogOff=logOff;
 logOff=function(){
-  mtLocked=false;window.__mtLocked=false;mtPendingRoom="";
+  mtLocked=false;window.__mtLocked=false;mtPendingRoom="";mtPendingLatest=false;
   $("mtLock").classList.remove("show");mtCover(false);
   _mtOrigLogOff();
 };
