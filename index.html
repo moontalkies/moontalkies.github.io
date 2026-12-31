@@ -6694,7 +6694,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=104").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=105").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -7795,14 +7795,14 @@ function _mtSlideRun(parts,behind,dir,done){
               {transform:"translate3d(-14%,0,0)",opacity:".72"}]
            :[{transform:"translate3d(-14%,0,0)",opacity:".72"},
               {transform:"translate3d(0,0,0)",opacity:"1"}],
-      {duration:300,easing:"cubic-bezier(.32,.72,.24,1)",fill:"both"}));
+      {duration:240,easing:"cubic-bezier(.32,.72,.24,1)",fill:"both"}));
   }
   parts.forEach(function(el){
     el.classList.add("mtSlidePart");
     _mtSlideAnims.push(el.animate(
       dir>0?[{transform:"translate3d(100%,0,0)"},{transform:"translate3d(0,0,0)"}]
            :[{transform:"translate3d(0,0,0)"},{transform:"translate3d(100%,0,0)"}],
-      {duration:300,easing:"cubic-bezier(.32,.72,.24,1)",fill:"both"}));
+      {duration:240,easing:"cubic-bezier(.32,.72,.24,1)",fill:"both"}));
   });
   _mtSlideTimer=setTimeout(function(){
     if(seq!==_mtSlideSeq)return;
@@ -8427,4 +8427,18 @@ window.mtApkFingerFail=function(msg){
 };
 /* v86: duplicate Notification Settings / Notification tone menu items removed —
    APK bridge ippo ore Notification Settings panel-ulla (refreshApkNotifyBox). */
-</script></body></html>
+</script><style id="mtPerf105">
+/* v105 WhatsApp-level smooth: slide layer paint viewport mattum, shadow repaint illa */
+.mtSlidePart{contain:paint!important;box-shadow:none!important}
+#msgs.mtSlidePart,#wcMsgs.mtSlidePart,#wcScreen.mtSlidePart{box-shadow:none!important}
+.mtBehind{contain:paint!important}
+html.mtScrolling .bubble,html.mtScrolling .row,html.mtScrolling header,html.mtScrolling #bar{box-shadow:none!important}
+html.mtScrolling *{animation-play-state:paused!important}
+#msgs,#wcMsgs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.bubble img{decoding:async}
+</style>
+<script>
+(function(){var t=0;function onScroll(){var h=document.documentElement;if(!h.classList.contains("mtScrolling"))h.classList.add("mtScrolling");clearTimeout(t);t=setTimeout(function(){h.classList.remove("mtScrolling")},140)}
+["msgs","wcMsgs","chatList"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("scroll",onScroll,{passive:true})});})();
+</script>
+</body></html>
