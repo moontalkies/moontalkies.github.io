@@ -1951,7 +1951,12 @@ function applyGateMode(){
   $("err").style.display="none";$("adErr").style.display="none";
 }
 function showGate(m){gateMode=m;applyGateMode()}
-$("adminTab").onclick=function(){showGate("admin");setTimeout(function(){$("adminPassInput").focus()},50)};
+$("adminTab").onclick=function(){
+  /* v88: chat-kulla entered aanapram adminTab click (APK injection goAdmin
+     madhri) hidden gate password-a focus panni keyboard-a chat mela
+     kondu varakoodadhu — entered-na ignore. */
+  if(typeof entered!=="undefined"&&entered)return;
+  showGate("admin");setTimeout(function(){$("adminPassInput").focus()},50)};
 $("adminBackBtn").onclick=function(){switchMode=false;showGate("login")};
 $("toLoginBtn").onclick=function(){switchMode=false;
   if(myName){$("nameInput").value=myName;var pr=loadLocalPrefs(myName);if(!pendingDp)myDp=pr?(pr.dp||""):""}
@@ -5364,8 +5369,12 @@ $("micBtn").addEventListener("pointercancel",function(e){
   if(micDownId===null||e.pointerId===micDownId)micPressReset();
 });
 window.addEventListener("pointerup",function(e){
-  /* mic veliya release aana timer kandippa cancel (tap action illa) */
-  if(micDownId!==null&&e.pointerId===micDownId&&e.target!==$("micBtn"))micPressReset();
+  /* mic veliya release aana timer kandippa cancel (tap action illa).
+     v88: e.target mic icon <svg> dhaan varum, button-e illa — contains
+     check illana icon mela tap panna micPressReset capture-la odi,
+     button pointerup varadhukulla micDownId null aagi tap swallow aagum
+     (voice-to-text start-e aagadhu). */
+  if(micDownId!==null&&e.pointerId===micDownId&&!$("micBtn").contains(e.target))micPressReset();
 },true);
 $("micBtn").addEventListener("contextmenu",function(e){e.preventDefault()});
 /* ---------- free group call (WebRTC mesh, Firestore signaling in same room) ---------- */
@@ -6208,7 +6217,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=87").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=88").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
