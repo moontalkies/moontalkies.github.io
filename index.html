@@ -581,13 +581,13 @@ body.adminListMode header{display:none}
 #installBar span{display:block;font-size:11.5px;color:#aebac1;margin-top:1px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #installBtn{border:none;background:#00a884;color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:7px 13px;cursor:pointer;font-family:inherit;flex:none}
 #installClose{border:none;background:none;color:#aebac1;font-size:16px;cursor:pointer;padding:4px 2px;flex:none}
-#notifyPanel,#userDetailPanel{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
-#notifyPanel.show,#userDetailPanel.show{display:flex}
-#notifyCard,#userDetailCard{background:#111b21;color:#e9edef;width:min(520px,100%);max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.5)}
-#notifyCard h3,#userDetailCard h3{font-size:17px;display:flex;align-items:center;gap:9px;margin-bottom:8px}
-#notifyCard h3 svg,#userDetailCard h3 svg{width:22px;height:22px;color:#00a884}
-#notifyCard h3 button,#userDetailCard h3 button{margin-left:auto;background:none;border:none;cursor:pointer;color:#aebac1;display:flex;padding:4px}
-#notifyCard p{font-size:13.5px;color:#aebac1;line-height:1.5;margin-bottom:12px}
+#notifyPanel,#userDetailPanel,#devPanel,#permPanel{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#notifyPanel.show,#userDetailPanel.show,#devPanel.show,#permPanel.show{display:flex}
+#notifyCard,#userDetailCard,#devCard,#permCard{background:#111b21;color:#e9edef;width:min(520px,100%);max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.5)}
+#notifyCard h3,#userDetailCard h3,#devCard h3,#permCard h3{font-size:17px;display:flex;align-items:center;gap:9px;margin-bottom:8px}
+#notifyCard h3 svg,#userDetailCard h3 svg,#devCard h3 svg,#permCard h3 svg{width:22px;height:22px;color:#00a884}
+#notifyCard h3 button,#userDetailCard h3 button,#devCard h3 button,#permCard h3 button{margin-left:auto;background:none;border:none;cursor:pointer;color:#aebac1;display:flex;padding:4px}
+#notifyCard p,#devCard p,#permCard p{font-size:13.5px;color:#aebac1;line-height:1.5;margin-bottom:12px}
 .setRow{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid #222d34;cursor:pointer}
 .setRow .srMid{flex:1;min-width:0}
 .setRow b{display:block;font-size:15px}
@@ -604,9 +604,9 @@ body.adminListMode header{display:none}
 #notifyStatus{font-size:13px;color:#7ee2b8;margin:6px 0 2px;min-height:18px}
 #turnAdminBox{border-top:1px solid #222d34;margin-top:14px;padding-top:14px}
 #turnAdminBox h4{font-size:15px;margin-bottom:6px}
-#notifyCard .fld label,#userDetailCard .fld label{color:#00a884}
-#notifyCard .fld input,#userDetailCard .fld input{color:#e9edef}
-#notifyCard .fld .in,#userDetailCard .fld .in{border-bottom-color:#2a3942}
+#notifyCard .fld label,#userDetailCard .fld label,#devCard .fld label{color:#00a884}
+#notifyCard .fld input,#userDetailCard .fld input,#devCard .fld input{color:#e9edef}
+#notifyCard .fld .in,#userDetailCard .fld .in,#devCard .fld .in{border-bottom-color:#2a3942}
 .userRow{cursor:pointer}
 .blockedBadge{background:#3a1d22;color:#f15c6d;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;letter-spacing:.4px}
 .selfBadge{background:#243447;color:#8fc7ff;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;letter-spacing:.4px}
@@ -757,6 +757,7 @@ header .t span{color:rgba(204,251,241,.75)}
 .alItem{color:#fff}.alItem svg{color:#fdba74}
 .alSub2{background:rgba(255,255,255,.05)}
 .alSub2 .alItem{color:rgba(255,255,255,.88)}
+/* v86 */ #apkNotifyBox{margin-top:14px;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}#permSteps{font-size:13.5px;line-height:1.65;color:#c7d2d9;padding-left:20px;margin:6px 0 10px}#permSteps b{color:#fff}.permLink{display:block;text-align:center;text-decoration:none}
 .alFoot{color:rgba(255,255,255,.55)}
 @media (min-width:768px){body{background:#04121e;background-image:none}}
 
@@ -1326,7 +1327,7 @@ body.userListMode #newChatFab{display:grid}
     <button class="ic" id="chatSearchBtn" type="button" title="Search in chat"><svg class="icn"><use href="#i-search"/></svg></button>
     <button class="ic" id="magicBtn" type="button" title="Send emotion" style="display:none"><svg class="icn"><use href="#i-sparkle"/></svg></button><div id="magicMenu"><div class="mmHead">Send emotion</div><button type="button" data-emo="hug"><span class="mmEm">🤗</span>Hug<span class="mmSub">warm tone</span></button><button type="button" data-emo="poke"><span class="mmEm">👉</span>Poke<span class="mmSub">pop tone</span></button><button type="button" data-emo="kiss"><span class="mmEm">😘</span>Kiss<span class="mmSub">soft tone</span></button><button type="button" data-emo="wave"><span class="mmEm">👋</span>Wave<span class="mmSub">ding tone</span></button><button type="button" data-emo="highfive"><span class="mmEm">🙌</span>High-five<span class="mmSub">clap tone</span></button></div><button class="ic" id="callBtn" type="button" title="Call" style="display:none"><svg class="icn"><use href="#i-callboth"/></svg></button><div id="callMenu"><button type="button" id="voiceCallOpt"><svg class="icn"><use href="#i-phone"/></svg>Voice call</button><button type="button" id="videoCallOpt"><svg class="icn"><use href="#i-video"/></svg>Video call</button></div>
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
-    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="gifKeysMenuBtn" type="button"><svg class="icn"><use href="#i-film"/></svg>GIF API keys</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="profileMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-user"/></svg>Profile settings</button><button id="changePassMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-key"/></svg>Change password</button><button id="privacyMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-shield"/></svg><span id="privacyMenuLbl">Privacy</span></button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notifications</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
+    <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="changePassMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-key"/></svg>Change password</button><button id="privacyMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-shield"/></svg><span id="privacyMenuLbl">Privacy</span></button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notification Settings</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
   </header>
   <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Search in this chat" autocomplete="off" maxlength="60"><span id="chatSearchCount"></span><button class="csBtn" id="chatSearchPrev" type="button" title="Previous">↑</button><button class="csBtn" id="chatSearchNext" type="button" title="Next">↓</button><button class="csBtn" id="chatSearchClose" type="button" title="Close search">✕</button></div>
   <div id="chatList">
@@ -1343,13 +1344,18 @@ body.userListMode #newChatFab{display:grid}
     <div id="alScrim"></div>
     <aside id="alDrawer">
       <div class="alDHead"><div id="alDrawerDp">A</div><b id="alDrawerName">Admin</b><span id="alDrawerSub">Moontalk Admin</span></div>
-      <button class="alItem" id="alWallBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>Wallpaper</button>
       <button class="alItem" id="alProfileBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>Profile settings</button><button class="alItem" id="alChangePassBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.5 11.5 8-8M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>Change password</button>
       <button class="alItem" id="alMasterPrivacyBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3l7 2.6v5.2c0 4.6-3 8.4-7 10.2-4-1.8-7-5.6-7-10.2V5.6Z"/><path d="m9 11.6 2.2 2.2L15.4 9.6"/></svg>Master Privacy</button>
       <button class="alItem" id="alSetBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>Settings<span class="alNewBadge" id="alSetNewBadge"></span><svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="alSub2" id="alSetSub">
         <button class="alItem" id="alCreateBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M18.5 5v6M15.5 8h6"/></svg>Create user</button>
-        <button class="alItem" id="alNotifyBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Notifications</button><button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install app</button><button class="alItem" id="alUsersBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></svg>Users<span class="alNewBadge" id="alUsersNewBadge"></span></button><button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
+        <button class="alItem" id="alNotifyBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Notification Settings</button><button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install app</button><button class="alItem" id="alUsersBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></svg>Users<span class="alNewBadge" id="alUsersNewBadge"></span></button>
+      </div>
+      <button class="alItem" id="alDevBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>Developer Mode<svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <div class="alSub2" id="alDevSub">
+        <button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
+        <button class="alItem" id="alPushRelayBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Push relay</button>
+        <button class="alItem" id="alCallRelayBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>Call relay</button>
       </div>
       <button class="alItem alDanger" id="alLogOffBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log off</button>
       <div class="alFoot" id="alFoot">Admin options only — users will not see this menu.</div>
@@ -1492,13 +1498,24 @@ body.userListMode #newChatFab{display:grid}
 <div id="viewer"><div id="viewerTop"><button id="viewerClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button><b id="viewerName">Photo</b><button id="viewerSave" type="button"><svg class="icn"><use href="#i-download"/></svg>Save</button></div><img id="viewerImg" alt="shared photo"><div id="viewerNav"><button id="viewerPrev" type="button" title="Previous">‹</button><span id="viewerCount"></span><button id="viewerNext" type="button" title="Next">›</button></div></div>
 
 <div id="notifyPanel"><div id="notifyCard">
-<h3><svg class="icn"><use href="#i-bell"/></svg>Notifications<button id="notifyPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
+<h3><svg class="icn"><use href="#i-bell"/></svg>Notification Settings<button id="notifyPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
 <p>New message and call alerts. With push on, alerts arrive even if Moontalk is closed from recent apps.</p>
 <div id="notifyStatus"></div>
-<label class="setRow"><span class="srMid"><b>Notifications</b><span>Alert for new messages and calls</span></span><span class="switch"><input type="checkbox" id="notifyOn"><i></i></span></label>
+<label class="setRow"><span class="srMid"><b>Message &amp; call alerts</b><span>Alert for new messages and calls</span></span><span class="switch"><input type="checkbox" id="notifyOn"><i></i></span></label>
 <label class="setRow"><span class="srMid"><b>Sound</b><span>Play a sound with the alert</span></span><span class="switch"><input type="checkbox" id="soundOn"><i></i></span></label>
 <button class="bigBtn" id="notifyEnableBtn" type="button">Enable notifications</button>
 <button class="ghostBtn" id="notifyTestBtn" type="button">Test notification</button>
+<div id="apkNotifyBox" style="display:none">
+<h4>Phone notification settings (app)</h4>
+<p>Notification tone and phone-level alerts for Moontalk are in the phone settings — open them from here.</p>
+<button class="bigBtn" id="apkNotifyBtn" type="button">Open phone notification settings</button>
+<button class="ghostBtn" id="apkChatToneBtn" type="button" style="display:none">Notification tone for this chat</button>
+</div>
+</div></div>
+<div id="devPanel"><div id="devCard">
+<h3><svg class="icn"><use href="#i-film"/></svg>Developer Mode<button id="devPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
+<p>Relay and API settings for admin only.</p>
+<button class="ghostBtn" id="devGifBtn" type="button">GIF API keys</button>
 <div id="pushAdminBox" style="display:none">
 <h4>Push relay URL (admin)</h4>
 <p>Free Google Apps Script relay. Paste its Web app URL here once — then closed-app notifications work for everyone.</p>
@@ -1513,6 +1530,13 @@ body.userListMode #newChatFab{display:grid}
 <div class="fld"><label>TURN password</label><div class="in"><input id="turnPass" placeholder="Password" autocomplete="off"></div></div>
 <button class="bigBtn" id="turnSaveBtn" type="button">Save call relay</button>
 </div>
+</div></div>
+<div id="permPanel"><div id="permCard">
+<h3><svg class="icn"><use href="#i-phone"/></svg><span id="permTitle">Permission needed</span><button id="permClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
+<p id="permText"></p>
+<ol id="permSteps"></ol>
+<button class="bigBtn" id="permSettingsBtn" type="button">Open phone app settings</button>
+<button class="ghostBtn" id="permRetryBtn" type="button">Try again</button>
 </div></div>
 <div id="userDetailPanel"><div id="userDetailCard">
 <h3><svg class="icn"><use href="#i-user"/></svg>User details<button id="userDetailClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
@@ -1862,19 +1886,19 @@ function buildWallGrid(){
 function setAdminUI(){
   $("menuBtn").style.display="block";
   $("adminMenu").style.display="";
-  /* admin chat menu: Wallpaper, Clear chat, Notifications, Log off only
-     (Create user / GIF API keys stay in chat-list drawer Settings) */
+  /* v86 admin chat menu: Wallpaper, Clear chat, Notification Settings, Log off
+     (profile settings drawer-la mattum; GIF/relay drawer Developer Mode-la) */
   $("createUserMenuBtn").style.display="none";
   $("clearChatBtn").style.display=(isAdmin&&currentRoom)?"flex":"none";
-  $("gifKeysMenuBtn").style.display="none";
-  $("changePassMenuBtn").style.display=(!isAdmin&&myAccountId)?"flex":"none";var _pf=$("profileMenuBtn");if(_pf)_pf.style.display=(isAdmin||myAccountId)?"flex":"none";var _ap=$("alProfileBtn");if(_ap)_ap.style.display=(isAdmin||myAccountId)?"flex":"none";
+  $("changePassMenuBtn").style.display=(!isAdmin&&myAccountId)?"flex":"none";var _ap=$("alProfileBtn");if(_ap)_ap.style.display=(isAdmin||myAccountId)?"flex":"none";
   if(isAdmin)$("installMenuBtn").style.display="none";
   var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&currentRoom&&!isDmRoom(currentRoom))?"flex":"none";
   var _ao=$("alMasterPrivacyBtn");if(_ao)_ao.style.display=isAdmin?"flex":"none";
+  var _dv=$("alDevBtn");if(_dv)_dv.style.display=isAdmin?"flex":"none";if(!isAdmin)$("alDevSub").classList.remove("open");
   if(typeof paintOnlineToggle==="function")paintOnlineToggle();
   if(!isAdmin){if(typeof wcHide==="function")wcHide();$("adminMenu").classList.remove("show");$("privacyPanel").classList.remove("show");var _pv=$("profileView");if(_pv)_pv.classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
   if(isAdmin&&!myAccountId)$("changePassPanel").classList.remove("show");
-  var tb=$("turnAdminBox");if(tb)tb.style.display=isAdmin?"block":"none";var pb=$("pushAdminBox");if(pb)pb.style.display=isAdmin?"block":"none";var pi=$("pushRelayUrl");if(pi)pi.value=pushRelayUrl;
+  var pi=$("pushRelayUrl");if(pi)pi.value=pushRelayUrl; /* v86 relay boxes Developer Mode panel-la mattum, openDevPanel display set pannum */
 }
 if(myName)$("nameInput").value=myName;
 /* remembered login: name is fixed once set, only password asked */
@@ -2831,14 +2855,14 @@ function refreshAdminProfile(chatCount){
     $("alDrawerSub").textContent="Moontalk Admin";
     $("alFoot").textContent="Admin options only — users will not see this menu.";
     $("chatListHead").textContent="PRIVATE CHATS";
-    $("alCreateBtn").style.display="";$("alUsersBtn").style.display="";$("alGifBtn").style.display="";$("alMasterPrivacyBtn").style.display="flex";
+    $("alCreateBtn").style.display="";$("alUsersBtn").style.display="";$("alGifBtn").style.display="";$("alDevBtn").style.display="flex";$("alMasterPrivacyBtn").style.display="flex";
     $("alChangePassBtn").style.display="none";
   }else{
     $("alAdminSub").innerHTML="<b>Online</b> · Moontalk"+(myUserId?' · <span class="myIdLine">@'+myUserId+"</span>":"");
     $("alDrawerSub").textContent=(myUserId?("@"+myUserId):"Moontalk")+(myBio?" · "+myBio:"");
     $("alFoot").textContent="Share your User ID"+(myUserId?" @"+myUserId:"")+" so friends can message you.";
     $("chatListHead").textContent="PRIVATE CHATS";
-    $("alCreateBtn").style.display="none";$("alUsersBtn").style.display="none";$("alGifBtn").style.display="none";$("alMasterPrivacyBtn").style.display="none";
+    $("alCreateBtn").style.display="none";$("alUsersBtn").style.display="none";$("alGifBtn").style.display="none";$("alDevBtn").style.display="none";$("alDevSub").classList.remove("open");$("alMasterPrivacyBtn").style.display="none";
     $("alChangePassBtn").style.display="";
   }
 }
@@ -3183,10 +3207,12 @@ $("chatTitle").title="View profile";
 $("alMenuBtn").onclick=function(){$("alDrawer").classList.add("open");$("alScrim").classList.add("open")};
 $("alScrim").onclick=closeAlDrawer;
 $("alSetBtn").onclick=function(){$("alSetSub").classList.toggle("open");$("alSetBtn").classList.toggle("open")};
-$("alWallBtn").onclick=function(){closeAlDrawer();toast("Open a chat first")};
 $("alChangePassBtn").onclick=function(){closeAlDrawer();$("changePassMenuBtn").click()};
 $("alCreateBtn").onclick=function(){closeAlDrawer();if(isAdmin)$("createUserMenuBtn").click()};
-$("alGifBtn").onclick=function(){closeAlDrawer();if(isAdmin)$("gifKeysMenuBtn").click()};
+$("alDevBtn").onclick=function(){$("alDevSub").classList.toggle("open");$("alDevBtn").classList.toggle("open")};
+$("alGifBtn").onclick=function(){closeAlDrawer();if(isAdmin)openGifKeys()};
+$("alPushRelayBtn").onclick=function(){closeAlDrawer();if(isAdmin)openDevPanel("push")};
+$("alCallRelayBtn").onclick=function(){closeAlDrawer();if(isAdmin)openDevPanel("call")};
 $("alLogOffBtn").onclick=function(){closeAlDrawer();logOff()};
 $("alDpWrap").onclick=function(){openDpViewer(myDp||"",myName||"Admin",true)};
 $("alSearchInput").addEventListener("input",function(){alQuery=this.value.trim().toLowerCase();renderChatList()});
@@ -4467,7 +4493,7 @@ function gifStatus(msg){
   if(gifKeys.klipy)ready.push("KLIPY");
   if(gifKeys.tenor)ready.push("Tenor");
   if(!ready.length){
-    el.innerHTML="GIF search needs a free <b>GIPHY</b> or <b>KLIPY</b> API key. Admin: open the <b>⋮ menu → GIF API keys</b> and paste a key — then search here checks every provider together, content filter off. (Google shut down the Tenor API on 30 June 2026, so Tenor gives no results.)";
+    el.innerHTML="GIF search needs a free <b>GIPHY</b> or <b>KLIPY</b> API key. Admin: open <b>menu → Developer Mode → GIF API keys</b> and paste a key — then search here checks every provider together, content filter off. (Google shut down the Tenor API on 30 June 2026, so Tenor gives no results.)";
   }else if(!gifSearched){
     el.innerHTML="Search checks <b>"+ready.join(" + ")+"</b> together — content filter off. Tap a GIF to send it.";
   }
@@ -4549,7 +4575,7 @@ async function searchGifs(q){
   gifResults=mixed;
   renderGifResults();
   if(mixed.length)gifStatus("<b>"+mixed.length+" GIFs</b>"+(q?" for “"+q.replace(/</g,"&lt;")+"”":" trending")+" — tap one to send."+(notes.length?" ("+notes.join(" · ")+")":""));
-  else if(notes.length)gifStatus("Search failed — "+notes.join(" · ")+". Check the API keys in ⋮ → GIF API keys.");
+  else if(notes.length)gifStatus("Search failed — "+notes.join(" · ")+". Check the API keys in menu → Developer Mode → GIF API keys.");
 }
 async function sendGifUrl(g){
   toast("Sending GIF…");
@@ -4566,12 +4592,12 @@ $("gifSearch").addEventListener("input",function(){
 });
 $("gifSearch").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();clearTimeout(gifDebounce);searchGifs(this.value)}});
 $("gifGoBtn").onclick=function(){clearTimeout(gifDebounce);searchGifs($("gifSearch").value)};
-$("gifKeysMenuBtn").onclick=function(){
+function openGifKeys(){
   $("adminMenu").classList.remove("show");
   if(!isAdmin)return;
   $("gifKeyGiphy").value=gifKeys.giphy;$("gifKeyKlipy").value=gifKeys.klipy;$("gifKeyTenor").value=gifKeys.tenor;
   $("gifPanel").classList.add("show");
-};
+}
 $("gifPanelClose").onclick=function(){$("gifPanel").classList.remove("show")};
 $("gifPanel").addEventListener("click",function(e){if(e.target===$("gifPanel"))$("gifPanel").classList.remove("show")});
 $("saveGifKeysBtn").onclick=async function(){
@@ -4680,7 +4706,7 @@ async function handleFiles(files,captions){
   sending=false;$("sendBtn").disabled=false;
 }
 
-/* attach pin preview + per-file caption (WhatsApp method); paste/camera immediate, caption illa */
+/* attach pin preview + per-file caption (WhatsApp method); v86 paste-um indha preview dhaan, camera immediate */
 var apFiles=[],apCaps=[],apUrls=[],apIdx=0;
 function apKind(f){var t=f.type||"";if(t==="image/gif"||/\.gif$/i.test(f.name||""))return "gif";if(t.indexOf("video")===0)return "video";if(t.indexOf("image")===0)return "image";return "file"}
 function openAttachPreview(files){
@@ -4740,8 +4766,16 @@ $("apCaption").addEventListener("input",function(){
 $("apCaption").addEventListener("keydown",function(e){
   if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("apSend").click()}
 });
-$("apCancel").onclick=closeAttachPreview;
-$("apSend").onclick=function(){
+$("apCancel").onclick=function(){apRemoteGif=null;closeAttachPreview()};
+$("apSend").onclick=async function(){
+  if(apRemoteGif){
+    var rg=apRemoteGif,cap=$("apCaption").value.trim();apRemoteGif=null;closeAttachPreview();
+    try{var go={kind:"gif-url",url:rg.url,preview:rg.url,provider:"Pasted GIF",title:"",room:rg.room};
+      if(cap)go.caption=cap.slice(0,1000);
+      if(replyTarget)go.replyTo=replyTarget;await postDoc(go);cancelReply();toast("Sent");scrollDown()}
+    catch(e){toast("GIF send failed — check your internet connection and try again.")}
+    return;
+  }
   if(!apFiles.length)return;
   apCaps[apIdx]=$("apCaption").value;
   var files=apFiles.slice(),caps=apCaps.slice();
@@ -4754,19 +4788,27 @@ $("attachCameraOpt").onclick=function(){$("attachMenu").classList.remove("show")
 document.addEventListener("click",function(e){if(!$("attachMenu").contains(e.target))$("attachMenu").classList.remove("show")});
 $("fileInput").onchange=function(e){var f=[].slice.call(e.target.files);e.target.value="";openAttachPreview(f)};
 $("camInput").onchange=function(e){var f=[].slice.call(e.target.files);e.target.value="";handleFiles(f)};
-async function sendPastedGifUrl(url,room){
+/* v86 paste GIF/photo: udane send illa — attach madhri preview + caption,
+   Send tap panna mattum pogum, Cancel-na pogadhu. */
+var apRemoteGif=null; /* fetch fail aana gif-url preview {url,room} */
+async function previewPastedGifUrl(url,room){
   room=room||currentRoom;if(!room){toast("Open a chat first");return}
-  toast("GIF pasted — sending…");
+  toast("GIF pasted — add a caption and tap Send");
   try{
     var r=await fetch(url);if(!r.ok)throw new Error(r.status);
     var blob=await r.blob();
     var head=await blob.slice(0,6).text();
     if(head!=="GIF87a"&&head!=="GIF89a")throw new Error("not gif");
     if(blob.size>MAX_GIF){toast("GIF is too big — max 10 MB.");return}
-    await sendMediaB64("gif","image/gif",await fileToB64(blob),room);toast("Sent");
+    openAttachPreview([new File([blob],"pasted.gif",{type:"image/gif"})]);
   }catch(e){
-    try{var go={kind:"gif-url",url:url,preview:url,provider:"Pasted GIF",title:"",room:room};if(replyTarget)go.replyTo=replyTarget;await postDoc(go);cancelReply();toast("Sent")}
-    catch(e2){toast("GIF send failed — check your internet connection and try again.")}
+    /* CORS/fetch fail: remote GIF preview attach screen-laye kaatu */
+    apRemoteGif={url:url,room:room};apFiles=[];apCaps=[""];apUrls=[];apIdx=0;
+    $("panel").style.display="none";$("attachPreview").classList.add("show");
+    $("apStage").innerHTML="";var im=document.createElement("img");im.src=url;im.alt="GIF";$("apStage").appendChild(im);
+    $("apThumbs").innerHTML="";$("apThumbs").className="";$("apCount").textContent="";
+    $("apCapLbl").textContent="Add a caption";$("apCaption").value="";
+    setTimeout(function(){$("apCaption").focus()},60);
   }
 }
 document.addEventListener("paste",function(e){
@@ -4778,7 +4820,7 @@ document.addEventListener("paste",function(e){
     var urls=(html+" "+txt).match(/https?:\/\/[^\s"'<>]+/gi)||[];
     var gifUrl=null;
     for(var u=0;u<urls.length;u++){var cand=urls[u].replace(/&amp;/g,"&");if(/\.gif(\?|#|$)/i.test(cand)){gifUrl=cand;break}}
-    if(gifUrl&&currentRoom){e.preventDefault();sendPastedGifUrl(gifUrl,currentRoom);return}
+    if(gifUrl&&currentRoom){e.preventDefault();previewPastedGifUrl(gifUrl,currentRoom);return}
   }catch(err){}
   var files=[];
   if(cd.files&&cd.files.length)files=[].slice.call(cd.files);
@@ -4786,8 +4828,9 @@ document.addEventListener("paste",function(e){
   files=files.filter(function(f){var t=f.type||"";return t.indexOf("image")===0||t.indexOf("video")===0||/\.gif$/i.test(f.name||"")});
   if(!files.length)return;
   e.preventDefault();
-  toast(files.some(function(f){return (f.type||"")==="image/gif"||/\.gif$/i.test(f.name||"")})?"GIF pasted — sending…":"Photo pasted — sending…");
-  handleFiles(files);
+  if(!currentRoom){toast("Open a chat first");return}
+  toast(files.some(function(f){return (f.type||"")==="image/gif"||/\.gif$/i.test(f.name||"")})?"GIF pasted — add a caption and tap Send":"Photo pasted — add a caption and tap Send");
+  openAttachPreview(files);
 });
 
 /* ---------- reply / forward / reaction / search / typing ---------- */
@@ -5141,7 +5184,7 @@ if(["en-IN","ta-IN","tanglish"].indexOf(vttLang)<0)vttLang="ta-IN";
 function vttLangName(){return vttLang==="en-IN"?"English":vttLang==="tanglish"?"Tanglish":"Tamil"}
 function vttLangLabel(){$("vttLang").textContent=vttLang==="en-IN"?"EN":vttLang==="tanglish"?"TA":"\u0ba4";$("vttLang").title="Voice to text: "+vttLangName()+" (tap to change)"}
 vttLangLabel();
-$("vttLang").onclick=function(){vttLang=vttLang==="en-IN"?"ta-IN":vttLang==="ta-IN"?"tanglish":"en-IN";try{localStorage.setItem("moontalkVttLang",vttLang)}catch(e){}vttLangLabel();toast("Voice to text language: "+vttLangName())};
+$("vttLang").onclick=function(){stopVoiceToText();vttLang=vttLang==="en-IN"?"ta-IN":vttLang==="ta-IN"?"tanglish":"en-IN";try{localStorage.setItem("moontalkVttLang",vttLang)}catch(e){}vttLangLabel();toast("Voice to text language: "+vttLangName())};
 function tamilToTanglish(txt){
   var words={"டூட்":"dude","போட்டோ":"photo","ஃபோட்டோ":"photo","ரெடி":"ready","ஸ்டூடியோ":"studio","ஓகே":"ok","சூப்பர்":"super","தேங்க்ஸ்":"thanks","ஹாய்":"hi","ப்ளீஸ்":"please","வாட்ஸ்அப்":"WhatsApp","நாளைக்கு":"naalaiku","இன்னைக்கு":"innaiku","நேத்து":"nethu","எப்படி":"eppadi","இருக்க":"iruka","இருக்கீங்க":"irukeenga","ஆகிடும்":"aagidum","ஆயிடும்":"aayidum","வேணும்":"venum","வேண்டாம்":"vendam","பண்ணு":"pannu","பண்ணுங்க":"pannunga","சொல்லு":"sollu","சொல்லுங்க":"sollunga","பாரு":"paaru","பாருங்க":"paarunga","வா":"vaa","வாங்க":"vaanga","போ":"po","போங்க":"ponga","நான்":"naan","நீ":"nee","நீங்க":"neenga","எனக்கு":"enakku","உனக்கு":"unakku","அவன்":"avan","அவள்":"aval","இது":"idhu","அது":"adhu","என்ன":"enna","எங்க":"enga","எப்போ":"eppo","ஏன்":"yen","ஆமா":"aama","இல்ல":"illa","சரி":"sari","கொஞ்சம்":"konjam","ரொம்ப":"romba","நல்லா":"nalla","வீடு":"veedu","கடை":"kadai","வேலை":"velai","பணம்":"panam","சாப்பாடு":"saapadu","தண்ணி":"thanni","காபி":"coffee","டீ":"tea","போன்":"phone","வீடியோ":"video","கால்":"call","மெசேஜ்":"message","அனுப்பு":"anupu","அனுப்புங்க":"anupunga"};
   txt=String(txt||"");
@@ -5182,16 +5225,62 @@ function startVoiceNote(){
       catch(e){toast("Could not send the voice note")}
     };
     rec.start();startRecViz(st);$("micBtn").classList.add("rec");$("micBtn").innerHTML=icon("stop");
-  }).catch(function(){toast("Please allow microphone permission to send a voice note")});
+  }).catch(function(e){if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))showPermPanel("mic",function(){startVoiceNote()});else toast("Please allow microphone permission to send a voice note")});
 }
-function stopVoiceToText(){if(vttRec){try{vttRec.stop()}catch(e){}}}
+function stopVoiceToText(){if(vttRec){try{vttRec.stop()}catch(e){}}try{if(window.MTAdmin&&typeof MTAdmin.stopVoiceText==="function")MTAdmin.stopVoiceText()}catch(e){}if(vttApkActive)window.mtApkVoiceEnd()}
+/* v86 APK voice hook (native -> web): mtApkVoiceText(text,lang,isFinal)
+   Replace-style: interim text previous interim-a replace pannum (append
+   aagadhu), isFinal=true-na andha text commit aagi adutha utterance
+   adhukku apram varum. lang: "en-IN" | "ta-IN" | "tanglish". */
+var vttApkBase=null,vttApkActive=false;
+window.mtApkVoiceText=function(text,lang,isFinal){
+  var box=$("textBox");if(!box)return;
+  if(vttApkBase===null)vttApkBase=box.value?box.value.replace(/\s+$/,"")+" ":"";
+  var t=String(text||"");
+  if(lang==="tanglish"||(!lang&&vttLang==="tanglish"))t=tamilToTanglish(t);
+  box.value=vttApkBase+t;
+  box.style.height="auto";box.style.height=Math.min(100,box.scrollHeight)+"px";
+  try{noteTyping()}catch(e){}
+  vttApkActive=true;$("micBtn").classList.add("listening");box.placeholder="Listening\u2026 speak now";
+  if(isFinal){
+    vttApkBase=box.value?box.value.replace(/\s+$/,"")+" ":"";
+    vttApkActive=false;$("micBtn").classList.remove("listening");box.placeholder="Message";
+    if(box.value.trim())box.focus();
+  }
+};
+window.mtApkVoiceEnd=function(){
+  vttApkBase=null;vttApkActive=false;
+  $("micBtn").classList.remove("listening");$("textBox").placeholder="Message";
+};
+window.mtApkVoiceError=function(msg){
+  window.mtApkVoiceEnd();
+  toast(msg||"Voice to text stopped \u2014 tap the mic to try again");
+};
+function vttUnsupportedNote(){
+  /* Android WebView/APK-la SpeechRecognition kedayadhu — voice note
+     auto-start panna koodadhu (text-ku badhila audio poidum). */
+  var inApp=!!window.MTAdmin||/; wv\)/.test(navigator.userAgent||"");
+  toast(inApp?"Voice to text app-la work aagadhu — keyboard mic use pannunga, illa Chrome-la open pannunga":"Voice to text is not supported in this browser — use your keyboard mic, or open Moontalk in Chrome");
+  var box=$("textBox");if(box)box.focus();
+}
 function startVoiceToText(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){toast("Voice to text is not supported in this browser \u2014 starting a voice note");startVoiceNote();return}
+  if(!SR){
+    /* APK native voice: bridge start panna, result mtApkVoiceText vazhi varum */
+    try{
+      if(window.MTAdmin&&typeof MTAdmin.startVoiceText==="function"){
+        if(vttApkActive){if(typeof MTAdmin.stopVoiceText==="function")MTAdmin.stopVoiceText();window.mtApkVoiceEnd();return}
+        vttApkBase=null;vttApkActive=true;$("micBtn").classList.add("listening");
+        $("textBox").placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now");
+        MTAdmin.startVoiceText(vttLang);return;
+      }
+    }catch(e){window.mtApkVoiceEnd()}
+    vttUnsupportedNote();return;
+  }
   if(vttRec){stopVoiceToText();return}
   var box=$("textBox");vttBase=box.value?box.value.replace(/\s+$/,"")+" ":"";
   var r=new SR();vttRec=r;
-  r.lang=vttLang==="tanglish"?"ta-IN":vttLang;r.interimResults=true;r.continuous=false;
+  r.lang=vttLang==="tanglish"?"ta-IN":vttLang;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
   r.onstart=function(){$("micBtn").classList.add("listening");box.placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now")};
   r.onresult=function(e){
     var txt="";
@@ -5201,8 +5290,11 @@ function startVoiceToText(){
     noteTyping();
   };
   r.onerror=function(e){
-    if(e.error==="not-allowed"||e.error==="service-not-allowed")toast("Please allow microphone permission for voice to text");
+    if(e.error==="not-allowed"||e.error==="service-not-allowed")showPermPanel("mic",function(){startVoiceToText()});
     else if(e.error==="no-speech")toast("No speech heard \u2014 tap the mic and try again");
+    else if(e.error==="language-not-supported")toast("This language is not supported on this phone \u2014 try EN / \u0ba4 / TA change panni paarunga");
+    else if(e.error==="network")toast("Voice to text needs internet \u2014 check connection and try again");
+    else if(e.error==="audio-capture")toast("Microphone not found \u2014 check mic permission in settings");
     else if(e.error!=="aborted")toast("Voice to text stopped \u2014 tap the mic to try again");
   };
   r.onend=function(){
@@ -5211,19 +5303,21 @@ function startVoiceToText(){
   };
   try{r.start()}catch(e){vttRec=null;toast("Voice to text could not start")}
 }
-var micPressTimer=0,micLongPressed=false;
-$("micBtn").addEventListener("pointerdown",function(){
-  micLongPressed=false;
+var micPressTimer=0,micLongPressed=false,micDownAt=null;
+$("micBtn").addEventListener("pointerdown",function(e){
+  micLongPressed=false;micDownAt={x:e.clientX,y:e.clientY};
   clearTimeout(micPressTimer);
   micPressTimer=setTimeout(function(){micLongPressed=true;stopVoiceToText();startVoiceNote()},450);
 });
-$("micBtn").addEventListener("pointerup",function(){
+$("micBtn").addEventListener("pointerup",function(e){
   clearTimeout(micPressTimer);
+  if(micDownAt&&Math.hypot(e.clientX-micDownAt.x,e.clientY-micDownAt.y)>24){micDownAt=null;return}
+  micDownAt=null;
   if(micLongPressed)return;
   if(rec&&rec.state==="recording"){rec.stop();return}
   startVoiceToText();
 });
-$("micBtn").addEventListener("pointercancel",function(){clearTimeout(micPressTimer)});
+$("micBtn").addEventListener("pointercancel",function(){clearTimeout(micPressTimer);micDownAt=null});
 $("micBtn").addEventListener("contextmenu",function(e){e.preventDefault()});
 /* ---------- free group call (WebRTC mesh, Firestore signaling in same room) ---------- */
 /* Fix v4: STUN mattum irundha mobile data / vera network-la media connect aagama
@@ -5777,8 +5871,9 @@ async function openCallUI(isVideo){
   try{
     rawStream=await getCallStream(isVideo);
   }catch(e){
-    if(!isVideo)throw e;
-    /* Desktop-la camera illa / vera app use pandra — voice mattumachu connect aaganum */
+    if(!isVideo||isPermError(e))throw e;
+    /* Desktop-la camera illa / vera app use pandra — voice mattumachu connect aaganum.
+       Permission denied-na mattum downgrade illa, settings popup varum. */
     rawStream=await getCallStream(false);
     callIsVideo=false;
     $("localWrap").style.display="none";setCallSwapped(false);
@@ -5793,18 +5888,95 @@ async function openCallUI(isVideo){
     setLocalPreview(); /* preview raw camera video-track mattum — mic illa, echo illa */
   }
 }
+/* v86 permission popup: denied-na settings link + instructions.
+   APK-la bridge vazhiya phone app settings open aagum; web-la browser
+   site-settings-ku direct link poda mudiyadhu, so exact steps kaatum. */
+var permRetryFn=null,permApkPending=null;
+/* v86 APK call permission hook (native -> web): mtApkCallPermission(...)
+   Native permission result-a ipdi sollalam — ella form-um accept pannum:
+   mtApkCallPermission(true|false)
+   mtApkCallPermission("video"|"voice", true|false)
+   mtApkCallPermission({granted:true, video:true})
+   Granted-na pending call/retry automatic-a continue aagum;
+   denied-na settings popup varum. */
+window.mtApkCallPermission=function(a,b){
+  var granted=false,kind="";
+  if(a&&typeof a==="object"){granted=!!(a.granted||a.allowed);kind=a.video?"video":(a.kind||"voice")}
+  else if(typeof a==="string"){kind=a;granted=!!b}
+  else{granted=!!a;kind=(permApkPending&&permApkPending.kind)||"voice"}
+  var pend=permApkPending;permApkPending=null;
+  if(pend&&pend.resolve){pend.resolve(granted);return}
+  if(granted){$("permPanel").classList.remove("show");var fn=permRetryFn;permRetryFn=null;if(fn)fn()}
+  else showPermPanel(kind==="video"?"video":"voice",permRetryFn);
+};
+/* Web -> native: bridge irundha native permission kekum, result
+   mtApkCallPermission vazhi varum. Bridge illana (web) true return —
+   getUserMedia dhaan browser permission kekum. */
+function apkCallPermission(isVideo){
+  return new Promise(function(resolve){
+    try{
+      if(!window.MTAdmin||typeof MTAdmin.requestCallPermission!=="function"){resolve(true);return}
+      var done=false;
+      permApkPending={kind:isVideo?"video":"voice",resolve:function(g){if(!done){done=true;resolve(!!g)}}};
+      var r=MTAdmin.requestCallPermission(isVideo?"video":"voice");
+      if(typeof r==="boolean"&&permApkPending){permApkPending=null;if(!done){done=true;resolve(r)}}
+      setTimeout(function(){if(!done){done=true;permApkPending=null;resolve(true)}},20000);
+    }catch(e){permApkPending=null;resolve(true)}
+  });
+}
+function showPermPanel(kind,retryFn){
+  permRetryFn=retryFn||null;
+  var isVideo=kind==="video",isMic=kind==="mic";
+  $("permTitle").textContent=isVideo?"Camera + microphone permission":isMic?"Microphone permission":"Microphone permission";
+  $("permText").textContent=(isVideo?"Video call-ku camera + microphone":isMic?"Voice-ku microphone":"Voice call-ku microphone")+" permission venum. Permission blocked iruku — settings-la Allow panna dhaan work aagum.";
+  var inApp=!!window.MTAdmin;
+  $("permSteps").innerHTML=inApp
+    ?"<li>Keela <b>Open phone app settings</b> tap pannunga</li><li><b>Permissions</b> open pannunga</li><li>"+(isVideo?"<b>Camera</b> + <b>Microphone</b>":"<b>Microphone</b>")+" rendu-me <b>Allow</b> pannunga</li><li>Moontalk-ku vandhu <b>Try again</b> tap pannunga</li>"
+    :"<li>Browser <b>⋮ menu → Settings → Site settings</b> open pannunga</li><li>"+(isVideo?"<b>Camera</b> + <b>Microphone</b>":"<b>Microphone</b>")+" open panni <b>moontalkies.github.io</b> select pannunga</li><li><b>Allow</b> select pannunga (illa address bar pakkathula lock icon → Permissions → Allow)</li><li>Inga vandhu <b>Try again</b> tap pannunga</li>";
+  $("permSettingsBtn").style.display=inApp?"block":"none";
+  $("permRetryBtn").style.display=permRetryFn?"block":"none";
+  $("permPanel").classList.add("show");
+}
+$("permClose").onclick=function(){$("permPanel").classList.remove("show");permRetryFn=null};
+$("permPanel").addEventListener("click",function(e){if(e.target===$("permPanel")){$("permPanel").classList.remove("show");permRetryFn=null}});
+$("permSettingsBtn").onclick=function(){
+  try{
+    if(window.MTAdmin&&MTAdmin.openAppSettings){MTAdmin.openAppSettings();return}
+    if(window.MTAdmin&&MTAdmin.openSettings){MTAdmin.openSettings();return}
+    if(window.MTAdmin&&MTAdmin.openNotificationSettings){MTAdmin.openNotificationSettings("");return}
+  }catch(e){}
+  toast("Phone Settings → Apps → Moontalk → Permissions-la Allow pannunga");
+};
+$("permRetryBtn").onclick=function(){
+  var fn=permRetryFn;permRetryFn=null;$("permPanel").classList.remove("show");
+  if(fn)fn();
+};
+function isPermError(e){return e&&(e.name==="NotAllowedError"||e.name==="SecurityError"||e.message==="no-media")}
+async function permDenied(isVideo){
+  try{
+    if(!navigator.permissions||!navigator.permissions.query)return false;
+    var names=isVideo?["camera","microphone"]:["microphone"];
+    for(var i=0;i<names.length;i++){
+      var st=await navigator.permissions.query({name:names[i]});
+      if(st&&st.state==="denied")return true;
+    }
+  }catch(e){}
+  return false;
+}
 async function startCall(isVideo){
   if(callId)return;
   if(!currentRoom){toast("Open a chat first");return}
+  if(!(await apkCallPermission(isVideo))){showPermPanel(isVideo?"video":"voice",function(){startCall(isVideo)});return}
+  if(await permDenied(isVideo)){showPermPanel(isVideo?"video":"voice",function(){startCall(isVideo)});return}
   callId="c"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
   try{
     await openCallUI(isVideo);
     await postDoc({kind:"call-invite",callId:callId,video:callIsVideo});
     callStatusUpdate();
   }catch(e){
-    $("callStatus").textContent="Please allow camera/microphone permission to join the call";
-    toast("Please tap Allow for permission");
-    setTimeout(function(){endCall(true)},1600);
+    endCall(true);
+    if(isPermError(e))showPermPanel(isVideo?"video":"voice",function(){startCall(isVideo)});
+    else toast("Call could not start — please try again");
   }
 }
 async function acceptCall(){
@@ -5829,8 +6001,9 @@ async function acceptCall(){
       joinTries++;signal("all","join",{});
     },4000);
   }catch(e){
-    $("callStatus").textContent="Please allow camera/microphone permission to join the call";
-    setTimeout(function(){endCall(true)},1600);
+    endCall(true);
+    if(isPermError(e))showPermPanel(inv.video?"video":"voice",function(){toast("Permission Allow pannitu, call vandha Accept tap pannunga")});
+    else toast("Call could not connect — please try again");
   }
 }
 function endCall(silent,fromRemote){
@@ -6074,13 +6247,32 @@ function playTapSound(){
     else doPlay();
   }catch(e){}
 }
+/* v86 tap sound: link/button-a touch panni vidumbodhu mattum.
+   Swipe/scroll/emoji-GIF grid swipe-la movement vandha cancel —
+   pointerdown-la sound illa, pointerup-la dhaan, adhum movement
+   12px-kulla irundha mattum. Scroll/wheel/pointercancel-um cancel. */
+var tapCand=null;
 document.addEventListener("pointerdown",function(e){
-  unlockTapAudio();
+  unlockTapAudio();tapCand=null;
   var t=e.target;if(!t||!t.closest)return;
   var b=t.closest("button,a,[role='button'],.tab,.chip,.stickPackTitle,input[type='checkbox'],label.switch,select");
   if(!b||b.disabled||b.id==="sendBtn")return;
+  tapCand={b:b,x:e.clientX,y:e.clientY,id:e.pointerId};
+},true);
+document.addEventListener("pointermove",function(e){
+  if(tapCand&&e.pointerId===tapCand.id&&Math.hypot(e.clientX-tapCand.x,e.clientY-tapCand.y)>12)tapCand=null;
+},{passive:true,capture:true});
+document.addEventListener("pointerup",function(e){
+  if(!tapCand||e.pointerId!==tapCand.id)return;
+  var c=tapCand;tapCand=null;
+  if(Math.hypot(e.clientX-c.x,e.clientY-c.y)>12)return;
+  var t=e.target;
+  if(!t||!t.closest||t.closest("button,a,[role='button'],.tab,.chip,.stickPackTitle,input[type='checkbox'],label.switch,select")!==c.b)return;
   playTapSound();
 },true);
+document.addEventListener("pointercancel",function(){tapCand=null},true);
+document.addEventListener("scroll",function(){tapCand=null},{passive:true,capture:true});
+document.addEventListener("wheel",function(){tapCand=null},{passive:true,capture:true});
 document.addEventListener("touchstart",unlockTapAudio,{passive:true,capture:true});
 async function showSystemNotification(title,body,tag){
   if(!notifyPrefs.on)return "off";
@@ -6155,10 +6347,30 @@ function refreshNotifyUI(){
   }
 }
 function openNotifyPanel(){
-  refreshNotifyUI();
-  var tb=$("turnAdminBox");if(tb)tb.style.display=isAdmin?"block":"none";
+  refreshNotifyUI();refreshApkNotifyBox();
   $("notifyPanel").classList.add("show");
 }
+function refreshApkNotifyBox(){
+  var box=$("apkNotifyBox");if(!box)return;
+  var has=!!window.MTAdmin;
+  box.style.display=has?"block":"none";
+  var tone=$("apkChatToneBtn");
+  if(tone){tone.style.display=(has&&currentRoom&&currentPeerName)?"block":"none";
+    tone.textContent="Notification tone for "+(currentPeerName||currentRoomName||"this chat");}
+}
+function openDevPanel(which){
+  if(!isAdmin)return;
+  var pb=$("pushAdminBox"),tb=$("turnAdminBox");
+  if(pb)pb.style.display=(!which||which==="push")?"block":"none";
+  if(tb)tb.style.display=(!which||which==="call")?"block":"none";
+  var pi=$("pushRelayUrl");if(pi)pi.value=pushRelayUrl;
+  $("devPanel").classList.add("show");
+}
+$("devPanelClose").onclick=function(){$("devPanel").classList.remove("show")};
+$("devPanel").addEventListener("click",function(e){if(e.target===$("devPanel"))$("devPanel").classList.remove("show")});
+$("devGifBtn").onclick=function(){$("devPanel").classList.remove("show");openGifKeys()};
+$("apkNotifyBtn").onclick=function(){try{MTAdmin.openNotificationSettings("")}catch(e){toast("Could not open phone settings")}};
+$("apkChatToneBtn").onclick=function(){try{MTAdmin.openNotificationSettings(currentPeerName||currentRoomName||"")}catch(e){toast("Could not open phone settings")}};
 $("notifyMenuBtn").onclick=function(){$("adminMenu").classList.remove("show");openNotifyPanel()};
 $("alNotifyBtn").onclick=function(){closeAlDrawer();openNotifyPanel()};
 $("notifyPanelClose").onclick=function(){$("notifyPanel").classList.remove("show")};
@@ -6359,7 +6571,6 @@ function openProfileSettings(){
   $("pfErr").style.display="none";paintProfileDp();
   $("profilePanel").classList.add("show");
 }
-$("profileMenuBtn").onclick=openProfileSettings;
 $("alProfileBtn").onclick=openProfileSettings;
 $("profileClose").onclick=function(){$("profilePanel").classList.remove("show")};
 $("profilePanel").addEventListener("click",function(e){if(e.target===$("profilePanel"))$("profilePanel").classList.remove("show")});
@@ -6513,18 +6724,10 @@ document.querySelectorAll("#magicMenu button[data-emo]").forEach(function(b){
   b.onclick=function(e){e.stopPropagation();$("magicMenu").classList.remove("show");sendEmotion(b.dataset.emo)};
 });
 
-/* ---------- screenshot / screen-record alert: admin-ku mattum ----------
-   Normal user capture panna silent-a admin-ku alert pogum; user-ku
-   theriyadhu. Admin capture panna entha alert-um pogadhu — isAdmin
-   check ella signal-layum iruku (captureCanAlert).
-   Browser/PWA limit: ella phone-layum 100% kandupudikka mudiyadhu.
-   Definite signal: PrintScreen / screenshot shortcut (desktop),
-   Win+Alt+R screen-record shortcut.
-   Mobile best-effort: screenshot / recording overlay varumbodhu sila
-   phone-la varra blur-focus + visibility flicker. Adhu definite illa,
-   so admin text-la "may have taken a screenshot / started screen
-   recording" nu varum. File picker / camera / save / call madhri
-   sondha action-la false alert varama suppress panniruku. */
+/* v86 screenshot ALLOW (web): capture detection + admin capture alert
+   rendu-me web-la remove. Screenshot / screen-record eduthalum admin-ku
+   alert pogadhu, block-um illa. Pazhaya capture-alert history mattum
+   admin-ku render aagum (renderCaptureAlert/handleCaptureAlert). */
 var captureAlertSeen=new Set(),captureLastAt=0,captureSuppressUntil=0;
 var captureBlurAt=0,captureHiddenAt=0;
 function captureAlertText(m){
@@ -6554,56 +6757,7 @@ function handleCaptureAlert(id,m){
   if(document.visibilityState==="visible"&&!window.__mtLocked)return; /* app open: banner venda */
   showSystemNotification("Moontalk",window.__mtLocked?"New message":captureAlertText(m),"moontalk-capture-"+m.room);
 }
-function captureCanAlert(){
-  if(!entered||!myName||isAdmin)return false; /* admin capture: alert venda */
-  if(Date.now()-enteredAt<3000)return false;
-  if(Date.now()<=captureSuppressUntil)return false;
-  if(Date.now()-captureLastAt<10000)return false; /* cooldown: oru capture, oru alert */
-  if(typeof callId!=="undefined"&&callId)return false;
-  return true;
-}
-async function sendCaptureAlert(type,possible,signal){
-  if(!captureCanAlert())return;
-  captureLastAt=Date.now();
-  try{
-    await postDoc({kind:"capture-alert",alertType:type,possible:!!possible,signal:signal||"",room:"user:"+meKey(),clientTs:Date.now()});
-  }catch(e){/* silent: user-ku alert poiruchu-nu theriya koodadhu */}
-}
-function captureSuppress(ms){captureSuppressUntil=Math.max(captureSuppressUntil,Date.now()+(ms||6000))}
-/* Sondha action (file/camera/save/share/call) blur/focus flicker panna
-   false alert varakoodadhu. */
-document.addEventListener("click",function(e){
-  var t=e.target;
-  if(!t||!t.closest)return;
-  if(t.closest("input[type=file],a[download],.saveBtn,#attachBtn,#attachCameraOpt,#micBtn,#viewerSave,#sheetSave,#acceptBtn,#declineBtn,#endBtn,#callBtn,#voiceCallOpt,#videoCallOpt"))captureSuppress(6000);
-},true);
-/* Desktop definite shortcuts. */
-window.addEventListener("keydown",function(e){
-  var k=(e.key||"").toLowerCase();
-  if(k==="printscreen"){sendCaptureAlert("screenshot",false,"printscreen-key");return}
-  if((e.metaKey||e.ctrlKey)&&e.shiftKey&&["3","4","5","s"].indexOf(k)>=0){sendCaptureAlert("screenshot",false,"screenshot-shortcut");return}
-  if(e.metaKey&&e.altKey&&k==="r"){sendCaptureAlert("screen-record",false,"record-shortcut");return}
-  if(e.metaKey&&k==="g"){sendCaptureAlert("screen-record",true,"game-bar-shortcut")}
-},true);
-window.addEventListener("keyup",function(e){
-  if((e.key||"").toLowerCase()==="printscreen")sendCaptureAlert("screenshot",false,"printscreen-key");
-},true);
-window.addEventListener("beforeprint",function(){sendCaptureAlert("screenshot",true,"print")});
-/* Mobile best-effort: screenshot / recording overlay flicker.
-   Brief blur-focus or hidden-visible mattum dhaan; app switch panni
-   late-a vandha alert illa (false alert koraiyum). */
-window.addEventListener("blur",function(){captureBlurAt=Date.now()});
-window.addEventListener("focus",function(){
-  if(!captureBlurAt)return;
-  var d=Date.now()-captureBlurAt;captureBlurAt=0;
-  if(d>=250&&d<=1800&&document.visibilityState==="visible")sendCaptureAlert("capture",true,"focus-flicker");
-});
-document.addEventListener("visibilitychange",function(){
-  if(document.visibilityState==="hidden"){captureHiddenAt=Date.now();return}
-  if(!captureHiddenAt)return;
-  var d=Date.now()-captureHiddenAt;captureHiddenAt=0;
-  if(d>=250&&d<=1500)sendCaptureAlert("capture",true,"visibility-flicker");
-});
+function captureSuppress(ms){/* v86 no-op: capture alert illa */}
 
 /* v60 hash router — back swipe root fix, third round.
    v57/v59 same-URL pushState guard ella surface-layum fail (installed
@@ -6967,12 +7121,12 @@ window.__wc={sessions:wcSessions,msgs:wcMsgs,showList:wcShowList,openChat:wcOpen
     if(shown("fingerModal")){hide("fingerModal");return true}
     if(shown("viewer")){$("viewerClose").click();return true}
     if(shown("dpCrop")){closeDpCrop();return true}
-    if(shown("attachPreview")){closeAttachPreview();return true}
+    if(shown("attachPreview")){if(typeof apRemoteGif!=="undefined")apRemoteGif=null;closeAttachPreview();return true}
     if(shown("reactPicker")){closeReactPicker();return true}
     if(shown("fwdPanel")){hide("fwdPanel");fwdId=null;return true}
     if(shown("sheet")){closeSheet();return true}
     if(shown("profileView")){closeUserProfile();return true}
-    var panels=["userDetailPanel","userPanel","profilePanel","privacyPanel","wallPanel","changePassPanel","notifyPanel","gifPanel","idSearchPanel","filterPanel"];
+    var panels=["userDetailPanel","userPanel","profilePanel","privacyPanel","wallPanel","changePassPanel","notifyPanel","gifPanel","devPanel","permPanel","idSearchPanel","filterPanel"];
     for(var i=0;i<panels.length;i++){if(shown(panels[i])){hide(panels[i]);return true}}
     if(shown("incoming")){var d=$("declineBtn");if(d)d.click();else hide("incoming");return true}
     if(shown("call")){toast("Call in progress");return true}
@@ -7506,7 +7660,7 @@ logOff=function(){
 };
 
 
-/* v85 Admin APK hooks: native fingerprint + Notification Settings menu.
+/* v85/v86 Admin APK hooks: native fingerprint (notification settings panel-ulla).
    Browser/PWA-la bridge illa, so indha items varadhu; WebAuthn apdiye. */
 window.mtApkState=function(){return {entered:!!entered,isAdmin:!!isAdmin,room:currentRoom||"",peer:currentPeerName||"",locked:!!window.__mtLocked,gateMode:(typeof gateMode!=="undefined"?gateMode:"")}};
 window.mtApkFingerSuccess=function(mode){
@@ -7517,27 +7671,6 @@ window.mtApkFingerFail=function(msg){
   if(window.__mtLocked){var e=$("mtLockErr");if(e){e.textContent=msg||"Fingerprint unlock failed. Please use the password.";e.style.display="block"}}
   else if(typeof adminGateError==="function")adminGateError(msg||"Fingerprint unlock failed. Please use the admin password.");
 };
-(function(){
-  if(!window.MTAdmin)return;
-  function bellSvg(){return '<svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>'}
-  function ensureMenus(){
-    var sub=$("alSetSub");
-    if(sub&&isAdmin&&!$("alApkNotifyBtn")){
-      var b=document.createElement("button");b.className="alItem";b.id="alApkNotifyBtn";b.type="button";
-      b.innerHTML=bellSvg()+"Notification Settings";
-      b.onclick=function(){closeAlDrawer();try{MTAdmin.openNotificationSettings("")}catch(e){}};
-      sub.appendChild(b);
-    }
-    var menu=$("adminMenu");
-    if(menu&&isAdmin&&!$("apkChatNotifyBtn")){
-      var c=document.createElement("button");c.id="apkChatNotifyBtn";c.type="button";
-      c.innerHTML='<svg class="icn"><use href="#i-bell"/></svg><span>Notification tone</span>';
-      c.onclick=function(){menu.classList.remove("show");try{MTAdmin.openNotificationSettings(currentPeerName||currentRoomName||"")}catch(e){}};
-      var log=$("logOffBtn");if(log)menu.insertBefore(c,log);else menu.appendChild(c);
-    }
-    var cb=$("apkChatNotifyBtn");
-    if(cb)cb.style.display=(isAdmin&&currentRoom&&currentPeerName)?"flex":"none";
-  }
-  setInterval(ensureMenus,800);
-})();
+/* v86: duplicate Notification Settings / Notification tone menu items removed —
+   APK bridge ippo ore Notification Settings panel-ulla (refreshApkNotifyBox). */
 </script></body></html>
