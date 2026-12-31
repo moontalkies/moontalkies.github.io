@@ -1,5 +1,5 @@
 /* Moontalk service worker: app shell cache + notification click */
-var CACHE="moontalk-v77";
+var CACHE="moontalk-v78";
 var SHELL=["./","index.html","manifest.webmanifest","icon-192.png?v=moonicon2","icon-512.png?v=moonicon2","icon-maskable-512.png?v=moonicon2","apple-touch-icon.png?v=moonicon2","favicon.png?v=moonicon2","splash-anime.jpg"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL)}).then(function(){return self.skipWaiting()}));
@@ -80,18 +80,35 @@ self.addEventListener("push",function(e){
      client-kittta ketu, recent incoming adhe room-na suppress. Vera chat /
      list / background / close-na notification with sound varum. */
   e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(function(list){
-    var focused=null;
-    for(var i=0;i<list.length;i++){if(list[i].focused&&list[i].visibilityState==="visible"){focused=list[i];break}}
-    if(!focused)return show();
-    return new Promise(function(resolve){
-      var done=false;
-      var finish=function(suppress){if(done)return;done=true;resolve(suppress?null:show())};
-      try{
-        var ch=new MessageChannel();
-        ch.port1.onmessage=function(ev){finish(!!(ev.data&&ev.data.suppress))};
-        focused.postMessage({type:"moontalk-push-check",tag:tag},[ch.port2]);
-      }catch(err){finish(false);return}
-      setTimeout(function(){finish(false)},1600);
+    /* v78: visible client ellaame check. Oru client-um visible illana
+       (close/background) udane notification with sound. Visible client
+       adhe chat viewing + recent incoming-na mattum suppress. */
+    var visible=list.filter(function(c){return c.visibilityState==="visible"});
+    if(!visible.length)return show();
+    return Promise.all(visible.map(function(client){
+      return new Promise(function(resolve){
+        var done=false;
+        var finish=function(suppress){if(done)return;done=true;resolve(!!suppress)};
+        try{
+          var ch=new MessageChannel();
+          ch.port1.onmessage=function(ev){finish(!!(ev.data&&ev.data.suppress))};
+          client.postMessage({type:"moontalk-push-check",tag:tag},[ch.port2]);
+        }catch(err){finish(false);return}
+        setTimeout(function(){finish(false)},2600);
+      });
+    })).then(function(results){
+      return results.indexOf(true)>=0?null:show();
     });
   }).catch(function(){return show()}));
+});
+
+/* v78: push subscription expire/rotate aana pudhu subscription create panni
+   open client-ku sollum; client Firestore-la endpoint update pannum. */
+self.addEventListener("pushsubscriptionchange",function(e){
+  var opts=(e.oldSubscription&&e.oldSubscription.options)||{userVisibleOnly:true};
+  e.waitUntil(self.registration.pushManager.subscribe(opts).then(function(){
+    return clients.matchAll({type:"window",includeUncontrolled:true});
+  }).then(function(list){
+    list.forEach(function(c){try{c.postMessage({type:"moontalk-push-resubscribe"})}catch(err){}});
+  }).catch(function(){}));
 });
