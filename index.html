@@ -2890,54 +2890,73 @@ function mtLoadCachedRoom(room){
     return n;
   }catch(e){return 0}
 }
-var _mtRenderGen=0,_mtFrag=null; /* v98: off-DOM build, atomic swap — flicker illa */
-function mtAppendRow(el){if(_mtFrag&&window.__mtBulkRender)_mtFrag.appendChild(el);else{if(_mtFrag)el.dataset.mtLive="1";$("msgs").appendChild(el)}} /* build naduvula varra live msg swap-la miss aagadhu */
+var _mtRenderGen=0,_mtFrag=null; /* v99: latest-first instant paint, diff re-render — flicker illa */
+function mtAppendRow(el){if(_mtFrag&&window.__mtBulkRender)_mtFrag.appendChild(el);else{if(_mtFrag)el.dataset.mtLive="1";$("msgs").appendChild(el)}}
 function renderRoomMessages(){
-  var _gen=++_mtRenderGen,_room=currentRoom; /* v97: room switch-na stale chunk render cancel */
+  var _gen=++_mtRenderGen,_room=currentRoom;
   var _box=$("msgs"),_wasNear=nearBottom(),_prevTop=_box?_box.scrollTop:0;
-  var _freshEntry=mtPinRoom!==currentRoom; /* list-la irundhu pudhu entry */
-  /* v98 flicker fix: pazhaya rows-a upfront clear panna blank flash varum,
-     chunk append visible-a growth/jump kaatum. Ipa ellaam off-DOM fragment-la
-     build aagi kadaisila ore paint-la swap aagum. Fresh entry-na swap varaikum
-     msgs hidden (pazhaya chat flash-um illa), re-render-na pazhadhu apdiye theriyum. */
-  if(_freshEntry&&_box)_box.style.visibility="hidden";
-  rendered.clear();msgMeta.clear();
+  var _freshEntry=mtPinRoom!==currentRoom;
+  if(_box)_box.style.visibility=""; /* v98 hidden-wait dhaan blank flicker athigam aachu — v99 hidden-e illa */
   var items=[];
   allMsgs.forEach(function(m,id){if(m.type!=="website-chat"&&m.type!=="website-msg"&&m.room===currentRoom&&!mtIsClearedMsg(m)&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||m.kind==="file"||m.kind==="emotion"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
   items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
-  items=items.slice(-120); /* v76: latest 120 mattum render — full history render dhaan late paint root */
-  var em=$("emptyMsg");
-  var _done=function(){
-    if(_gen!==_mtRenderGen||_room!==currentRoom){if(_mtFrag===_myFrag)_mtFrag=null;return}
-    /* atomic swap: pazhaya rows remove + pudhu fragment append + scroll + reveal
-       ellaame ore synchronous frame — naduvula paint-e illa, flicker illa */
-    var _frag=_myFrag;if(_mtFrag===_myFrag)_mtFrag=null;
-    var _keep=[];document.querySelectorAll("#msgs .row,#msgs .sys").forEach(function(el){if(el.dataset&&el.dataset.mtLive)_keep.push(el);el.remove()}); /* keep-um remove panni fragment-ku apram end-la append */
-    var em2=$("emptyMsg");if(em2)em2.remove();
-    if(_frag&&_box)_box.appendChild(_frag);
-    _keep.forEach(function(el){delete el.dataset.mtLive;if(_box)_box.appendChild(el)});
-    if(!items.length){em2=document.createElement("div");em2.id="emptyMsg";em2.textContent="No messages yet — say hello!";$("msgs").appendChild(em2)}
-    mtCacheRoom(_room);
+  items=items.slice(-120);
+  var _renderInto=function(list,frag){
+    _mtFrag=frag;window.__mtBulkRender=true;
+    try{list.forEach(function(it){if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])})}
+    finally{window.__mtBulkRender=false;if(_mtFrag===frag)_mtFrag=null}
+  };
+  var _finishScroll=function(){
     if(_freshEntry||mtPinned()){mtPinBottom(_room);mtScrollBottomNow()}
     else if(_wasNear)scrollDown();
-    else if(_box)_box.scrollTop=_prevTop; /* pazhaya msg padikumbodhu bulk re-render yank pannaadhu */
-    if(_box)_box.style.visibility="";
   };
-  /* v97 chunked render: 40/rAF, order same. First batch sync (instant paint),
-     per-msg scroll/cache bulk flag-la skip, kadaisila _done oru vaati pannum. */
-  if(_freshEntry||mtPinned())mtPinBottom(_room); /* chunk growth MutationObserver pin-la bottom-ke pogum */
-  var _i=0;
-  var _myFrag=document.createDocumentFragment();_mtFrag=_myFrag;
-  var _batch=function(){
-    if(_gen!==_mtRenderGen||_room!==currentRoom){if(_mtFrag===_myFrag)_mtFrag=null;return}
-    var _end=Math.min(_i+40,items.length);
-    window.__mtBulkRender=true;
-    try{for(;_i<_end;_i++){var it=items[_i];if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])}}
-    finally{window.__mtBulkRender=false}
-    if(_i<items.length){requestAnimationFrame(_batch);return}
-    _done();
+  if(!_freshEntry&&_box&&_box.querySelector(".row,.sys")){
+    /* v99 diff: existing rows reuse, missing mattum insert — full rebuild flash illa */
+    var _want={};items.forEach(function(it){_want[it[0]]=1});
+    _box.querySelectorAll(".row[data-mid],.sys[data-mid]").forEach(function(el){
+      if(!_want[el.dataset.mid]&&!(typeof mtPending!=="undefined"&&mtPending.has(el.dataset.mid))){rendered.delete(el.dataset.mid);msgMeta.delete(el.dataset.mid);el.remove()}
+    });
+    var _missing=items.filter(function(it){return !rendered.has(it[0])});
+    if(!_missing.length){mtCacheRoom(_room);_finishScroll();return}
+    var _idx={};items.forEach(function(it,i){_idx[it[0]]=i});
+    var _mi=0;
+    var _step=function(){
+      if(_gen!==_mtRenderGen||_room!==currentRoom)return;
+      var _chunk=_missing.slice(_mi,_mi+40);_mi+=_chunk.length;
+      var _frag=document.createDocumentFragment();_renderInto(_chunk,_frag);
+      var _anchor=null,_lastPos=_idx[_chunk[_chunk.length-1][0]];
+      var _rows=_box.querySelectorAll(".row[data-mid],.sys[data-mid]");
+      for(var r=0;r<_rows.length;r++){var _p=_idx[_rows[r].dataset.mid];if(_p!==undefined&&_p>_lastPos){_anchor=_rows[r];break}}
+      var _h0=_box.scrollHeight,_t0=_box.scrollTop;
+      if(_anchor)_box.insertBefore(_frag,_anchor);else _box.appendChild(_frag);
+      if(mtPinned()||_wasNear)mtScrollBottomNow();
+      else if(_anchor)_box.scrollTop=_t0+(_box.scrollHeight-_h0); /* mela insert aanalum paakra edam maaradhu */
+      if(_mi<_missing.length){requestAnimationFrame(_step);return}
+      mtCacheRoom(_room);_finishScroll();
+    };
+    _step();return;
+  }
+  /* Fresh entry: latest 30 ore synchronous paint-la, pazhadhu idle-la mela prepend */
+  rendered.clear();msgMeta.clear();
+  var _cut=Math.max(0,items.length-30);
+  while(_cut>0&&items[_cut]&&items[_cut][1].albumId&&items[_cut][1].albumIdx>0)_cut--;
+  var _latest=items.slice(_cut),_older=items.slice(0,_cut);
+  var _frag=document.createDocumentFragment();_renderInto(_latest,_frag);
+  if(_box){_box.querySelectorAll(".row,.sys,#emptyMsg").forEach(function(el){el.remove()});_box.appendChild(_frag)}
+  if(!items.length&&_box){var em=document.createElement("div");em.id="emptyMsg";em.textContent="No messages yet — say hello!";_box.appendChild(em)}
+  mtPinBottom(_room);mtScrollBottomNow();mtCacheRoom(_room);
+  var _oi=_older.length;
+  var _prepend=function(){
+    if(_gen!==_mtRenderGen||_room!==currentRoom||_oi<=0)return;
+    var _from=Math.max(0,_oi-30);
+    while(_from>0&&_older[_from]&&_older[_from][1].albumId&&_older[_from][1].albumIdx>0)_from--;
+    var _chunk=_older.slice(_from,_oi);_oi=_from;
+    var _f=document.createDocumentFragment();_renderInto(_chunk,_f);
+    if(_box){var _h0=_box.scrollHeight,_t0=_box.scrollTop;_box.insertBefore(_f,_box.firstChild);
+      if(mtPinned())mtScrollBottomNow();else _box.scrollTop=_t0+(_box.scrollHeight-_h0)}
+    if(_oi>0)(window.requestIdleCallback?requestIdleCallback(_prepend,{timeout:400}):setTimeout(_prepend,60));
   };
-  _batch();
+  if(_older.length)(window.requestIdleCallback?requestIdleCallback(_prepend,{timeout:400}):setTimeout(_prepend,60));
 }
 function tsMs(ts){if(!ts)return 0;if(ts.toDate)return ts.toDate().getTime();if(ts.seconds)return ts.seconds*1000;return new Date(ts).getTime()||0}
 function lastMsgFor(room){
@@ -6563,7 +6582,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=98").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=99").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
