@@ -1520,9 +1520,9 @@ body.userListMode #newChatFab{display:grid}
 
 <div id="notifyPanel"><div id="notifyCard">
 <h3><svg class="icn"><use href="#i-bell"/></svg>Notification Settings<button id="notifyPanelClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
-<p>User message and call alerts. Website visitor and Website Live Chat alerts always stay on. With push on, alerts arrive even if Moontalk is closed from recent apps.</p>
+<p id="notifyIntro">User message and call alerts. Website visitor and Website Live Chat alerts always stay on. With push on, alerts arrive even if Moontalk is closed from recent apps.</p>
 <div id="notifyStatus"></div>
-<label class="setRow"><span class="srMid"><b>User message &amp; call alerts</b><span>OFF = user messages only. Website visitor &amp; Live Chat alerts always on</span></span><span class="switch"><input type="checkbox" id="notifyOn"><i></i></span></label>
+<label class="setRow" id="notifyOnRow"><span class="srMid"><b>User message &amp; call alerts</b><span>OFF = user messages only. Website visitor &amp; Live Chat alerts always on</span></span><span class="switch"><input type="checkbox" id="notifyOn"><i></i></span></label>
 <label class="setRow"><span class="srMid"><b>Sound</b><span>Play a sound with the alert</span></span><span class="switch"><input type="checkbox" id="soundOn"><i></i></span></label>
 <div class="setRow"><span class="srMid"><b>Notification tone</b><span>Sound for new messages and calls — tap a tone to hear it</span></span><select id="toneMaster" class="toneSel" aria-label="Notification tone"><option value="chime">Chime</option><option value="bell">Bell</option><option value="pop">Pop</option><option value="soft">Soft</option><option value="alert">Alert</option><option value="none">None</option></select></div>
 <div class="setRow" id="toneWebsiteRow" style="display:none"><span class="srMid"><b>Website visitor tone</b><span>Website Live Chat customer messages</span></span><select id="toneWebsite" class="toneSel" aria-label="Website visitor tone"><option value="">Default</option><option value="chime">Chime</option><option value="bell">Bell</option><option value="pop">Pop</option><option value="soft">Soft</option><option value="alert">Alert</option><option value="none">None</option></select></div>
@@ -6507,7 +6507,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=95").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=96").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -6703,6 +6703,11 @@ function notifyCall(m){
   showSystemNotification(m.name||"Moontalk",(m.video?"Video call":"Voice call")+" incoming","moontalk-call");
 }
 function refreshNotifyUI(){
+  /* v96: normal user main-menu settings = Sound + Notification tone + Enable mattum.
+     Website visitor/live-chat customize + master alert toggle admin-ku mattum. */
+  $("notifyIntro").style.display=isAdmin?"":"none";
+  $("notifyOnRow").style.display=isAdmin?"flex":"none";
+  $("notifyTestBtn").style.display=isAdmin?"":"none";
   $("notifyOn").checked=!!notifyPrefs.on;
   $("soundOn").checked=!!notifyPrefs.sound;
   $("toneMaster").value=mtToneName(notifyPrefs.tone);
@@ -6719,8 +6724,8 @@ function refreshNotifyUI(){
     btn.style.display="none";return;
   }
   if(Notification.permission==="granted"){
-    st.textContent="Notifications are allowed on this device.";
-    btn.style.display="none";
+    st.textContent=(!isAdmin&&!notifyPrefs.on)?"Tap Enable so new message alerts can reach you.":"Notifications are allowed on this device.";
+    btn.style.display=(!isAdmin&&!notifyPrefs.on)?"block":"none";
   }else if(Notification.permission==="denied"){
     st.textContent="Notifications are blocked in the browser settings. Allow them there, then come back.";
     btn.style.display="none";
@@ -6735,7 +6740,7 @@ function openNotifyPanel(){
 }
 function refreshApkNotifyBox(){
   var box=$("apkNotifyBox");if(!box)return;
-  var has=!!window.MTAdmin;
+  var has=!!window.MTAdmin&&isAdmin;
   box.style.display=has?"block":"none";
   var tone=$("apkChatToneBtn");
   if(tone){tone.style.display=(has&&currentRoom&&currentPeerName)?"block":"none";
