@@ -991,6 +991,23 @@ body.userListMode #newChatFab{display:grid}
 #attachMenu button{display:flex;align-items:center;gap:11px;width:100%;border:none;background:none;padding:11px;border-radius:12px;cursor:pointer;text-align:left;font-family:inherit;color:#fff;font-size:15px;font-weight:600}
 #attachMenu button:active{background:rgba(255,255,255,.14)}
 #attachMenu .icn{width:21px;height:21px}
+#micMenu{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));background:rgba(10,22,38,.94);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 14px 38px rgba(0,0,0,.5);padding:8px;z-index:72;display:none;min-width:205px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#micMenu.show{display:block;animation:mmIn .18s ease-out}
+#micMenu button{display:flex;align-items:center;gap:11px;width:100%;border:none;background:none;padding:11px;border-radius:12px;cursor:pointer;text-align:left;font-family:inherit;color:#fff;font-size:15px;font-weight:600}
+#micMenu button:active{background:rgba(255,255,255,.14)}
+#micMenu .icn{width:21px;height:21px}
+/* v89 compact bubble (WhatsApp madhri): name/menu/meta small inline,
+   single-line height kuraiyum, multi-line normal. Media/sticker/bareMedia
+   rules specific-a irukardhala avai maaradhu. */
+.row{margin-top:6px}
+.bubble{padding:5px 9px 4px;line-height:1.35;min-width:0}
+.nm{font-size:11.5px;line-height:1.25}
+.nmRow{margin-bottom:1px;gap:4px}
+.nm .verifiedTick{width:12px;height:12px;margin-left:3px}
+.msgMenu{padding:0 0 0 6px}
+.msgMenu svg{width:14px;height:14px}
+.meta{font-size:10.5px;margin:5px 0 0 8px}
+.reactRow:empty{display:none}
 #vttLang{min-width:30px;text-align:center}
 /* magic emotion icon: one header icon, options dropdown, emotion pill */
 #magicBtn{color:#fde68a}
@@ -1263,7 +1280,7 @@ body.userListMode #newChatFab{display:grid}
 <symbol id="i-callboth" viewBox="0 0 24 24"><rect x="2.4" y="6.2" width="13" height="11.6" rx="2.6"/><path d="M15.4 10.6l6.2-3.7v10.2l-6.2-3.7"/><path transform="translate(4.6 7.4) scale(.4)" fill="currentColor" stroke="none" d="M5.2 3.8h3.4l1.7 4.6-2.2 1.7a13.5 13.5 0 0 0 5.8 5.8l1.7-2.2 4.6 1.7v3.4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3.2 6a2 2 0 0 1 2-2.2z"/></symbol>
 <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.2 14.2a5 5 0 0 0 7.6 0"/><circle cx="9" cy="9.6" r=".6" fill="currentColor"/><circle cx="15" cy="9.6" r=".6" fill="currentColor"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3.5 12.7 8.6 18 10.2 12.7 11.9 11 17 9.3 11.9 4 10.2 9.3 8.6Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></symbol>
 <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20.5 12.2l-8.2 8.2a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.5 3.5 0 0 1 5 5l-8.4 8.4a1.8 1.8 0 0 1-2.5-2.5l7.6-7.6"/></symbol>
-<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></symbol>
 <symbol id="i-micoff" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9 9.2V6a3 3 0 0 1 5.8-1M15 11v3a3 3 0 0 1-4.9 2.3M5.5 11.5a6.5 6.5 0 0 0 10.9 4.8M12 18v3.2"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3.5L10.2 14.3M21 3.5l-6.8 17-3.9-6.2L4 10.4z"/></symbol>
 <symbol id="i-flip" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 3.8v4.4h-4.4"/></symbol>
@@ -1410,12 +1427,12 @@ body.userListMode #newChatFab{display:grid}
   <div id="replyBar"><div class="rbMid"><b id="replyName"></b><span id="replyText"></span></div><button id="replyCancel" type="button" title="Cancel reply">✕</button></div>
   <div id="recBar"><div id="recDot"></div><canvas id="recCanvas"></canvas><div id="recTime">0:00</div><button id="recStop" type="button" title="Stop and send"><svg class="icn"><use href="#i-stop"/></svg></button></div>
   <div id="bar">
-    <div id="attachMenu"><button type="button" id="attachCameraOpt"><svg class="icn"><use href="#i-camera"/></svg>Camera</button><button type="button" id="attachFileOpt"><svg class="icn"><use href="#i-clip"/></svg>Photo / Video / File</button></div>
+    <div id="attachMenu"><button type="button" id="attachCameraOpt"><svg class="icn"><use href="#i-camera"/></svg>Camera</button><button type="button" id="attachFileOpt"><svg class="icn"><use href="#i-clip"/></svg>Photo / Video / File</button></div><div id="micMenu"><button type="button" id="voiceTextOpt"><svg class="icn"><use href="#i-mic"/></svg><span id="voiceTextLbl">Voice to Text</span></button><button type="button" id="voiceNoteOpt"><svg class="icn"><use href="#i-wave"/></svg>Voice Note</button></div>
     <div id="inputWrap">
       <button id="emojiBtn" type="button" title="Emoji / Sticker / GIF"><svg class="icn"><use href="#i-smile"/></svg></button>
       <textarea id="textBox" rows="1" placeholder="Message"></textarea>
       <button id="attachBtn" type="button" title="Photo / Video / GIF"><svg class="icn"><use href="#i-clip"/></svg></button>
-      <button id="vttLang" type="button" title="Voice to text language">\u0ba4</button><button id="micBtn" type="button" title="Tap: voice to text \u00b7 Long press: voice note"><svg class="icn"><use href="#i-mic"/></svg></button>
+      <button id="vttLang" type="button" title="Voice to text language">\u0ba4</button><button id="micBtn" type="button" title="Voice to Text / Voice Note"><svg class="icn"><use href="#i-mic"/></svg></button>
     </div>
     <button id="sendBtn" type="button" title="Send"><svg class="icn"><use href="#i-send"/></svg></button>
     <input id="fileInput" type="file" multiple hidden>
@@ -2703,7 +2720,7 @@ function setChatChrome(inRoom){
   if(!inRoom){$("panel").style.display="none";var _pv47=$("profileView");if(_pv47)_pv47.classList.remove("show")}
   $("callBtn").style.display=inRoom?"flex":"none";
   $("magicBtn").style.display=inRoom?"flex":"none";
-  if(!inRoom){$("magicMenu").classList.remove("show");$("callMenu").classList.remove("show");$("attachMenu").classList.remove("show")}
+  if(!inRoom){$("magicMenu").classList.remove("show");$("callMenu").classList.remove("show");$("attachMenu").classList.remove("show");$("micMenu").classList.remove("show")}
   $("chatSearchBtn").style.display=inRoom?"flex":"none";
   if(!inRoom){closeChatSearch();cancelReply()}
     $("backBtn").style.display=inRoom?"block":"none";
@@ -4251,7 +4268,7 @@ async function sendTextMsg(text,extra){
   if(replyTarget&&!o.replyTo)o.replyTo=replyTarget;
   try{await postDoc(o);cancelReply()}catch(e){toast("Send failed — check your internet connection and try again.");throw e}
 }
-function sendText(){stopVoiceToText();var t=$("textBox").value.trim();if(!t)return;stopTyping();$("textBox").value="";$("textBox").style.height="auto";
+function sendText(){stopVoiceToText();var t=$("textBox").value.trim();if(!t)return;stopTyping();$("textBox").value="";$("textBox").style.height="auto";vttBase="";vttLast=null;vttApkBase=null;vttApkLast=null;mtVoiceBridgeClear();
   sendTextMsg(t).catch(function(){$("textBox").value=t})}
 $("sendBtn").onclick=sendText;
 $("textBox").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendText()}});
@@ -4794,7 +4811,7 @@ $("apSend").onclick=async function(){
   closeAttachPreview();
   handleFiles(files,caps);
 };
-$("attachBtn").onclick=function(e){e.stopPropagation();$("attachMenu").classList.toggle("show")};
+$("attachBtn").onclick=function(e){e.stopPropagation();$("micMenu").classList.remove("show");$("attachMenu").classList.toggle("show")};
 $("attachFileOpt").onclick=function(){$("attachMenu").classList.remove("show");$("fileInput").click()};
 $("attachCameraOpt").onclick=function(){$("attachMenu").classList.remove("show");$("camInput").click()};
 document.addEventListener("click",function(e){if(!$("attachMenu").contains(e.target))$("attachMenu").classList.remove("show")});
@@ -5190,13 +5207,17 @@ function stopRecViz(){
   var bar=$("recBar");if(bar)bar.classList.remove("show");
 }
 $("recStop").onclick=function(){if(rec&&rec.state==="recording")rec.stop()};
-/* ---------- voice to text (mic tap) + voice note (mic long-press) ---------- */
-var vttRec=null,vttLang=localStorage.getItem("moontalkVttLang")||"ta-IN",vttBase="";
+/* ---------- voice to text + voice note (mic tap -> options menu) ---------- */
+var vttRec=null,vttLang=localStorage.getItem("moontalkVttLang")||"ta-IN",vttBase="",vttLast=null;
+/* v89: composer base voice start-la track pannum. Naama ezhudhina last
+   value-oda box maarina (user clear/edit pannita) base reset — pazhaya
+   EN text Tamil-oda serndhu varadhu. Clear pannama continue-na append. */
+function vttBaseFromBox(box){return box.value?box.value.replace(/\s+$/,"")+" ":""}
 if(["en-IN","ta-IN","tanglish"].indexOf(vttLang)<0)vttLang="ta-IN";
 function vttLangName(){return vttLang==="en-IN"?"English":vttLang==="tanglish"?"Tanglish":"Tamil"}
 function vttLangLabel(){$("vttLang").textContent=vttLang==="en-IN"?"EN":vttLang==="tanglish"?"TA":"\u0ba4";$("vttLang").title="Voice to text: "+vttLangName()+" (tap to change)"}
 vttLangLabel();
-$("vttLang").onclick=function(){stopVoiceToText();vttLang=vttLang==="en-IN"?"ta-IN":vttLang==="ta-IN"?"tanglish":"en-IN";try{localStorage.setItem("moontalkVttLang",vttLang)}catch(e){}vttLangLabel();toast("Voice to text language: "+vttLangName())};
+$("vttLang").onclick=function(){stopVoiceToText();vttBase="";vttLast=null;vttApkBase=null;vttApkLast=null;mtVoiceBridgeClear();vttLang=vttLang==="en-IN"?"ta-IN":vttLang==="ta-IN"?"tanglish":"en-IN";try{localStorage.setItem("moontalkVttLang",vttLang)}catch(e){}vttLangLabel();toast("Voice to text language: "+vttLangName())};
 function tamilToTanglish(txt){
   var words={"டூட்":"dude","போட்டோ":"photo","ஃபோட்டோ":"photo","ரெடி":"ready","ஸ்டூடியோ":"studio","ஓகே":"ok","சூப்பர்":"super","தேங்க்ஸ்":"thanks","ஹாய்":"hi","ப்ளீஸ்":"please","வாட்ஸ்அப்":"WhatsApp","நாளைக்கு":"naalaiku","இன்னைக்கு":"innaiku","நேத்து":"nethu","எப்படி":"eppadi","இருக்க":"iruka","இருக்கீங்க":"irukeenga","ஆகிடும்":"aagidum","ஆயிடும்":"aayidum","வேணும்":"venum","வேண்டாம்":"vendam","பண்ணு":"pannu","பண்ணுங்க":"pannunga","சொல்லு":"sollu","சொல்லுங்க":"sollunga","பாரு":"paaru","பாருங்க":"paarunga","வா":"vaa","வாங்க":"vaanga","போ":"po","போங்க":"ponga","நான்":"naan","நீ":"nee","நீங்க":"neenga","எனக்கு":"enakku","உனக்கு":"unakku","அவன்":"avan","அவள்":"aval","இது":"idhu","அது":"adhu","என்ன":"enna","எங்க":"enga","எப்போ":"eppo","ஏன்":"yen","ஆமா":"aama","இல்ல":"illa","சரி":"sari","கொஞ்சம்":"konjam","ரொம்ப":"romba","நல்லா":"nalla","வீடு":"veedu","கடை":"kadai","வேலை":"velai","பணம்":"panam","சாப்பாடு":"saapadu","தண்ணி":"thanni","காபி":"coffee","டீ":"tea","போன்":"phone","வீடியோ":"video","கால்":"call","மெசேஜ்":"message","அனுப்பு":"anupu","அனுப்புங்க":"anupunga"};
   txt=String(txt||"");
@@ -5221,31 +5242,43 @@ function tamilToTanglish(txt){
   }
   return out;
 }
+var vnStarting=false;
 function startVoiceNote(){
   if(rec&&rec.state==="recording"){rec.stop();return}
+  if(vnStarting)return; /* double-select-la rendu recording varakoodadhu */
   if(!navigator.mediaDevices||!window.MediaRecorder){toast("Voice notes are not supported in this browser");return}
+  vnStarting=true;
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){var recRoom=currentRoom;
-    recChunks=[];rec=new MediaRecorder(st);
-    rec.ondataavailable=function(e){if(e.data.size)recChunks.push(e.data)};
-    rec.onstop=async function(){
+    vnStarting=false;
+    recChunks=[];var mr=new MediaRecorder(st);rec=mr;
+    mr.ondataavailable=function(e){if(e.data.size)recChunks.push(e.data)};
+    mr.onstop=async function(){
       stopRecViz();
-      var blob=new Blob(recChunks,{type:rec.mimeType||"audio/webm"});
+      var blob=new Blob(recChunks,{type:mr.mimeType||"audio/webm"});
+      if(rec===mr)rec=null; /* adutha voice note fresh-a start aagum */
       st.getTracks().forEach(function(t){t.stop()});
       $("micBtn").classList.remove("rec");$("micBtn").innerHTML=icon("mic");
       toast("Sending voice note\u2026");
       try{await sendMediaB64("audio",blob.type,await blobToB64(blob),recRoom);toast("Voice note sent")}
       catch(e){toast("Could not send the voice note")}
     };
-    rec.start();startRecViz(st);$("micBtn").classList.add("rec");$("micBtn").innerHTML=icon("stop");
-  }).catch(function(e){if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))showPermPanel("mic",function(){startVoiceNote()});else toast("Please allow microphone permission to send a voice note")});
+    mr.start();startRecViz(st);$("micBtn").classList.add("rec");$("micBtn").innerHTML=icon("stop");
+  }).catch(function(e){vnStarting=false;if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))showPermPanel("mic",function(){startVoiceNote()});else toast("Please allow microphone permission to send a voice note")});
 }
 /* v87 bridge names: web pazhaya startVoiceText, APK v3 startVoiceToText —
    rendu name-um support (start + stop). */
-function mtVoiceBridgeStart(lang){
+function mtApkV5(){return !!(window.__mtApkMicPassthrough||parseFloat(window.__mtApkVersion)>=5)}
+function mtVoiceBridgeStart(lang,base){
   if(!window.MTAdmin)return false;
-  if(typeof MTAdmin.startVoiceText==="function"){MTAdmin.startVoiceText(lang);return true}
-  if(typeof MTAdmin.startVoiceToText==="function"){MTAdmin.startVoiceToText(lang);return true}
+  /* APK v5 (mic passthrough): composer base native-ku pass pannum, native
+     suffix-oda base serthu mtApkVoiceText-la thirumba anuppum. Pazhaya
+     APK-ku 1 arg dhaan (bridge arg-count match). */
+  if(typeof MTAdmin.startVoiceText==="function"){if(mtApkV5())MTAdmin.startVoiceText(lang,base||"");else MTAdmin.startVoiceText(lang);return true}
+  if(typeof MTAdmin.startVoiceToText==="function"){if(mtApkV5())MTAdmin.startVoiceToText(lang,base||"");else MTAdmin.startVoiceToText(lang);return true}
   return false;
+}
+function mtVoiceBridgeClear(){
+  try{if(window.MTAdmin&&typeof MTAdmin.clearVoiceText==="function")MTAdmin.clearVoiceText()}catch(e){}
 }
 function mtVoiceBridgeStop(){
   if(!window.MTAdmin)return;
@@ -5260,26 +5293,53 @@ function stopVoiceToText(){if(vttRec){try{vttRec.stop()}catch(e){}}mtVoiceBridge
    Replace-style: interim text previous interim-a replace pannum (append
    aagadhu), isFinal=true-na andha text commit aagi adutha utterance
    adhukku apram varum. lang: "en-IN" | "ta-IN" | "tanglish". */
-var vttApkBase=null,vttApkActive=false;
-window.mtApkVoiceText=function(text,lang,isFinal){
+var vttApkBase=null,vttApkActive=false,vttApkLast=null;
+window.mtApkVoiceText=function(text,lang,isFinal,base){
   var box=$("textBox");if(!box)return;
-  if(vttApkBase===null)vttApkBase=box.value?box.value.replace(/\s+$/,"")+" ":"";
+  if(base!==null&&base!==undefined){
+    /* APK v5: native base + suffix. Web strip/re-derive panna koodadhu —
+       box = base + suffix appadiye. */
+    var t5=String(text||"");
+    if(lang==="tanglish"||(!lang&&vttLang==="tanglish"))t5=tamilToTanglish(t5);
+    vttApkBase=String(base);box.value=vttApkBase+t5;vttApkLast=box.value;
+    box.style.height="auto";box.style.height=Math.min(100,box.scrollHeight)+"px";
+    try{noteTyping()}catch(e){}
+    vttApkActive=!isFinal;$("micBtn").classList.toggle("listening",!isFinal);
+    box.placeholder=isFinal?"Message":"Listening\u2026 speak now";
+    if(isFinal&&box.value.trim())box.focus();
+    return;
+  }
+  /* v89: first result illa user clear/edit pannirundha (box naama ezhudhina
+     last value-oda match aagadhu) base ippo iruka box-la irundhu fresh.
+     Clear pannirundha base "" — pazhaya text thirumba varadhu. Edit
+     pannama continue-na pazhaya base-oda append aagum. */
+  if(vttApkBase===null||(vttApkLast!==null&&box.value!==vttApkLast))vttApkBase=vttBaseFromBox(box);
   var t=String(text||"");
   if(lang==="tanglish"||(!lang&&vttLang==="tanglish"))t=tamilToTanglish(t);
-  box.value=vttApkBase+t;
+  box.value=vttApkBase+t;vttApkLast=box.value;
   box.style.height="auto";box.style.height=Math.min(100,box.scrollHeight)+"px";
   try{noteTyping()}catch(e){}
   vttApkActive=true;$("micBtn").classList.add("listening");box.placeholder="Listening\u2026 speak now";
   if(isFinal){
-    vttApkBase=box.value?box.value.replace(/\s+$/,"")+" ":"";
+    vttApkBase=vttBaseFromBox(box);vttApkLast=box.value;
     vttApkActive=false;$("micBtn").classList.remove("listening");box.placeholder="Message";
     if(box.value.trim())box.focus();
   }
 };
 window.mtApkVoiceEnd=function(){
-  vttApkBase=null;vttApkActive=false;
+  vttApkBase=null;vttApkLast=null;vttApkActive=false;
   $("micBtn").classList.remove("listening");$("textBox").placeholder="Message";
 };
+/* v89/APK v5: user composer clear/edit pannita native-kum sollanum —
+   clear-na clearVoiceText() (native base reset), edit-na clear + pudhu
+   base-oda restart. Programmatic value set input event fire pannadhu. */
+$("textBox").addEventListener("input",function(){
+  if(vttApkBase===null&&!vttApkActive)return;
+  if(vttApkLast!==null&&this.value===vttApkLast)return;
+  if(!this.value.trim()){mtVoiceBridgeClear();vttApkBase="";vttApkLast=this.value;return}
+  vttApkBase=vttBaseFromBox(this);vttApkLast=this.value;
+  if(vttApkActive&&mtApkV5()){mtVoiceBridgeClear();mtVoiceBridgeStart(vttLang,vttApkBase)}
+});
 window.mtApkVoiceError=function(msg){
   window.mtApkVoiceEnd();
   toast(msg||"Voice to text stopped \u2014 tap the mic to try again");
@@ -5298,23 +5358,24 @@ function startVoiceToText(){
   if(mtVoiceBridgeHas()){
     try{
       if(vttApkActive){mtVoiceBridgeStop();window.mtApkVoiceEnd();return}
-      vttApkBase=null;vttApkActive=true;$("micBtn").classList.add("listening");
+      vttApkBase=vttBaseFromBox($("textBox"));vttApkLast=$("textBox").value;vttApkActive=true;$("micBtn").classList.add("listening");
       $("textBox").placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now");
-      if(mtVoiceBridgeStart(vttLang))return;
+      if(mtVoiceBridgeStart(vttLang,vttApkBase))return;
       window.mtApkVoiceEnd();
     }catch(e){window.mtApkVoiceEnd()}
     if(!SR){vttUnsupportedNote();return}
   }
   if(!SR){vttUnsupportedNote();return}
   if(vttRec){stopVoiceToText();return}
-  var box=$("textBox");vttBase=box.value?box.value.replace(/\s+$/,"")+" ":"";
+  var box=$("textBox");vttBase=vttBaseFromBox(box);vttLast=box.value;
   var r=new SR();vttRec=r;
   r.lang=vttLang==="tanglish"?"ta-IN":vttLang;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
   r.onstart=function(){$("micBtn").classList.add("listening");box.placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now")};
   r.onresult=function(e){
     var txt="";
     for(var i=0;i<e.results.length;i++)txt+=e.results[i][0].transcript;
-    box.value=vttBase+(vttLang==="tanglish"?tamilToTanglish(txt):txt);
+    if(vttLast!==null&&box.value!==vttLast)vttBase=vttBaseFromBox(box); /* clear/edit -> fresh base */
+    box.value=vttBase+(vttLang==="tanglish"?tamilToTanglish(txt):txt);vttLast=box.value;
     box.style.height="auto";box.style.height=Math.min(100,box.scrollHeight)+"px";
     noteTyping();
   };
@@ -5327,55 +5388,29 @@ function startVoiceToText(){
     else if(e.error!=="aborted")toast("Voice to text stopped \u2014 tap the mic to try again");
   };
   r.onend=function(){
-    vttRec=null;$("micBtn").classList.remove("listening");box.placeholder="Message";
+    vttRec=null;vttLast=null;$("micBtn").classList.remove("listening");box.placeholder="Message";
     if(box.value.trim())box.focus();
   };
   try{r.start()}catch(e){vttRec=null;toast("Voice to text could not start")}
 }
-/* v87 mic: tap = voice-to-text, long-press (600ms) = voice note.
-   pointerId track + pointerleave/cancel-la timer cancel — tap-la
-   voice note varakoodadhu. APK-layum long-press voice note dhaan. */
-var micPressTimer=0,micLongPressed=false,micDownAt=null,micDownId=null,micDownTime=0;
-function micPressReset(){clearTimeout(micPressTimer);micPressTimer=0;micDownAt=null;micDownId=null}
-$("micBtn").addEventListener("pointerdown",function(e){
-  if(micDownId!==null)return; /* second finger ignore */
-  micLongPressed=false;micDownAt={x:e.clientX,y:e.clientY};
-  micDownId=e.pointerId;micDownTime=Date.now();
-  /* touch implicit capture release panna dhaan finger slide-off-la
-     pointerleave varum, timer cancel aagum */
-  try{$("micBtn").releasePointerCapture(e.pointerId)}catch(err){}
-  clearTimeout(micPressTimer);
-  var pid=e.pointerId;
-  micPressTimer=setTimeout(function(){
-    if(micDownId!==pid)return; /* already up/leave/cancel — note venda */
-    micLongPressed=true;stopVoiceToText();startVoiceNote();
-  },600);
+/* v89 mic: tap panna options menu (call menu madhri) — Voice to Text /
+   Voice Note select pannanum. Tap/long-press confusion illa.
+   Recording/listening time-la mic tap = stop (menu varadhu). */
+function micMenuClose(){$("micMenu").classList.remove("show")}
+$("micBtn").addEventListener("click",function(e){
+  e.stopPropagation();
+  if(rec&&rec.state==="recording"){micMenuClose();rec.stop();return}
+  if(vnStarting)return;
+  if(vttRec||vttApkActive){micMenuClose();stopVoiceToText();return}
+  $("attachMenu").classList.remove("show");
+  $("voiceTextLbl").textContent="Voice to Text \u00b7 "+vttLangName();
+  $("micMenu").classList.toggle("show");
 });
-$("micBtn").addEventListener("pointerup",function(e){
-  if(micDownId===null||e.pointerId!==micDownId)return;
-  var held=Date.now()-micDownTime,wasLong=micLongPressed;
-  var moved=micDownAt&&Math.hypot(e.clientX-micDownAt.x,e.clientY-micDownAt.y)>24;
-  micPressReset();
-  if(moved)return;
-  if(wasLong)return; /* voice note already start aachu */
-  if(rec&&rec.state==="recording"){rec.stop();return}
-  if(held>=600){stopVoiceToText();startVoiceNote();return} /* timer throttle aanaalum hold = note */
-  startVoiceToText(); /* tap */
+$("voiceTextOpt").onclick=function(){micMenuClose();startVoiceToText()};
+$("voiceNoteOpt").onclick=function(){micMenuClose();stopVoiceToText();startVoiceNote()};
+document.addEventListener("click",function(e){
+  if(!$("micMenu").contains(e.target)&&!$("micBtn").contains(e.target))micMenuClose();
 });
-$("micBtn").addEventListener("pointerleave",function(e){
-  if(micDownId!==null&&e.pointerId===micDownId)micPressReset();
-});
-$("micBtn").addEventListener("pointercancel",function(e){
-  if(micDownId===null||e.pointerId===micDownId)micPressReset();
-});
-window.addEventListener("pointerup",function(e){
-  /* mic veliya release aana timer kandippa cancel (tap action illa).
-     v88: e.target mic icon <svg> dhaan varum, button-e illa — contains
-     check illana icon mela tap panna micPressReset capture-la odi,
-     button pointerup varadhukulla micDownId null aagi tap swallow aagum
-     (voice-to-text start-e aagadhu). */
-  if(micDownId!==null&&e.pointerId===micDownId&&!$("micBtn").contains(e.target))micPressReset();
-},true);
 $("micBtn").addEventListener("contextmenu",function(e){e.preventDefault()});
 /* ---------- free group call (WebRTC mesh, Firestore signaling in same room) ---------- */
 /* Fix v4: STUN mattum irundha mobile data / vera network-la media connect aagama
@@ -6217,7 +6252,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=88").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=89").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -7234,7 +7269,7 @@ window.__wc={sessions:wcSessions,msgs:wcMsgs,showList:wcShowList,openChat:wcOpen
     for(var i=0;i<panels.length;i++){if(shown(panels[i])){hide(panels[i]);return true}}
     if(shown("incoming")){var d=$("declineBtn");if(d)d.click();else hide("incoming");return true}
     if(shown("call")){toast("Call in progress");return true}
-    var menus=["callMenu","magicMenu","attachMenu","adminMenu","wcMenu"];
+    var menus=["callMenu","magicMenu","attachMenu","micMenu","adminMenu","wcMenu"];
     for(var j=0;j<menus.length;j++){if(shown(menus[j])){hide(menus[j]);return true}}
     var dr=$("alDrawer");if(dr&&dr.classList.contains("open")){closeAlDrawer();return true}
     if(shown("chatSearchBar")){closeChatSearch();return true}
@@ -7610,7 +7645,7 @@ document.addEventListener("click",function(e){
   if(t.closest("#dpInput,#fileInput,#camInput,#wallInput,#dpWrap,#myDp,#pfDpBtn,#wallUploadBtn,#attachFileOpt,#attachCameraOpt")){
     mtExempt(15*60*1000,true);return;
   }
-  if(t.closest("a[download],.saveBtn,#viewerSave,#sheetSave,#installBtn,#installMenuBtn,#alInstallBtn,#notifyEnableBtn,#notifyOn,#micBtn,#voiceCallOpt,#videoCallOpt,#acceptBtn")){
+  if(t.closest("a[download],.saveBtn,#viewerSave,#sheetSave,#installBtn,#installMenuBtn,#alInstallBtn,#notifyEnableBtn,#notifyOn,#micBtn,#voiceTextOpt,#voiceNoteOpt,#voiceCallOpt,#videoCallOpt,#acceptBtn")){
     mtExempt(30000,false);
   }
 },true);
