@@ -740,6 +740,7 @@ header .t span{color:rgba(204,251,241,.75)}
 .alChips button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85)}
 .alChips button.on{background:linear-gradient(90deg,#f97316,#ec4899);color:#fff;border-color:transparent}
 #chatListHead{color:#ccfbf1}
+.chatSectionHead{color:#ccfbf1;padding:14px 18px 8px;font-size:12px;font-weight:700;letter-spacing:1px}
 #chatList .chatRow{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:24px;color:#fff}
 #chatList .chatRow:active{background:rgba(255,255,255,.16)}
 #chatList .chatRow .cav{background:linear-gradient(135deg,#14b8a6,#f97316);color:#fff}
@@ -2895,6 +2896,7 @@ function makeChatRow(name,dp,last,unread,online,badge,onclick){
 }
 function renderUserChatList(){
   refreshAdminProfile();
+  var _h=$("chatListHead");if(_h){_h.style.display="";_h.textContent="PRIVATE CHATS"}
   var rows=$("chatRows");rows.innerHTML="";
   var items=[];
   var ai=adminInfo();
@@ -3095,7 +3097,11 @@ function renderChatListNow(){
   if(currentRoom)return;
   if(!isAdmin){renderUserChatList();return}
   var rows=$("chatRows");rows.innerHTML="";
-  var _wcRow=(typeof wcAdminRow==="function")?wcAdminRow():null;if(_wcRow)rows.appendChild(_wcRow); /* v75 admin only, users-ku theriyadhu */
+  var _sh=$("chatListHead");if(_sh)_sh.style.display="none"; /* v84 headings rows-kulla order-la */
+  function _secHead(t){var d=document.createElement("div");d.className="chatSectionHead";d.textContent=t;return d}
+  var _wcRow=(typeof wcAdminRow==="function")?wcAdminRow():null;
+  if(_wcRow){rows.appendChild(_secHead("WEBSITE LIVE CHAT"));rows.appendChild(_wcRow)} /* v84 admin only */
+  rows.appendChild(_secHead("PRIVATE CHATS"));
   var seen={},list=[];
   knownUsers.forEach(function(u){
     var nl=u.nameLower||userKey(u.userName||"");if(!nl||seen[nl])return;seen[nl]=1;
@@ -5979,7 +5985,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=83").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=84").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
