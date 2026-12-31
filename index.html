@@ -1286,6 +1286,13 @@ body.userListMode #newChatFab{display:grid}
 .quoteBox span{max-width:100%}
 @media (max-width:400px){.row{max-width:93%}}
 @media (min-width:768px){.row{max-width:min(72%,560px)}}
+/* v102 smooth: glass look apdiye, paint mattum light. Bubble periya
+   shadow scroll-la ovvoru frame-um repaint; chinna shadow same glass feel.
+   Header/composer blur 16->10, opacity konjam adhigam — look maaradhu. */
+#msgs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.bubble{box-shadow:0 2px 8px rgba(0,0,0,.22)}
+header,#wcHead{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(255,255,255,.14)}
+#inputWrap,#wcInputWrap{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(255,255,255,.16)}
 </style></head><body>
 <div id="mtSplash"><div class="bg"></div><div class="bub b1"><i></i><i></i><i></i></div><div class="bub b2"><i></i><i></i><i></i></div><div class="heart"></div><div class="glow"></div><div class="txt"><h1>Moontalk</h1><p>Connecting every conversation</p><div class="bar"><i></i></div></div></div>
 <script>
@@ -2922,6 +2929,33 @@ function mtLoadCachedRoom(room){
   }catch(e){return 0}
 }
 var _mtRenderGen=0,_mtFrag=null; /* v99: latest-first instant paint, diff re-render — flicker illa */
+/* v102 windowed render (WhatsApp madhri): fresh entry latest 30 mattum DOM.
+   Pazhaya msg idle-la ellaam DOM-ku varadhu — mela scroll panna mattum
+   30-30-a load aagum. DOM chinna-dha irundha scroll/type 0-lag. */
+var _mtOlderQueue=[],_mtOlderRoom="",_mtQueuedIds=new Set(),_mtOlderBusy=false,_mtScrollHooked=false;
+function mtHookOlderScroll(){
+  if(_mtScrollHooked)return;_mtScrollHooked=true;
+  var box=$("msgs");if(!box)return;var tick=false;
+  box.addEventListener("scroll",function(){
+    if(tick)return;tick=true;
+    requestAnimationFrame(function(){tick=false;if(box.scrollTop<600)mtLoadOlder()});
+  },{passive:true});
+}
+function mtLoadOlder(force){
+  if(_mtOlderBusy||!_mtOlderQueue.length||_mtOlderRoom!==currentRoom)return false;
+  if(window.__mtSliding&&!force)return false;
+  _mtOlderBusy=true;
+  var box=$("msgs");
+  var chunk=_mtOlderQueue.splice(Math.max(0,_mtOlderQueue.length-30));
+  while(chunk.length&&chunk[0][1].albumId&&chunk[0][1].albumIdx>0&&_mtOlderQueue.length)chunk.unshift(_mtOlderQueue.pop());
+  chunk.forEach(function(it){_mtQueuedIds.delete(it[0])});
+  var frag=document.createDocumentFragment();_mtFrag=frag;window.__mtBulkRender=true;
+  try{chunk.forEach(function(it){if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])})}
+  finally{window.__mtBulkRender=false;if(_mtFrag===frag)_mtFrag=null}
+  if(box){var h0=box.scrollHeight,t0=box.scrollTop;box.insertBefore(frag,box.firstChild);box.scrollTop=t0+(box.scrollHeight-h0)}
+  _mtOlderBusy=false;
+  return true;
+}
 function mtAppendRow(el){if(_mtFrag&&window.__mtBulkRender)_mtFrag.appendChild(el);else{if(_mtFrag)el.dataset.mtLive="1";$("msgs").appendChild(el)}}
 function renderRoomMessages(){
   var _gen=++_mtRenderGen,_room=currentRoom;
@@ -2931,7 +2965,7 @@ function renderRoomMessages(){
   var items=[];
   allMsgs.forEach(function(m,id){if(m.type!=="website-chat"&&m.type!=="website-msg"&&m.room===currentRoom&&!mtIsClearedMsg(m)&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||m.kind==="file"||m.kind==="emotion"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
   items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
-  items=items.slice(-120);
+  items=items.slice(-300); /* v102: memory-la 300, DOM-la window mattum */
   var _renderInto=function(list,frag){
     _mtFrag=frag;window.__mtBulkRender=true;
     try{list.forEach(function(it){if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])})}
@@ -2947,13 +2981,13 @@ function renderRoomMessages(){
     _box.querySelectorAll(".row[data-mid],.sys[data-mid]").forEach(function(el){
       if(!_want[el.dataset.mid]&&!(typeof mtPending!=="undefined"&&mtPending.has(el.dataset.mid))){rendered.delete(el.dataset.mid);msgMeta.delete(el.dataset.mid);el.remove()}
     });
-    var _missing=items.filter(function(it){return !rendered.has(it[0])});
+    var _missing=items.filter(function(it){return !rendered.has(it[0])&&!_mtQueuedIds.has(it[0])}); /* v102 queued older scroll-la mattum varum */
     if(!_missing.length){mtCacheRoom(_room);_finishScroll();return}
     var _idx={};items.forEach(function(it,i){_idx[it[0]]=i});
     var _mi=0;
     var _step=function(){
       if(_gen!==_mtRenderGen||_room!==currentRoom)return;
-      var _chunk=_missing.slice(_mi,_mi+40);_mi+=_chunk.length;
+      var _chunk=_missing.slice(_mi,_mi+30);_mi+=_chunk.length;
       var _frag=document.createDocumentFragment();_renderInto(_chunk,_frag);
       var _anchor=null,_lastPos=_idx[_chunk[_chunk.length-1][0]];
       var _rows=_box.querySelectorAll(".row[data-mid],.sys[data-mid]");
@@ -2976,19 +3010,11 @@ function renderRoomMessages(){
   if(_box){_box.querySelectorAll(".row,.sys,#emptyMsg").forEach(function(el){el.remove()});_box.appendChild(_frag)}
   if(!items.length&&_box){var em=document.createElement("div");em.id="emptyMsg";em.textContent="No messages yet — say hello!";_box.appendChild(em)}
   mtPinBottom(_room);mtScrollBottomNow();mtCacheRoom(_room);
-  var _oi=_older.length;
-  var _prepend=function(){
-    if(_gen!==_mtRenderGen||_room!==currentRoom||_oi<=0)return;
-    if(window.__mtSliding){setTimeout(_prepend,120);return} /* v100 slide-la jank venda */
-    var _from=Math.max(0,_oi-30);
-    while(_from>0&&_older[_from]&&_older[_from][1].albumId&&_older[_from][1].albumIdx>0)_from--;
-    var _chunk=_older.slice(_from,_oi);_oi=_from;
-    var _f=document.createDocumentFragment();_renderInto(_chunk,_f);
-    if(_box){var _h0=_box.scrollHeight,_t0=_box.scrollTop;_box.insertBefore(_f,_box.firstChild);
-      if(mtPinned())mtScrollBottomNow();else _box.scrollTop=_t0+(_box.scrollHeight-_h0)}
-    if(_oi>0)(window.requestIdleCallback?requestIdleCallback(_prepend,{timeout:400}):setTimeout(_prepend,60));
-  };
-  if(_older.length)(window.requestIdleCallback?requestIdleCallback(_prepend,{timeout:400}):setTimeout(_prepend,60));
+  /* v102: pazhadhu queue-la; mela scroll panna mtLoadOlder 30-30-a prepend.
+     Idle-la ellaam DOM-ku vandha dhaan scroll lag — ipa varadhu. */
+  _mtOlderQueue=_older.slice();_mtOlderRoom=_room;
+  _mtQueuedIds=new Set(_older.map(function(it){return it[0]}));
+  mtHookOlderScroll();
 }
 function tsMs(ts){if(!ts)return 0;if(ts.toDate)return ts.toDate().getTime();if(ts.seconds)return ts.seconds*1000;return new Date(ts).getTime()||0}
 function lastMsgFor(room){
@@ -4167,7 +4193,26 @@ async function startListening(){
   if(listening)return;listening=true;
   try{await ensureDb()}catch(e){listening=false;var em=$("emptyMsg");if(em)em.textContent="Could not connect. Check your internet connection and refresh.";return}
   startDirectoryListening();
-  var q=FB.query(msgsCol,FB.orderBy("ts"),FB.limitToLast(600));
+  /* v102: prefs (DP/wallpaper) thani light listener — main window 300 aanalum
+     ella user DP-um sync. Config one-time fetch — gif/push/turn miss aagadhu. */
+  try{FB.onSnapshot(FB.query(msgsCol,FB.where("kind","==","user-prefs")),function(snap){
+    snap.docChanges().forEach(function(ch){
+      if(ch.type==="removed")return;var m=ch.doc.data();if(!m||!m.nameLower)return;
+      prefsByName[m.nameLower]=m;
+      if(myName&&m.nameLower===meKey()){prefsDocId=ch.doc.id;if((m.updatedAt||0)>prefsUpdatedAt)applyPrefs(m)}
+      setHeaderDp();_bubbleDpAt=0;refreshBubbleDps();
+      if(typeof mtProfileSyncRepaint==="function")mtProfileSyncRepaint(m.nameLower);
+    });
+  },function(){})}catch(e){}
+  ["gif-config","push-config","turn-config"].forEach(function(kind){
+    FB.getDocs(FB.query(msgsCol,FB.where("kind","==",kind))).then(function(snap){
+      snap.forEach(function(doc){var m=doc.data();
+        if(kind==="gif-config")applyGifKeys(m.keys);
+        else if(kind==="push-config")applyPushConfig(m);
+        else applyTurnConfig(m);});
+    }).catch(function(){});
+  });
+  var q=FB.query(msgsCol,FB.orderBy("ts"),FB.limitToLast(300)); /* v102: 600->300, initial download/process paadhi */
   var _mtSnapBusy=false,_mtSnapQueue=[];
   setTimeout(function(){FB.onSnapshot(q,function _mtMainSnap(snap){
     if(_mtSnapBusy){_mtSnapQueue.push(snap);return} /* v97 slice nadakkumbodhu next snapshot queue — order maaradhu */
@@ -4273,10 +4318,10 @@ async function startListening(){
     };
     /* v97: bulk snapshot (>40) 40/macrotask slice — typing/tap block aagadhu.
        Chinna snapshot pazhaya madhri sync. Oru doc error slice-a niruthadhu. */
-    if(_changes.length>40){
+    if(_changes.length>25){
       var _ci=0;
       var _slice=function(){
-        var _end=Math.min(_ci+40,_changes.length);
+        var _end=Math.min(_ci+25,_changes.length);
         for(;_ci<_end;_ci++){try{_processOne(_changes[_ci])}catch(e){}}
         if(_ci<_changes.length)setTimeout(_slice,0);else _finishSnap();
       };
@@ -4292,7 +4337,7 @@ async function startListening(){
      main 600-doc snapshot process mudiyura varaikum wait pannama udane
      render + notify. Dedup: rendered set + notifySeen. */
   try{
-    var fq=FB.query(msgsCol,FB.orderBy("ts","desc"),FB.limit(20));
+    var fq=FB.query(msgsCol,FB.orderBy("ts","desc"),FB.limit(12)); /* v102 fast lane light */
     FB.onSnapshot(fq,function(snap){
       var fresh=[];
       snap.docChanges().forEach(function(ch){
@@ -5461,6 +5506,8 @@ function runChatSearch(){
       if(((m.text||"")+" "+(m.caption||"")).toLowerCase().indexOf(q)>-1)items.push([id,tsMs(m.ts)]);
     });
     items.sort(function(a,b){return a[1]-b[1]});
+    var _guard=0;
+    while(_guard++<12&&items.some(function(x){return typeof _mtQueuedIds!=="undefined"&&_mtQueuedIds.has(x[0])})&&typeof mtLoadOlder==="function"&&mtLoadOlder(true)){}
     csMatches=items.map(function(x){return x[0]}).filter(function(id){
       return !!document.querySelector('[data-mid="'+id+'"]');
     });
@@ -6632,7 +6679,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=101").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=102").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
