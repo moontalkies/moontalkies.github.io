@@ -1296,7 +1296,7 @@ body.userListMode #newChatFab{display:grid}
     <div class="alTop"><button id="alMenuBtn" type="button" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div class="alBrand">Moontalk</div></div>
     <section class="alProfile">
       <svg class="alMoon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
-      <div class="alDpWrap" id="alDpWrap" title="DP"><div id="alBigDp">A</div><span class="alDot"></span></div>
+      <div class="alDpWrap" id="alDpWrap" title="View DP"><div id="alBigDp">A</div><span class="alDot"></span></div>
       <h1 id="alAdminName">Admin</h1>
       <div class="alSub" id="alAdminSub"><b>Online</b> · Moontalk Admin</div>
     </section>
@@ -2929,7 +2929,7 @@ $("alChangePassBtn").onclick=function(){closeAlDrawer();$("changePassMenuBtn").c
 $("alCreateBtn").onclick=function(){closeAlDrawer();if(isAdmin)$("createUserMenuBtn").click()};
 $("alGifBtn").onclick=function(){closeAlDrawer();if(isAdmin)$("gifKeysMenuBtn").click()};
 $("alLogOffBtn").onclick=function(){closeAlDrawer();logOff()};
-$("alDpWrap").onclick=function(){$("dpInput").click()};
+$("alDpWrap").onclick=function(){openDpViewer(myDp||"",myName||"Admin",true)};
 $("alSearchInput").addEventListener("input",function(){alQuery=this.value.trim().toLowerCase();renderChatList()});
 document.querySelectorAll("[data-alf]").forEach(function(b){b.onclick=function(){
   alFilter=b.dataset.alf;
@@ -3140,14 +3140,14 @@ function openCurrentPeerProfile(){
   openUserProfile({admin:true});
 }
 var viewerId=null;
-function openDpViewer(dp,name){
+function openDpViewer(dp,name,hideSave){
   viewerId=null;
   var img=$("viewerImg");
   if(dp)img.src=dp;
   else{var ini=((name||"?").trim().charAt(0)||"?").toUpperCase();
     img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="#2a3942"/><text x="50%" y="54%" font-size="300" font-family="sans-serif" font-weight="700" fill="#aebac1" text-anchor="middle" dominant-baseline="middle">'+ini+'</text></svg>')}
   $("viewerName").textContent=name||"DP";
-  $("viewerSave").style.display=dp?"":"none";$("viewerNav").classList.remove("show");viewerAlbum=[];
+  $("viewerSave").style.display=(dp&&!hideSave)?"":"none";$("viewerNav").classList.remove("show");viewerAlbum=[];
   $("viewer").classList.add("show");
 }
 var viewerAlbum=[],viewerIdx=0;
@@ -5561,7 +5561,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=76").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=77").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -6774,7 +6774,7 @@ $("mtLockFinger").onclick=async function(){
 /* app-ulla action exemptions: picker/camera/share/save/permission */
 document.addEventListener("click",function(e){
   var t=e.target;if(!t||!t.closest)return;
-  if(t.closest("#dpInput,#fileInput,#camInput,#wallInput,#dpWrap,#myDp,#alDpWrap,#pfDpBtn,#wallUploadBtn,#attachFileOpt,#attachCameraOpt")){
+  if(t.closest("#dpInput,#fileInput,#camInput,#wallInput,#dpWrap,#myDp,#pfDpBtn,#wallUploadBtn,#attachFileOpt,#attachCameraOpt")){
     mtExempt(15*60*1000,true);return;
   }
   if(t.closest("a[download],.saveBtn,#viewerSave,#sheetSave,#installBtn,#installMenuBtn,#alInstallBtn,#notifyEnableBtn,#notifyOn,#micBtn,#voiceCallOpt,#videoCallOpt,#acceptBtn")){
