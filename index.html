@@ -1797,6 +1797,7 @@ var myUid=localStorage.getItem("uvChatUid")||"";
 if(!myUid){myUid="u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem("uvChatUid",myUid)}catch(e){}}
 var entered=false,enteredAt=0;
 var currentRoom=null,currentRoomName="",allMsgs=new Map(),prefsByName={},knownUsers=[];
+var adminProfile=null,adminProfileAt=0;try{adminProfileAt=+localStorage.getItem("moontalkAdminProfileAt")||0}catch(e){}
 var presenceByName={},presenceTimer=null,presenceUiTimer=null;
 function roomIdFor(name){if(!isAdmin&&myName&&userKey(name)===userKey(myName))return "user:"+meKey();return "user:"+userKey(name)}
 function normUserId(v){return (v||"").trim().replace(/^@+/,"").toLowerCase()}
@@ -1856,7 +1857,7 @@ function setHeaderDp(){
   }else if(entered&&currentRoom&&!isAdmin){
     var ai=(typeof adminInfo==="function")?adminInfo():{dp:"",name:"Admin"};
     el.innerHTML=dpHtml(ai.dp,"Admin")+adminBadge();
-    el.title="View Admin DP";el.dataset.other="1";el.dataset.dp=ai.dp||"";el.dataset.dpName="Admin";el.style.cursor="pointer";
+    el.title="View "+(ai.name||"Admin")+" DP";el.dataset.other="1";el.dataset.dp=ai.dp||"";el.dataset.dpName=ai.name||"Admin";el.style.cursor="pointer";
   }else if(entered&&currentRoom&&isAdmin&&currentRoomName&&(currentPeerKey||userKey(currentRoomName))!==meKey()){
     var _pk=currentPeerKey||userKey(currentRoomName);
     var pr=prefsByName[_pk],dp=pr?(pr.dp||""):"";
@@ -2255,7 +2256,7 @@ $("dpCropSave").onclick=function(){
   if(entered){persistPrefs()}else{pendingDp=true;
     var gn=($("nameInput").value||myName||"").trim();
     if(gn)saveSavedDp(gn,myDp,Date.now())}
-  setDpUI();if(typeof paintProfileDp==="function")paintProfileDp();rememberSavedAccount(myName,meKey(),myUserId,myBio);toast("Profile photo updated");
+  setDpUI();if(typeof paintProfileDp==="function")paintProfileDp();rememberSavedAccount(myName,meKey(),myUserId,myBio);if(isAdmin&&entered){adminProfileAt=Date.now();try{localStorage.setItem("moontalkAdminProfileAt",String(adminProfileAt))}catch(e){}mtPublishAdminProfile()}toast("Profile photo updated");
 };
 $("dpInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if(f)openDpCrop(f)};
 $("eye").onclick=function(){var p=$("passInput"),show=!p.classList.contains("pwShow");p.classList.toggle("pwShow",show);$("confirmInput").classList.toggle("pwShow",show);$("eye").innerHTML=icon(show?"eyeoff":"eye")};
@@ -2271,7 +2272,7 @@ function enterChat(n,admin,key){
   isAdmin=!!admin;try{if(isAdmin)localStorage.setItem("uvChatAdmin","1");else localStorage.removeItem("uvChatAdmin")}catch(e){}
   setAdminUI();
   $("err").style.display="none";$("gate").style.display="none";$("app").style.display="flex";
-  entered=true;enteredAt=Date.now();startListening();refreshDirectory();if(typeof fetchPrivacy==="function")fetchPrivacy();setTimeout(function(){subscribePush()},1500);setTimeout(function(){subscribePush()},8000);
+  entered=true;enteredAt=Date.now();startListening();refreshDirectory();if(typeof mtFetchAdminProfile==="function")mtFetchAdminProfile();if(typeof fetchPrivacy==="function")fetchPrivacy();setTimeout(function(){subscribePush()},1500);setTimeout(function(){subscribePush()},8000);
   startPresence();
   if(isAdmin&&typeof wcStartListening==="function")wcStartListening();else if(typeof wcStopListening==="function")wcStopListening();
   if(!(typeof mtPendingRoom!=="undefined"&&(mtPendingRoom||mtPendingLatest)))showChatList()
@@ -2754,7 +2755,7 @@ function paintPeerUserLine(){
   var el=$("peerUserLine");if(!el)return;
   if(!currentRoom){el.style.display="none";el.textContent="";return}
   var u=peerAccount(),uid=currentPeerId||(u?normUserId(u.userId||""):""),bio=u?(u.bio||""):"";
-  if(!isAdmin&&!isDmRoom(currentRoom)){el.style.display="none";el.textContent="";return}
+  if(!isAdmin&&!isDmRoom(currentRoom)){var _ai=(typeof adminInfo==="function")?adminInfo():{};uid=_ai.userId||"";bio=_ai.bio||""}
   if(uid||bio){el.textContent=(uid?("@"+uid):"")+(uid&&bio?" · ":"")+(bio||"");el.style.display="block"}
   else{el.style.display="none";el.textContent=""}
 }
@@ -2775,7 +2776,7 @@ function openRoom(ownerName,focus,ownerKey){
   currentPeerId=_oa?normUserId(_oa.userId||""):"";
   currentRoom="user:"+(isAdmin?(ownerKey||userKey(ownerName)):meKey());currentRoomName=ownerName;
   loadRoomWallpaper(ownerName);
-  if(isAdmin)$("chatTitle").textContent=(_oa&&_oa.userName)||ownerName;else $("chatTitle").innerHTML="Admin"+verifiedTick();paintPeerUserLine();
+  if(isAdmin)$("chatTitle").textContent=(_oa&&_oa.userName)||ownerName;else $("chatTitle").innerHTML=((typeof adminInfo==="function"&&adminInfo().name)||"Admin")+verifiedTick();paintPeerUserLine();
   setHeaderDp();
   refreshPresenceUI();
   setChatChrome(true);
@@ -2919,10 +2920,64 @@ function adminInfo(){
     var pr=presenceByName[k];
     if(pr.isAdmin&&pr.uid!==myUid&&(!best||(pr.lastSeen||0)>(best.lastSeen||0)))best=pr;
   });
-  var key=best?(best.nameLower||"admin"):"admin";
-  var pr=prefsByName[key]||prefsByName["admin"],dp=pr?(pr.dp||""):"";
+  var key=(adminProfile&&adminProfile.key)||(best?(best.nameLower||"admin"):"admin");
+  var pr=prefsByName[key]||prefsByName["admin"],dp=(adminProfile&&adminProfile.dp)||(pr?(pr.dp||""):"");
   if(!dp){var found="",ft=-1;allMsgs.forEach(function(m){if(m&&m.fromAdmin&&m.dp&&tsMs(m.ts)>=ft){ft=tsMs(m.ts);found=m.dp}});dp=found}
-  return {name:"Admin",key:key,dp:dp,online:adminViewFor(meKey()).online};
+  var _ln="",_lu="",_lb="";try{_ln=localStorage.getItem("moontalkAdminName")||"";_lu=localStorage.getItem("moontalkAdminUserId")||"";_lb=localStorage.getItem("moontalkAdminBio")||""}catch(e){}
+  return {name:(adminProfile&&adminProfile.name)||(best&&best.userName)||_ln||"Admin",
+    userId:(adminProfile&&adminProfile.userId)||(best&&best.userId)||_lu||"",
+    bio:(adminProfile&&adminProfile.bio)||(best&&best.bio)||_lb||"",
+    key:key,dp:dp,online:adminViewFor(meKey()).online};
+}
+/* v92: admin profile shared sync. Munna admin name/@id/bio andha device
+   localStorage-la mattum irundhuchu, adhaan user view-la old-e theriyum.
+   Ipa oru shared admin-profile doc: admin save/DP change -> ella user +
+   ella admin device (web/APK) udane update. Presence fallback-um iruku. */
+function mtAdminProfileApply(p){
+  if(!p||!p.name)return;
+  var at=+p.updatedAt||0;
+  if(adminProfile&&at&&at<adminProfileAt)return;
+  adminProfile={name:p.name,userId:normUserId(p.userId||""),bio:p.bio||"",dp:p.dp||"",key:p.key||userKey(p.name),updatedAt:at};
+  if(at)adminProfileAt=at;
+  try{localStorage.setItem("moontalkAdminName",adminProfile.name);localStorage.setItem("moontalkAdminUserId",adminProfile.userId);localStorage.setItem("moontalkAdminBio",adminProfile.bio);if(at)localStorage.setItem("moontalkAdminProfileAt",String(at))}catch(e){}
+  if(adminProfile.dp)saveSavedDp(adminProfile.name,adminProfile.dp,at||Date.now());
+  if(isAdmin&&entered){myName=adminProfile.name;myUserId=adminProfile.userId;myBio=adminProfile.bio;if(adminProfile.dp)myDp=adminProfile.dp}
+  /* repaint everywhere */
+  try{refreshAdminProfile();setHeaderDp();paintPeerUserLine();
+    if(entered&&currentRoom&&!isAdmin&&!isDmRoom(currentRoom))$("chatTitle").innerHTML=adminProfile.name+verifiedTick();
+    document.querySelectorAll("#msgs .row[data-mid]").forEach(function(row){
+      var m=allMsgs.get(row.dataset.mid);if(!m||!m.fromAdmin)return;
+      var nm=row.querySelector(".nm");
+      if(nm){if(nm.firstChild&&nm.firstChild.nodeType===3)nm.firstChild.nodeValue=adminProfile.name;else nm.insertBefore(document.createTextNode(adminProfile.name),nm.firstChild)}
+    });
+    _bubbleDpAt=0;refreshBubbleDps();
+    if(entered&&!currentRoom)renderChatList();
+    if(pvCurrent&&pvCurrent.admin)openUserProfile({admin:true});
+  }catch(e){}
+}
+async function mtPublishAdminProfile(){
+  if(!isAdmin)return;
+  var at=adminProfileAt||Date.now();adminProfileAt=at;
+  var data={kind:"admin-profile",name:myName||"Admin",userId:myUserId||"",bio:myBio||"",dp:myDp||"",key:meKey(),updatedAt:at,ts:FB.serverTimestamp()};
+  adminProfile={name:data.name,userId:normUserId(data.userId),bio:data.bio,dp:data.dp,key:data.key,updatedAt:at};
+  for(var i=0;i<3;i++){
+    try{await ensureDb();await FB.setDoc(FB.doc(msgsCol,"admin-profile"),data,{merge:true});return}
+    catch(e){if(i<2)await new Promise(function(r){setTimeout(r,i?2000:700)})}
+  }
+}
+async function mtFetchAdminProfile(){
+  try{
+    await ensureDb();
+    var snap=await FB.getDoc(FB.doc(msgsCol,"admin-profile"));
+    if(snap.exists()){
+      var p=snap.data();
+      if(isAdmin&&adminProfileAt>(+p.updatedAt||0)){mtPublishAdminProfile();return}
+      mtAdminProfileApply(p);return;
+    }
+    /* migration: doc illana admin device-la iruka current profile publish
+       (already update panna profile user view-ku varum, re-save thevai illa) */
+    if(isAdmin)mtPublishAdminProfile();
+  }catch(e){}
 }
 function unreadForUser(){
   var n=0,room=roomIdFor(myName),me=meKey();
@@ -2971,7 +3026,7 @@ function renderUserChatList(){
   var rows=$("chatRows");rows.innerHTML="";
   var items=[];
   var ai=adminInfo();
-  items.push({name:"Admin",dp:ai.dp,last:lastMsgFor(roomIdFor(myName)),unread:unreadForUser(),online:ai.online,badge:true,open:function(){openRoom(myName)}});
+  items.push({name:ai.name||"Admin",dp:ai.dp,last:lastMsgFor(roomIdFor(myName)),unread:unreadForUser(),online:ai.online,badge:true,open:function(){openRoom(myName)}});
   /* user-user: message pannavanga mattum list-la */
   var dmRooms={};
   allMsgs.forEach(function(m){
@@ -3430,7 +3485,7 @@ function profileData(o){
   o=o||{};
   if(o.admin){
     var ai=(typeof adminInfo==="function")?adminInfo():{dp:""};
-    var _an="Admin",_au="",_ab="Moontalk Admin";try{if(isAdmin){_an=myName||"Admin";_au=myUserId||"";_ab=myBio||_ab}else{_an=localStorage.getItem("moontalkAdminName")||"Admin";_au=localStorage.getItem("moontalkAdminUserId")||"";_ab=localStorage.getItem("moontalkAdminBio")||_ab}}catch(e){}
+    var _an=ai.name||"Admin",_au=ai.userId||"",_ab=ai.bio||"Moontalk Admin";if(isAdmin){_an=myName||_an;_au=myUserId||_au;_ab=myBio||_ab}
     return {name:_an,dp:o.dp||ai.dp||"",userId:_au,bio:_ab,status:(typeof adminPresenceText==="function")?adminPresenceText():"",admin:true};
   }
   var key=o.key||(o.name?userKey(o.name):"");
@@ -3742,7 +3797,7 @@ function renderMessage(id,m){
   var bareMedia=["image","video","gif","gif-url","file"].indexOf(m.kind)>=0;
   b.className="bubble"+(m.sticker?" sticker":"")+((m.kind&&m.kind!=="text")?" media":"")+(bareMedia?" bareMedia":"")+((bareMedia&&m.caption)?" hasCaption":"");
   var nmRow=document.createElement("div");nmRow.className="nmRow";
-  var nm=document.createElement("div");nm.className="nm";nm.style.color=nameColor(m.name);var _sa=m.senderKey?accountByKey[m.senderKey]:null;nm.textContent=(_sa&&_sa.userName)||m.name||"Guest";if(m.fromAdmin)nm.insertAdjacentHTML("beforeend",verifiedTick());nm.title="View profile";nm.onclick=function(e){e.stopPropagation();var mm=allMsgs.get(id)||m;if(mine)openUserProfile({key:meKey(),name:myName,dp:myDp,userId:myUserId,bio:myBio});else if(mm.fromAdmin)openUserProfile({admin:true});else openUserProfile({key:mm.senderKey||userKey(mm.name||""),name:mm.name,dp:senderDp(mm,mine),userId:mm.senderUserId||""})};nmRow.appendChild(nm);
+  var nm=document.createElement("div");nm.className="nm";nm.style.color=nameColor(m.name);var _sa=m.senderKey?accountByKey[m.senderKey]:null;nm.textContent=m.fromAdmin?(((typeof adminInfo==="function")&&adminInfo().name)||m.name||"Admin"):((_sa&&_sa.userName)||m.name||"Guest");if(m.fromAdmin)nm.insertAdjacentHTML("beforeend",verifiedTick());nm.title="View profile";nm.onclick=function(e){e.stopPropagation();var mm=allMsgs.get(id)||m;if(mine)openUserProfile({key:meKey(),name:myName,dp:myDp,userId:myUserId,bio:myBio});else if(mm.fromAdmin)openUserProfile({admin:true});else openUserProfile({key:mm.senderKey||userKey(mm.name||""),name:mm.name,dp:senderDp(mm,mine),userId:mm.senderUserId||""})};nmRow.appendChild(nm);
   if(true){
     var menuBtn=document.createElement("button");menuBtn.type="button";menuBtn.className="msgMenu";menuBtn.title="Options";
     menuBtn.innerHTML=icon("chev");
@@ -3930,6 +3985,7 @@ async function startListening(){
       if(ch.type==="removed"){var _rd=ch.doc.data();if(_rd&&_rd.kind==="user-account")removeKnownUser(ch.doc.id);allMsgs.delete(ch.doc.id);removeRow(ch.doc.id);return}
       if(ch.type==="modified"){
         var mm=ch.doc.data();
+        if(mm.kind==="admin-profile"){mtAdminProfileApply(mm);return}
         if(mm.kind==="admin-privacy"){applyPrivacyDoc(mm);return}
         if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;if(mm.isAdmin&&mm.privacyMaster)applyPrivacyState(mm.privacyMaster,mm.privacyUsers,mm.privacyUpdatedAt||0);if(!_bulk)refreshPresenceUI();return}
         if(mm.kind==="user-account"){mm.id=ch.doc.id;upsertKnownUser(mm);onAccountDoc(mm);paintPeerUserLine();return}
@@ -3977,11 +4033,12 @@ async function startListening(){
       if(m.kind==="room-wallpaper"){
         if(m.room&&m.room===currentRoom&&(!roomWallKnown||(m.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(m.wallpaper,m.updatedAt,ch.doc.id);
         return}
+      if(m.kind==="admin-profile"){mtAdminProfileApply(m);return}
       if(m.kind==="admin-privacy"){applyPrivacyDoc(m);return}
       if(m.kind==="user-presence"){
         if(m.nameLower)presenceByName[m.nameLower]=m;
         if(m.isAdmin&&m.privacyMaster)applyPrivacyState(m.privacyMaster,m.privacyUsers,m.privacyUpdatedAt||0);
-        refreshPresenceUI();
+        refreshPresenceUI();if(m.isAdmin&&!adminProfile){setHeaderDp();paintPeerUserLine();if(entered&&!currentRoom)renderChatList()}
         return}
       if(!m.room)return; /* old group messages stay hidden — private rooms only */
       if(m.kind==="chat-clear"){mtNoteClearMarker(ch.doc.id,m);return}
@@ -6342,7 +6399,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=91").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=92").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -6855,9 +6912,9 @@ $("pfSaveBtn").onclick=async function(){
   var prev={name:myName,uid:myUserId,bio:myBio};
   if(isAdmin&&!myAccountId){
     if(uid&&users.some(function(x){return !x.isAdmin&&normUserId(x.userId||"")===uid})){pfFail("This username is already taken. Choose another.");$("pfUserId").focus();return}
-    myName=name;myUserId=uid;myBio=bio;
-    try{localStorage.setItem("moontalkAdminName",name);localStorage.setItem("moontalkAdminUserId",uid);localStorage.setItem("moontalkAdminBio",bio)}catch(e){}
-    saveLocalPrefs();persistPrefs();mtReflectProfile();
+    myName=name;myUserId=uid;myBio=bio;adminProfileAt=Date.now();
+    try{localStorage.setItem("moontalkAdminName",name);localStorage.setItem("moontalkAdminUserId",uid);localStorage.setItem("moontalkAdminBio",bio);localStorage.setItem("moontalkAdminProfileAt",String(adminProfileAt))}catch(e){}
+    saveLocalPrefs();persistPrefs();mtPublishAdminProfile();mtReflectProfile();
     sendPresence(true);
     $("profilePanel").classList.remove("show");
     toast(uid?"Profile saved — @"+uid:"Profile saved");
