@@ -1402,16 +1402,10 @@ header,#wcHead{background:rgba(10,28,42,.72)}
   </header>
   <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Search in this chat" autocomplete="off" maxlength="60"><span id="chatSearchCount"></span><button class="csBtn" id="chatSearchPrev" type="button" title="Previous">↑</button><button class="csBtn" id="chatSearchNext" type="button" title="Next">↓</button><button class="csBtn" id="chatSearchClose" type="button" title="Close search">✕</button></div>
   <div id="chatList">
-    <div class="alTop"><button id="alMenuBtn" type="button" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div class="alBrand">Moontalk</div></div>
-    <section class="alProfile">
-      <svg class="alMoon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
-      <div class="alDpWrap" id="alDpWrap" title="View DP"><div id="alBigDp">A</div><span class="alDot"></span></div>
-      <h1 id="alAdminName">Admin</h1>
-      <div class="alSub" id="alAdminSub"><b>Online</b> · Moontalk Admin</div>
-    </section>
-    <div id="alSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="alSearchInput" placeholder="Search chats" autocomplete="off" maxlength="40"></div>
+    <div class="alTop"><div class="alBrand">MoonTalk</div><div class="alTopBtns"><button id="alSearchBtn" type="button" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button id="alMenuBtn" type="button" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
+    <div id="alSearch" style="display:none"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="alSearchInput" placeholder="Search chats" autocomplete="off" maxlength="40"></div>
     <div class="alChips"><button type="button" data-alf="all" class="on">All</button><button type="button" data-alf="unread">Unread</button><button type="button" data-alf="online">Online</button></div>
-    <div id="chatListHead">PRIVATE CHATS</div><div id="chatRows"></div>
+    <div id="chatListHead">Private Chat</div><div id="chatRows"></div>
     <div id="alScrim"></div>
     <aside id="alDrawer">
       <div class="alDHead"><div id="alDrawerDp">A</div><b id="alDrawerName">Admin</b><span id="alDrawerSub">Moontalk Admin</span></div>
@@ -3078,26 +3072,25 @@ function unreadFor(nameLower){
   return n;
 }
 function refreshAdminProfile(chatCount){
-  var bd=$("alBigDp");if(!bd)return;
-  bd.innerHTML=dpHtml(myDp,myName||"Admin");
+  var bd=$("alBigDp");if(bd)bd.innerHTML=dpHtml(myDp,myName||"Admin");
   var bw=$("alDpWrap"),oldB=bw?bw.querySelector(".verifiedBadge"):null;if(oldB)oldB.remove();if(isAdmin&&bw)bw.insertAdjacentHTML("beforeend",adminBadge());
   $("alDrawerDp").innerHTML=dpHtml(myDp,myName||"Admin")+(isAdmin?adminBadge():"");
-  $("alAdminName").textContent=myName||"Admin";if(isAdmin)$("alAdminName").insertAdjacentHTML("beforeend",verifiedTick());
+  if($("alAdminName")){$("alAdminName").textContent=myName||"Admin";if(isAdmin)$("alAdminName").insertAdjacentHTML("beforeend",verifiedTick())}
   $("alDrawerName").textContent=myName||"Admin";if(isAdmin)$("alDrawerName").insertAdjacentHTML("beforeend",verifiedTick());
   if(isAdmin){
     var c=(typeof chatCount==="number")?chatCount:null;
-    $("alAdminSub").innerHTML="<b>"+(masterPrivacy().online===false?"Offline":"Online")+"</b> · Moontalk Admin"+(c===null?"":" · "+c+(c===1?" chat":" chats"));
+    if($("alAdminSub"))$("alAdminSub").innerHTML="<b>"+(masterPrivacy().online===false?"Offline":"Online")+"</b> · Moontalk Admin"+(c===null?"":" · "+c+(c===1?" chat":" chats"));
     paintOnlineToggle();
     $("alDrawerSub").textContent="Moontalk Admin";
     $("alFoot").textContent="Admin options only — users will not see this menu.";
-    $("chatListHead").textContent="PRIVATE CHATS";
+    $("chatListHead").textContent="Private Chat";
     $("alCreateBtn").style.display="";$("alUsersBtn").style.display="";$("alGifBtn").style.display="";$("alDevBtn").style.display="flex";$("alMasterPrivacyBtn").style.display="flex";
     $("alChangePassBtn").style.display="none";
   }else{
-    $("alAdminSub").innerHTML="<b>Online</b> · Moontalk"+(myUserId?' · <span class="myIdLine">@'+myUserId+"</span>":"");
+    if($("alAdminSub"))$("alAdminSub").innerHTML="<b>Online</b> · Moontalk"+(myUserId?' · <span class="myIdLine">@'+myUserId+"</span>":"");
     $("alDrawerSub").textContent=(myUserId?("@"+myUserId):"Moontalk")+(myBio?" · "+myBio:"");
     $("alFoot").textContent="Share your User ID"+(myUserId?" @"+myUserId:"")+" so friends can message you.";
-    $("chatListHead").textContent="PRIVATE CHATS";
+    $("chatListHead").textContent="Private Chat";
     $("alCreateBtn").style.display="none";$("alUsersBtn").style.display="none";$("alGifBtn").style.display="none";$("alDevBtn").style.display="none";$("alDevSub").classList.remove("open");$("alMasterPrivacyBtn").style.display="none";
     $("alChangePassBtn").style.display="";
   }
@@ -3255,7 +3248,7 @@ function makeChatRow(name,dp,last,unread,online,badge,onclick){
 }
 function renderUserChatList(){
   refreshAdminProfile();
-  var _h=$("chatListHead");if(_h){_h.style.display="";_h.textContent="PRIVATE CHATS"}
+  var _h=$("chatListHead");if(_h){_h.style.display="";_h.textContent="Private Chat"}
   var rows=$("chatRows");rows.innerHTML="";
   var items=[];
   var ai=adminInfo();
@@ -3461,8 +3454,8 @@ function renderChatListNow(){
   var _sh=$("chatListHead");if(_sh)_sh.style.display="none"; /* v84 headings rows-kulla order-la */
   function _secHead(t){var d=document.createElement("div");d.className="chatSectionHead";d.textContent=t;return d}
   var _wcRow=(typeof wcAdminRow==="function")?wcAdminRow():null;
-  if(_wcRow){rows.appendChild(_secHead("WEBSITE LIVE CHAT"));rows.appendChild(_wcRow)} /* v84 admin only */
-  rows.appendChild(_secHead("PRIVATE CHATS"));
+  if(_wcRow){rows.appendChild(_secHead("Website Live Chat"));rows.appendChild(_wcRow)} /* v84 admin only */
+  rows.appendChild(_secHead("Private Chat"));
   var seen={},list=[];
   knownUsers.forEach(function(u){
     var nl=u.nameLower||userKey(u.userName||"");if(!nl||seen[nl])return;seen[nl]=1;
@@ -3551,7 +3544,7 @@ $("alGifBtn").onclick=function(){closeAlDrawer();if(isAdmin)openGifKeys()};
 $("alPushRelayBtn").onclick=function(){closeAlDrawer();if(isAdmin)openDevPanel("push")};
 $("alCallRelayBtn").onclick=function(){closeAlDrawer();if(isAdmin)openDevPanel("call")};
 $("alLogOffBtn").onclick=function(){closeAlDrawer();logOff()};
-$("alDpWrap").onclick=function(){openDpViewer(myDp||"",myName||"Admin",true)};
+if($("alDpWrap"))$("alDpWrap").onclick=function(){openDpViewer(myDp||"",myName||"Admin",true)};
 $("alSearchInput").addEventListener("input",function(){alQuery=this.value.trim().toLowerCase();renderChatList()});
 document.querySelectorAll("[data-alf]").forEach(function(b){b.onclick=function(){
   alFilter=b.dataset.alf;
@@ -6694,7 +6687,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=105").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=106").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -8440,5 +8433,68 @@ html.mtScrolling *{animation-play-state:paused!important}
 <script>
 (function(){var t=0;function onScroll(){var h=document.documentElement;if(!h.classList.contains("mtScrolling"))h.classList.add("mtScrolling");clearTimeout(t);t=setTimeout(function(){h.classList.remove("mtScrolling")},140)}
 ["msgs","wcMsgs","chatList"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("scroll",onScroll,{passive:true})});})();
+</script>
+<style id="mtV106">
+/* v106: shadow venda (browser+APK) — glass tint/border apdiye, shadow mattum illa */
+*{box-shadow:none!important;text-shadow:none!important}
+#gateHero img,.verifiedBadge,#reactBgFx .rbfBig,#mtPrivacy img{filter:none!important}
+/* v106 main top bar: MoonTalk left, search + 3-dot right */
+.alTop{justify-content:space-between;padding:14px 14px 8px}
+.alBrand{position:static;transform:none;font-size:22px;font-weight:800;letter-spacing:.2px}
+.alTopBtns{display:flex;align-items:center;gap:2px;margin-left:auto}
+#alSearchBtn,#alMenuBtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:transparent;border:none;cursor:pointer;backdrop-filter:none;-webkit-backdrop-filter:none}
+#alSearchBtn svg,#alMenuBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#alSearch{margin-top:2px}
+.chatSectionHead,#chatListHead{font-size:13px;letter-spacing:.4px;text-transform:none}
+/* v106 screen bubbles only paint: exact measured height vechu
+   content-visibility — offscreen bubble paint illa, scroll jump illa */
+#msgs .row,#wcMsgs .row{flex:none}
+#msgs .row.mtCv,#wcMsgs .row.mtCv{content-visibility:auto}
+#msgs .day,#msgs .enc,#msgs .sys,#wcMsgs .day,#wcMsgs .sys{flex:none;content-visibility:auto;contain-intrinsic-block-size:auto 34px}
+</style>
+<script>
+/* v106: bubble exact height measure panni content-visibility podum.
+   Height exact-na scroll position maaradhu, latest land apdiye. */
+(function(){
+  function measure(row){
+    if(!row||!row.classList||!row.classList.contains("row"))return;
+    row.classList.remove("mtCv");
+    var h=row.offsetHeight,w=row.offsetWidth;
+    if(h>0)row.style.containIntrinsicBlockSize="auto "+h+"px";
+    if(w>0)row.style.containIntrinsicInlineSize="auto "+w+"px";
+    row.classList.add("mtCv");
+  }
+  ["msgs","wcMsgs"].forEach(function(id){
+    var box=document.getElementById(id);if(!box)return;
+    var pending=new Set(),raf=0;
+    function queue(row){if(!row)return;pending.add(row);
+      if(!raf)raf=requestAnimationFrame(function(){raf=0;var list=Array.from(pending);pending.clear();list.forEach(measure)});}
+    new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        m.addedNodes.forEach(function(n){
+          if(n.nodeType!==1)return;
+          if(n.classList&&n.classList.contains("row"))queue(n);
+          if(n.querySelectorAll)n.querySelectorAll(".row").forEach(queue);
+        });
+        var t=m.target,r=(t&&t.closest)?t.closest(".row"):null;
+        if(r)queue(r); /* reaction/edit/media fill height maarina re-measure */
+      });
+    }).observe(box,{childList:true,subtree:true});
+    box.addEventListener("load",function(e){
+      var r=(e.target&&e.target.closest)?e.target.closest(".row"):null;queue(r);
+    },true);
+    box.querySelectorAll(".row").forEach(queue);
+  });
+  var rz=0;
+  window.addEventListener("resize",function(){clearTimeout(rz);
+    rz=setTimeout(function(){document.querySelectorAll("#msgs .row,#wcMsgs .row").forEach(measure)},200)});
+  /* v106 search icon: existing search bar open/close, close-na query clear */
+  var sb=document.getElementById("alSearchBtn"),bar=document.getElementById("alSearch"),inp=document.getElementById("alSearchInput");
+  if(sb&&bar)sb.onclick=function(){
+    if(bar.style.display==="none"){bar.style.display="flex";if(inp)inp.focus()}
+    else{bar.style.display="none";
+      if(inp&&inp.value){inp.value="";inp.dispatchEvent(new Event("input",{bubbles:true}))}}
+  };
+})();
 </script>
 </body></html>
