@@ -1256,6 +1256,13 @@ body.userListMode #newChatFab{display:grid}
 #udAv{overflow:hidden;cursor:pointer}
 #udAv img{width:100%;height:100%;object-fit:cover;display:block}
 .userRow .uav{overflow:hidden}
+
+/* v100 WhatsApp slide: chat right-la irundhu smooth slide, list pinnadi parallax */
+#app{overflow:hidden}
+.mtSlidePart{position:relative!important;z-index:2;will-change:transform;backface-visibility:hidden}
+#msgs.mtSlidePart,#wcMsgs.mtSlidePart,#wcScreen.mtSlidePart{box-shadow:-14px 0 28px rgba(0,0,0,.38)}
+.mtBehind{position:absolute!important;inset:0;z-index:0!important;pointer-events:none!important;overflow:hidden;will-change:transform,filter}
+@media (prefers-reduced-motion:reduce){.mtSlidePart,.mtBehind{will-change:auto}}
 </style></head><body>
 <div id="mtSplash"><div class="bg"></div><div class="bub b1"><i></i><i></i><i></i></div><div class="bub b2"><i></i><i></i><i></i></div><div class="heart"></div><div class="glow"></div><div class="txt"><h1>Moontalk</h1><p>Connecting every conversation</p><div class="bar"><i></i></div></div></div>
 <script>
@@ -2948,6 +2955,7 @@ function renderRoomMessages(){
   var _oi=_older.length;
   var _prepend=function(){
     if(_gen!==_mtRenderGen||_room!==currentRoom||_oi<=0)return;
+    if(window.__mtSliding){setTimeout(_prepend,120);return} /* v100 slide-la jank venda */
     var _from=Math.max(0,_oi-30);
     while(_from>0&&_older[_from]&&_older[_from][1].albumId&&_older[_from][1].albumIdx>0)_from--;
     var _chunk=_older.slice(_from,_oi);_oi=_from;
@@ -6582,7 +6590,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=99").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=100").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -7629,6 +7637,88 @@ setInterval(function(){if(wcView==="chat"&&!document.hidden)wcPaintChatHead()},3
 window.__wc={sessions:wcSessions,msgs:wcMsgs,showList:wcShowList,openChat:wcOpenChat,
   goList:wcGoList,goChat:wcGoChat,renderList:wcRenderList,hide:wcHide,total:wcUnreadTotal};
 
+
+/* ===== v100 WhatsApp smooth slide (admin + user rendu) =====
+   Chat click: chat screen right-la irundhu slide-in, list pinnadi
+   parallax + dim. Back: chat right-ku slide-out, list pinnadi irundhu
+   varum. WAAPI transform mattum (GPU composite) — layout/render touch
+   illa, adhan flicker/freeze varadhu. Render mudinja apram dhaan slide
+   start; pazhaya msg idle prepend slide mudiyura varaikum wait pannum. */
+var _mtSlideAnims=[],_mtSlideTimer=0,_mtSlideBehind=null,_mtSlideSeq=0;
+function _mtSlideReduced(){try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
+function _mtSlideCleanup(behindDisplay){
+  clearTimeout(_mtSlideTimer);
+  _mtSlideAnims.forEach(function(a){try{a.cancel()}catch(e){}});_mtSlideAnims=[];
+  document.querySelectorAll(".mtSlidePart").forEach(function(el){el.classList.remove("mtSlidePart")});
+  if(_mtSlideBehind){_mtSlideBehind.classList.remove("mtBehind");
+    if(behindDisplay!==undefined)_mtSlideBehind.style.display=behindDisplay;
+    _mtSlideBehind=null}
+  window.__mtSliding=false;
+}
+function _mtSlideRun(parts,behind,dir,done){
+  /* dir: 1 = slide-in (100%->0), -1 = slide-out (0->100%) */
+  var seq=++_mtSlideSeq;
+  _mtSlideCleanup(undefined);
+  parts=parts.filter(function(el){return el&&el.style.display!=="none"});
+  if(_mtSlideReduced()||!parts.length||!parts[0].animate){if(done)done();return}
+  window.__mtSliding=true;
+  if(behind){
+    _mtSlideBehind=behind;
+    behind.style.display="block";behind.classList.add("mtBehind");
+    _mtSlideAnims.push(behind.animate(
+      dir>0?[{transform:"translate3d(0,0,0)",filter:"brightness(1)"},
+              {transform:"translate3d(-14%,0,0)",filter:"brightness(.68)"}]
+           :[{transform:"translate3d(-14%,0,0)",filter:"brightness(.68)"},
+              {transform:"translate3d(0,0,0)",filter:"brightness(1)"}],
+      {duration:300,easing:"cubic-bezier(.32,.72,.24,1)",fill:"both"}));
+  }
+  parts.forEach(function(el){
+    el.classList.add("mtSlidePart");
+    _mtSlideAnims.push(el.animate(
+      dir>0?[{transform:"translate3d(100%,0,0)"},{transform:"translate3d(0,0,0)"}]
+           :[{transform:"translate3d(0,0,0)"},{transform:"translate3d(100%,0,0)"}],
+      {duration:300,easing:"cubic-bezier(.32,.72,.24,1)",fill:"both"}));
+  });
+  _mtSlideTimer=setTimeout(function(){
+    if(seq!==_mtSlideSeq)return;
+    if(done)done();
+    _mtSlideCleanup(dir>0?"none":undefined);
+  },315);
+}
+function _mtChatParts(){return [document.querySelector("#app > header"),$("chatSearchBar"),$("msgs"),$("bar")]}
+function _mtSlideChatIn(){_mtSlideRun(_mtChatParts(),$("chatList"),1,null)}
+window.__mtSlideChatOut=function(done){
+  if(!currentRoom){done();return}
+  _mtSlideRun(_mtChatParts(),$("chatList"),-1,done);
+};
+function _mtWcParts(){return [$("wcHead"),$("wcMsgs"),$("wcBar")]}
+window.__mtSlideWcChatOut=function(done){
+  if(typeof wcView==="undefined"||wcView!=="chat"){done();return}
+  _mtSlideRun(_mtWcParts(),$("wcList"),-1,done);
+};
+/* open wrap: admin room, user DM, user->admin room ellame slide-in.
+   Already andha chat-la irundha (re-render/notification same room) slide illa. */
+(function(){
+  var _or=openRoom;
+  openRoom=function(a,b,c){var same=!!currentRoom;_or(a,b,c);if(!same&&currentRoom)_mtSlideChatIn()};
+  var _od=openDm;
+  openDm=function(a,b,c,d){var same=!!currentRoom;_od(a,b,c,d);if(!same&&currentRoom)_mtSlideChatIn()};
+  var _wc=wcOpenChat;
+  wcOpenChat=function(sid){var same=(typeof wcView!=="undefined"&&wcView==="chat"&&wcCurrent===sid);
+    var fromList=(typeof wcView!=="undefined"&&wcView==="list");
+    _wc(sid);
+    if(!same&&typeof wcView!=="undefined"&&wcView==="chat")
+      _mtSlideRun(_mtWcParts(),fromList?$("wcList"):null,1,null)};
+  var _wl=wcShowList;
+  wcShowList=function(){var was=(typeof wcView!=="undefined"&&wcView==="chat");
+    var scr=$("wcScreen"),wasHidden=!scr||scr.style.display==="none";
+    _wl();
+    /* admin list-la irundhu website list open: whole screen slide-in.
+       wc chat-la irundhu back: applyRoute slide-out mudinja apram varum, inga slide illa. */
+    if(wasHidden&&!was&&scr&&scr.style.display!=="none")
+      _mtSlideRun([scr],null,1,null)};
+})();
+
 (function(){
   var applying=false,suppressHash="",lastChat=null,underLock="",skipOnce="",stack=["#/gate"];
   function route(){return location.hash||"#/gate"}
@@ -7734,13 +7824,21 @@ window.__wc={sessions:wcSessions,msgs:wcMsgs,showList:wcShowList,openChat:wcOpen
       }
       if(r==="#/website"||r.indexOf("#/website/")===0){
         if(!isAdmin){if(typeof wcHide==="function")wcHide();replace("#/list");_showChatList();return}
-        if(r==="#/website"){if(typeof wcShowList==="function")wcShowList()}
+        if(r==="#/website"){
+          if(typeof wcView!=="undefined"&&wcView==="chat"&&window.__mtSlideWcChatOut)
+            window.__mtSlideWcChatOut(function(){if(typeof wcShowList==="function")wcShowList()});
+          else if(typeof wcShowList==="function")wcShowList()}
         else if(typeof wcOpenChat==="function")wcOpenChat(decodeURIComponent(r.slice(10)));
         return;
       }
       if(r==="#/list"){
-        if(typeof wcHide==="function")wcHide();
-        if(currentRoom)_showChatList();else if(entered)renderChatList();
+        if(currentRoom&&window.__mtSlideChatOut){
+          window.__mtSlideChatOut(function(){
+            if(typeof wcHide==="function")wcHide();_showChatList()});
+        }else{
+          if(typeof wcHide==="function")wcHide();
+          if(entered)renderChatList();
+        }
         return;
       }
       if(r.indexOf("#/chat/")===0){
