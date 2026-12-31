@@ -1,5 +1,5 @@
 /* Moontalk service worker: app shell cache + notification click */
-var CACHE="moontalk-v78";
+var CACHE="moontalk-v79";
 var SHELL=["./","index.html","manifest.webmanifest","icon-192.png?v=moonicon2","icon-512.png?v=moonicon2","icon-maskable-512.png?v=moonicon2","apple-touch-icon.png?v=moonicon2","favicon.png?v=moonicon2","splash-anime.jpg"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL)}).then(function(){return self.skipWaiting()}));
@@ -15,18 +15,17 @@ self.addEventListener("fetch",function(e){
   var url=new URL(req.url);
   if(url.origin!==self.location.origin)return; /* Firebase / GIF providers: network only */
   if(req.mode==="navigate"||url.pathname.endsWith("/")||url.pathname.endsWith("index.html")){
-    /* v76 race: network 900ms-kulla vandha fresh, illana cache instant paint
-       (notification tap-la full HTML download wait dhaan late open root).
-       Background fetch cache-a update pannum, next open fresh. */
+    /* v79 cache-first: cached shell udane paint, network background update.
+       Notification tap-la HTML download wait-e illa. */
     e.respondWith(caches.open(CACHE).then(function(c){
       var net=fetch(req).then(function(res){
         try{c.put("index.html",res.clone())}catch(err){}
         return res;
+      }).catch(function(){return null});
+      return c.match("index.html").then(function(hit){
+        if(hit){e.waitUntil(net);return hit}
+        return net.then(function(res){return res||c.match("index.html")});
       });
-      return Promise.race([
-        net,
-        new Promise(function(resolve){setTimeout(function(){resolve(c.match("index.html"))},900)})
-      ]).then(function(res){return res||net}).catch(function(){return c.match("index.html")});
     }));
     return;
   }
@@ -59,7 +58,7 @@ self.addEventListener("notificationclick",function(e){
         return list[i].focus();
       }
     }
-    if(clients.openWindow)return clients.openWindow("./"+(tag?("?notifyTag="+encodeURIComponent(tag)):""));
+    if(clients.openWindow)return clients.openWindow("./?notifyTag="+encodeURIComponent(tag||"moontalk"));
   }));
 });
 
@@ -76,29 +75,13 @@ self.addEventListener("push",function(e){
       tag:tag,renotify:true,silent:false,vibrate:[120,60,120],data:{url:d.url||"./",tag:tag}
     });
   }
-  /* v76: adhe chat open-la viewing-na notification venda. Focused visible
-     client-kittta ketu, recent incoming adhe room-na suppress. Vera chat /
-     list / background / close-na notification with sound varum. */
+  /* v79: app open/visible-na notification venda (endha screen aanalum).
+     Relay payload empty, room theriyadhu — visible client irundha suppress,
+     close/background-na mattum notification with sound. Wait-e illa. */
   e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(function(list){
-    /* v78: visible client ellaame check. Oru client-um visible illana
-       (close/background) udane notification with sound. Visible client
-       adhe chat viewing + recent incoming-na mattum suppress. */
     var visible=list.filter(function(c){return c.visibilityState==="visible"});
-    if(!visible.length)return show();
-    return Promise.all(visible.map(function(client){
-      return new Promise(function(resolve){
-        var done=false;
-        var finish=function(suppress){if(done)return;done=true;resolve(!!suppress)};
-        try{
-          var ch=new MessageChannel();
-          ch.port1.onmessage=function(ev){finish(!!(ev.data&&ev.data.suppress))};
-          client.postMessage({type:"moontalk-push-check",tag:tag},[ch.port2]);
-        }catch(err){finish(false);return}
-        setTimeout(function(){finish(false)},2600);
-      });
-    })).then(function(results){
-      return results.indexOf(true)>=0?null:show();
-    });
+    if(visible.length)return null;
+    return show();
   }).catch(function(){return show()}));
 });
 
