@@ -1155,6 +1155,48 @@ body.userListMode #newChatFab{display:grid}
 @keyframes mtSpHeart{0%,52%{transform:translateX(-50%) rotate(45deg) scale(0);opacity:0}82%{transform:translateX(-50%) rotate(45deg) scale(1.25);opacity:1}100%{transform:translateX(-50%) rotate(45deg) scale(1)}}
 @keyframes mtSpUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 @keyframes mtSpBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* ===== v75 Website Chats (admin only): website customers inside Moontalk.
+   Normal users never see this screen; every render/handler guards isAdmin. ===== */
+#wcScreen{position:absolute;inset:0;z-index:55;display:none;flex-direction:column;color:#fff;background:radial-gradient(520px 300px at 110% 0,rgba(249,115,22,.5),transparent 60%),radial-gradient(560px 360px at -20% 42%,rgba(20,184,166,.45),transparent 62%),radial-gradient(460px 300px at 85% 95%,rgba(168,85,247,.45),transparent 60%),linear-gradient(180deg,#06283d,#04121e)}
+#wcHead{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.16);flex:none;position:relative;z-index:2}
+#wcBackBtn,#wcMenuBtn{background:none;border:none;color:#fff;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;flex:none;padding:0}
+#wcBackBtn svg,#wcMenuBtn svg{width:24px;height:24px}
+#wcAvatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#f97316);display:grid;place-items:center;font-weight:800;font-size:19px;overflow:hidden;flex:none;color:#fff}
+.wcGlobe{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#wcAvatar .wcGlobe{width:25px;height:25px}
+.wcTitleWrap{flex:1;min-width:0}
+.wcTitleWrap b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcTitleWrap span{display:block;font-size:12.5px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcTitleWrap span.typing{color:#5eead4}
+#wcMenu{position:absolute;top:62px;right:10px;background:rgba(10,24,38,.96);border:1px solid rgba(255,255,255,.2);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.4);padding:6px;z-index:70;display:none;min-width:200px}
+#wcMenu.show{display:block}
+#wcMenu button{display:flex;align-items:center;gap:9px;width:100%;background:none;border:none;color:#fff;font-family:inherit;font-size:14.5px;padding:10px 12px;cursor:pointer;text-align:left;border-radius:9px}
+#wcMenu button:active{background:rgba(255,255,255,.1)}
+#wcMenu button svg{width:19px;height:19px;flex:none}
+#wcList{flex:1;overflow-y:auto;min-height:0;padding:12px 0;-webkit-overflow-scrolling:touch}
+#wcList .chatRow{margin:0 12px 8px;width:calc(100% - 24px);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:24px;padding:13px 14px;color:#fff}
+#wcList .chatRow:active{background:rgba(255,255,255,.16)}
+#wcList .chatRow .cav{background:linear-gradient(135deg,#14b8a6,#f97316);color:#fff}
+#wcList .chatRow .cmid{border-bottom:none;padding-bottom:0}
+#wcList .chatRow .ctime{color:rgba(255,255,255,.6)}
+#wcList .chatRow .ctime.hot{color:#fdba74;font-weight:700}
+.wcEmpty{color:rgba(255,255,255,.65);font-size:14px;text-align:center;padding:40px 28px;line-height:1.7}
+.wcBadge{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;flex:none;letter-spacing:.2px}
+.wcBadge.blocked{background:rgba(239,68,68,.25);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
+.wcBadge.closed{background:rgba(255,255,255,.14);color:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.25)}
+#wcMsgs{flex:1;overflow-y:auto;min-height:0;padding:12px 10px 8px;display:flex;flex-direction:column;background-color:#0a1c28;background-image:var(--mt-doodle);background-size:400px 400px;background-repeat:repeat;-webkit-overflow-scrolling:touch}
+.wcTxt{white-space:pre-wrap;overflow-wrap:anywhere}
+.wcTick{color:rgba(255,255,255,.75);font-size:11px}
+.wcTick.read{color:#53bdeb}
+#wcClosedNote{flex:none;padding:8px 14px;font-size:12.5px;color:#fdba74;background:rgba(249,115,22,.16);text-align:center}
+#wcBar{display:flex;align-items:flex-end;gap:7px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));flex:none;background:#0a1c28}
+#wcInputWrap{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:24px;padding:2px 12px}
+#wcText{width:100%;background:none;border:none;outline:none;resize:none;color:#fff;font-family:inherit;font-size:15px;line-height:1.4;padding:9px 0;max-height:100px;box-sizing:border-box}
+#wcText::placeholder{color:rgba(255,255,255,.55)}
+#wcSendBtn{width:46px;height:46px;border-radius:50%;border:none;flex:none;display:grid;place-items:center;color:#fff;cursor:pointer;background:linear-gradient(135deg,#f97316,#ec4899);box-shadow:0 8px 20px rgba(236,72,153,.45);padding:0}
+#wcSendBtn svg{width:22px;height:22px}
+@media(min-width:769px){#wcMsgs{padding:16px 7% 8px}#wcBar{padding-left:14px;padding-right:14px}}
 </style></head><body>
 <div id="mtSplash"><div class="bg"></div><div class="bub b1"><i></i><i></i><i></i></div><div class="bub b2"><i></i><i></i><i></i></div><div class="heart"></div><div class="glow"></div><div class="txt"><h1>Moontalk</h1><p>Connecting every conversation</p><div class="bar"><i></i></div></div></div>
 <script>
@@ -1278,7 +1320,23 @@ body.userListMode #newChatFab{display:grid}
   </div>
   <button id="newChatFab" type="button" title="New chat" aria-label="New chat"><svg class="icn"><use href="#i-chat"/></svg></button>
 <div id="idSearchPanel"><div id="idSearchCard"><h3><svg class="icn"><use href="#i-search"/></svg>Search by User ID<button id="idSearchClose" type="button"><svg class="icn"><use href="#i-x"/></svg></button></h3><p>Enter the exact User ID. Only that person will be shown.</p><div id="idSearchRow"><input id="idSearchInput" placeholder="@userid" maxlength="21" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="idSearchBtn" type="button">Search</button></div><div id="idSearchResult"></div></div></div>
-<div id="msgs">
+<div id="wcScreen" style="display:none">
+    <div id="wcHead">
+      <button id="wcBackBtn" type="button" title="Back"><svg class="icn"><use href="#i-back"/></svg></button>
+      <div id="wcAvatar"></div>
+      <div class="wcTitleWrap"><b id="wcTitle">Website Chats</b><span id="wcSub"></span></div>
+      <button id="wcMenuBtn" type="button" title="More options" style="display:none"><svg class="icn"><use href="#i-dots"/></svg></button>
+      <div id="wcMenu"><button id="wcBlockBtn" type="button"><svg class="icn"><use href="#i-ban"/></svg><span id="wcBlockLbl">Block customer</span></button></div>
+    </div>
+    <div id="wcList"></div>
+    <div id="wcMsgs" style="display:none"></div>
+    <div id="wcClosedNote" style="display:none">Customer closed this chat — your reply will still be saved here.</div>
+    <div id="wcBar" style="display:none">
+      <div id="wcInputWrap"><textarea id="wcText" rows="1" placeholder="Reply to website customer"></textarea></div>
+      <button id="wcSendBtn" type="button" title="Send"><svg class="icn"><use href="#i-send"/></svg></button>
+    </div>
+  </div>
+  <div id="msgs">
     <div class="day">TODAY</div>
     <div class="enc"><svg class="icn"><use href="#i-lock"/></svg> Password protected</div>
     <div id="emptyMsg">Loading chat…</div>
@@ -1777,7 +1835,7 @@ function setAdminUI(){
   var _pm=$("privacyMenuBtn");if(_pm)_pm.style.display=(isAdmin&&currentRoom&&!isDmRoom(currentRoom))?"flex":"none";
   var _ao=$("alMasterPrivacyBtn");if(_ao)_ao.style.display=isAdmin?"flex":"none";
   if(typeof paintOnlineToggle==="function")paintOnlineToggle();
-  if(!isAdmin){$("adminMenu").classList.remove("show");$("privacyPanel").classList.remove("show");var _pv=$("profileView");if(_pv)_pv.classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
+  if(!isAdmin){if(typeof wcHide==="function")wcHide();$("adminMenu").classList.remove("show");$("privacyPanel").classList.remove("show");var _pv=$("profileView");if(_pv)_pv.classList.remove("show");$("userPanel").classList.remove("show");$("userDetailPanel").classList.remove("show");$("gifPanel").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode")}
   if(isAdmin&&!myAccountId)$("changePassPanel").classList.remove("show");
   var tb=$("turnAdminBox");if(tb)tb.style.display=isAdmin?"block":"none";var pb=$("pushAdminBox");if(pb)pb.style.display=isAdmin?"block":"none";var pi=$("pushRelayUrl");if(pi)pi.value=pushRelayUrl;
 }
@@ -2114,6 +2172,7 @@ function enterChat(n,admin,key){
   $("err").style.display="none";$("gate").style.display="none";$("app").style.display="flex";
   entered=true;enteredAt=Date.now();startListening();refreshDirectory();if(typeof fetchPrivacy==="function")fetchPrivacy();setTimeout(function(){subscribePush()},1500);
   startPresence();
+  if(isAdmin&&typeof wcStartListening==="function")wcStartListening();else if(typeof wcStopListening==="function")wcStopListening();
   showChatList()
 }
 async function hashPass(nameLower,pass){
@@ -2486,6 +2545,7 @@ function refreshPresenceUI(){
 function logOff(){
   $("adminMenu").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode");document.body.classList.remove("userListMode");
   if(!entered)return;
+  if(typeof wcStopListening==="function")wcStopListening();
   sendPresence(false);
   stopPresenceTimers();
   entered=false;currentRoom=null;currentRoomName="";currentPeerName="";currentPeerKey="";currentPeerId="";myAccountId="";myUserId=savedUserId||"";myBio=savedBio||"";$("profilePanel").classList.remove("show");$("idSearchPanel").classList.remove("show");$("changePassPanel").classList.remove("show");$("privacyPanel").classList.remove("show");
@@ -2587,7 +2647,7 @@ function renderRoomMessages(){
   document.querySelectorAll("#msgs .row,#msgs .sys").forEach(function(el){el.remove()});
   rendered.clear();msgMeta.clear();
   var items=[];
-  allMsgs.forEach(function(m,id){if(m.room===currentRoom&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||m.kind==="file"||m.kind==="emotion"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
+  allMsgs.forEach(function(m,id){if(m.type!=="website-chat"&&m.type!=="website-msg"&&m.room===currentRoom&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||m.kind==="file"||m.kind==="emotion"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
   items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
   items.forEach(function(it){if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])});
   var em=$("emptyMsg");
@@ -2599,6 +2659,7 @@ function tsMs(ts){if(!ts)return 0;if(ts.toDate)return ts.toDate().getTime();if(t
 function lastMsgFor(room){
   var best=null,bestId=null;
   allMsgs.forEach(function(m,id){
+    if(m.type==="website-chat"||m.type==="website-msg")return;
     if(m.room!==room)return;
     if(["text","gif-url","image","video","gif","audio","file","emotion"].indexOf(m.kind)<0)return;
     if(!best||tsMs(m.ts)>=tsMs(best.ts)){best=m;bestId=id}
@@ -2627,6 +2688,7 @@ var alFilter="all",alQuery="";
 function unreadFor(nameLower){
   var n=0;
   allMsgs.forEach(function(m){
+    if(m.type==="website-chat"||m.type==="website-msg")return;
     if(m.room!=="user:"+nameLower)return;
     if(["text","gif-url","image","video","gif","audio","file","emotion"].indexOf(m.kind)<0)return;
     if(m.albumId&&m.albumIdx>0)return;
@@ -2674,6 +2736,7 @@ function adminInfo(){
 function unreadForUser(){
   var n=0,room=roomIdFor(myName),me=meKey();
   allMsgs.forEach(function(m){
+    if(m.type==="website-chat"||m.type==="website-msg")return;
     if(m.room!==room)return;
     if(["text","gif-url","image","video","gif","audio","file","emotion"].indexOf(m.kind)<0)return;
     if(m.albumId&&m.albumIdx>0)return;
@@ -2685,6 +2748,7 @@ function unreadForUser(){
 function unreadForRoom(room){
   var n=0,me=meKey();
   allMsgs.forEach(function(m){
+    if(m.type==="website-chat"||m.type==="website-msg")return;
     if(m.room!==room)return;
     if(["text","gif-url","image","video","gif","audio","file","emotion"].indexOf(m.kind)<0)return;
     if(m.albumId&&m.albumIdx>0)return;
@@ -2719,6 +2783,7 @@ function renderUserChatList(){
   /* user-user: message pannavanga mattum list-la */
   var dmRooms={};
   allMsgs.forEach(function(m){
+    if(m.type==="website-chat"||m.type==="website-msg")return;
     if(!isDmRoom(m.room))return;
     var pk=dmPeerKey(m.room);if(!pk)return;
     if(["text","gif-url","image","video","gif","audio","file","emotion"].indexOf(m.kind)<0)return;
@@ -2761,6 +2826,7 @@ function renderChatListNow(){
   if(currentRoom)return;
   if(!isAdmin){renderUserChatList();return}
   var rows=$("chatRows");rows.innerHTML="";
+  var _wcRow=(typeof wcAdminRow==="function")?wcAdminRow():null;if(_wcRow)rows.appendChild(_wcRow); /* v75 admin only, users-ku theriyadhu */
   var seen={},list=[];
   knownUsers.forEach(function(u){
     var nl=u.nameLower||userKey(u.userName||"");if(!nl||seen[nl])return;seen[nl]=1;
@@ -2768,6 +2834,7 @@ function renderChatListNow(){
   });
   /* rooms from shared-password users who are not created accounts */
   allMsgs.forEach(function(m){
+    if(m.type==="website-chat"||m.type==="website-msg")return;
     if(m.room&&m.room.indexOf("user:")===0){
       var nl=m.room.slice(5);
       if(nl&&!seen[nl]){seen[nl]=1;list.push({name:nl,nameLower:nl,isAdmin:false})}
@@ -3441,6 +3508,7 @@ async function mtPriorityRoomFetch(room){
       var docs=snap.docs.slice().sort(function(a,b){return tsMs(a.data().ts)-tsMs(b.data().ts)}).slice(-80);
       var changed=false;
       docs.forEach(function(d){var m=d.data();
+        if(m.type==="website-chat"||m.type==="website-msg")return;
         if(["text","gif-url","image","video","gif","audio","file","emotion"].indexOf(m.kind)<0)return;
         if(!allMsgs.has(d.id)){allMsgs.set(d.id,m);changed=true}
         if(m.kind==="part")return;
@@ -3460,6 +3528,7 @@ async function startListening(){
   FB.onSnapshot(q,function(snap){
     var _bulkRoom=false,_changes=snap.docChanges();
     _changes.forEach(function(ch){
+      var _wd=ch.doc.data();if(_wd&&(_wd.type==="website-chat"||_wd.type==="website-msg"))return; /* v75 website docs: admin Website Chats mattum, normal flow-la varadhu */
       if(ch.type==="removed"){var _rd=ch.doc.data();if(_rd&&_rd.kind==="user-account")removeKnownUser(ch.doc.id);allMsgs.delete(ch.doc.id);removeRow(ch.doc.id);return}
       if(ch.type==="modified"){
         var mm=ch.doc.data();
@@ -5430,7 +5499,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=74").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=75").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -6012,6 +6081,304 @@ document.addEventListener("visibilitychange",function(){
    Chat-la back = chat list, chat list-la back = login page apdiye,
    login root-la back = default browser/PWA close (guard intercept
    pannadhu). */
+
+/* ===== v75 Website Chats (admin only) =====
+   Website customers (Gift Store / main site Live Chat) chat into the same
+   Firestore collection: session doc "website-chat-<sessionId>"
+   {type:"website-chat",sessionId,name,blocked,closed,lastMsg,lastAt,
+    unreadAdmin,typingCustomerAt,typingAdminAt,readByAdminAt,
+    readByCustomerAt,createdAt,source} and message docs
+   {type:"website-msg",sessionId,from:"customer"|"admin",name,text,ts}.
+   Admin mattum dhaan indha screen/listener/notification paapaan; normal
+   users-ku Website Chats engayum theriyadhu (listener start aagadhu,
+   render/handler ellaame isAdmin guard). */
+var wcSessions=new Map(),wcMsgs=new Map(),wcView=null,wcCurrent="";
+var wcUnsub=[],wcListening=false,wcMsgSeen=new Set(),wcFirstMsgSnap=true;
+var wcTypingSentAt=0,wcTypingTimer=null,wcReadBusy=false;
+var WC_GLOBE='<svg class="wcGlobe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9Z"/></svg>';
+function wcIsWebsiteDoc(m){return !!(m&&(m.type==="website-chat"||m.type==="website-msg"))}
+function wcTime(v){if(!v)return 0;if(typeof v==="number")return v;if(v.toDate)return v.toDate().getTime();if(v.seconds)return v.seconds*1000;var t=new Date(v).getTime();return t||0}
+function wcFmt(v){var t=wcTime(v);return t?fmtTime(t):""}
+function wcUnreadTotal(){var n=0;wcSessions.forEach(function(s){n+=Math.max(0,+s.unreadAdmin||0)});return n}
+function wcDocId(sid){var s=wcSessions.get(sid);return (s&&s._docId)||("website-chat-"+sid)}
+function wcSortedSessions(){
+  return Array.from(wcSessions.entries()).map(function(e){return {sid:e[0],s:e[1]}})
+    .sort(function(a,b){return wcTime(b.s.lastAt||b.s.createdAt)-wcTime(a.s.lastAt||a.s.createdAt)});
+}
+async function wcStartListening(){
+  if(!isAdmin||wcListening)return;wcListening=true;wcFirstMsgSnap=true;
+  try{await ensureDb()}catch(e){wcListening=false;return}
+  if(!isAdmin){wcListening=false;return} /* login maaritta listener venda */
+  wcUnsub.push(FB.onSnapshot(FB.query(msgsCol,FB.where("type","==","website-chat")),function(snap){
+    snap.docChanges().forEach(function(ch){
+      var m=ch.doc.data();if(!m||m.type!=="website-chat")return;
+      var sid=m.sessionId||ch.doc.id.replace(/^website-chat-/,"");if(!sid)return;
+      if(ch.type==="removed"){wcSessions.delete(sid);return}
+      m._docId=ch.doc.id;wcSessions.set(sid,m);
+    });
+    wcOnSessionsChanged();
+  },function(){}));
+  wcUnsub.push(FB.onSnapshot(FB.query(msgsCol,FB.where("type","==","website-msg")),function(snap){
+    var fresh=[];
+    snap.docChanges().forEach(function(ch){
+      var m=ch.doc.data();if(!m||m.type!=="website-msg"||!m.sessionId)return;
+      if(ch.type==="removed"){var mm=wcMsgs.get(m.sessionId);if(mm)mm.delete(ch.doc.id);return}
+      if(!wcMsgs.has(m.sessionId))wcMsgs.set(m.sessionId,new Map());
+      var isNew=!wcMsgs.get(m.sessionId).has(ch.doc.id);
+      wcMsgs.get(m.sessionId).set(ch.doc.id,m);
+      if(isNew&&ch.type==="added")fresh.push([ch.doc.id,m]);
+    });
+    var first=wcFirstMsgSnap;wcFirstMsgSnap=false;
+    if(wcView==="chat"&&wcCurrent){wcRenderMsgs(false);wcMaybeMarkRead()}
+    if(!first)fresh.forEach(function(it){wcNotifyIncoming(it[0],it[1])});
+  },function(){}));
+}
+function wcStopListening(){
+  wcUnsub.forEach(function(u){try{u()}catch(e){}});wcUnsub=[];wcListening=false;
+  wcSessions.clear();wcMsgs.clear();wcMsgSeen.clear();wcHide();
+}
+function wcOnSessionsChanged(){
+  if(!isAdmin)return;
+  if(wcView==="list")wcRenderList();
+  else if(wcView==="chat"){wcPaintChatHead();wcMaybeMarkRead()}
+  else if(entered&&!currentRoom)renderChatList(); /* admin list badge refresh */
+}
+function wcNotifyIncoming(id,m){
+  if(!isAdmin||!entered||!m||m.from!=="customer")return;
+  if(wcMsgSeen.has(id))return;wcMsgSeen.add(id);
+  var ts=wcTime(m.ts);
+  if(ts&&(ts<enteredAt-3000||Date.now()-ts>180000))return; /* pazhaya msg-ku alert venda */
+  var viewing=wcView==="chat"&&wcCurrent===m.sessionId&&document.visibilityState==="visible"&&!window.__mtLocked;
+  playNotifySound();
+  if(navigator.vibrate&&!viewing)try{navigator.vibrate(120)}catch(e){}
+  if(viewing)return; /* adhe chat paathutu irundha sound mattum */
+  var s=wcSessions.get(m.sessionId);
+  showSystemNotification(window.__mtLocked?"Moontalk":(((s&&s.name)||m.name||"Website customer")+" · Website"),
+    window.__mtLocked?"New message":(m.text||"New message"),"moontalk-website-"+m.sessionId);
+}
+/* admin chat list-la mela Website Chats entry (unread badge total) */
+function wcAdminRow(){
+  if(!isAdmin)return null;
+  if(alFilter==="online")return null;
+  if(alQuery&&"website chats".indexOf(alQuery)<0)return null;
+  var total=wcUnreadTotal();
+  if(alFilter==="unread"&&!total)return null;
+  var sessions=wcSortedSessions(),last=sessions.length?sessions[0].s:null;
+  var row=document.createElement("button");row.type="button";row.className="chatRow wcEntryRow";
+  var av=document.createElement("div");av.className="cav";av.innerHTML=WC_GLOBE;
+  var mid=document.createElement("div");mid.className="cmid";
+  var nm=document.createElement("div");nm.className="cname";
+  var nmTxt=document.createElement("span");nmTxt.textContent="Website Chats";nm.appendChild(nmTxt);
+  var lst=document.createElement("div");lst.className="clast";
+  lst.textContent=last?(((last.name||"Customer")+": "+(last.lastMsg||""))):"Website customers chat here";
+  mid.appendChild(nm);mid.appendChild(lst);
+  var tm=document.createElement("div");tm.className="ctime"+(total?" hot":"");
+  tm.textContent=last?wcFmt(last.lastAt):"";
+  row.appendChild(av);row.appendChild(mid);row.appendChild(tm);
+  if(total){var ub=document.createElement("span");ub.className="alUnread";ub.textContent=total>99?"99+":total;row.appendChild(ub)}
+  row.onclick=function(){wcGoList()};
+  return row;
+}
+function wcGoList(){
+  if(!isAdmin)return;wcStartListening();
+  if(location.hash!=="#/website")location.hash="#/website";else wcShowList();
+}
+function wcGoChat(sid){
+  if(!isAdmin||!sid)return;wcStartListening();
+  var target="#/website/"+encodeURIComponent(sid);
+  if(location.hash===target){wcOpenChat(sid);return}
+  if(location.hash==="#/website"){location.hash=target;return}
+  /* back flow eppavum: website chat -> website list -> admin list */
+  if(location.hash.indexOf("#/chat/")===0)history.back();
+  setTimeout(function(){if(!isAdmin)return;location.hash="#/website";
+    setTimeout(function(){if(isAdmin)location.hash=target},70)},location.hash.indexOf("#/chat/")===0?140:0);
+}
+function wcHide(){
+  wcView=null;wcCurrent="";
+  var sc=$("wcScreen");if(sc)sc.style.display="none";
+  var mn=$("wcMenu");if(mn)mn.classList.remove("show");
+}
+function wcShowList(){
+  if(!isAdmin){wcHide();return}
+  wcStartListening();wcView="list";wcCurrent="";noteActivity();
+  $("wcScreen").style.display="flex";
+  $("wcList").style.display="block";$("wcMsgs").style.display="none";
+  $("wcBar").style.display="none";$("wcClosedNote").style.display="none";
+  $("wcMenuBtn").style.display="none";$("wcMenu").classList.remove("show");
+  $("wcAvatar").innerHTML=WC_GLOBE;$("wcTitle").textContent="Website Chats";
+  wcRenderList();
+}
+function wcRenderList(){
+  if(!isAdmin)return;
+  var box=$("wcList");box.innerHTML="";
+  var sessions=wcSortedSessions(),total=wcUnreadTotal();
+  var sub=$("wcSub");sub.classList.remove("typing");
+  sub.textContent=sessions.length+(sessions.length===1?" customer":" customers")+(total?" · "+total+" unread":"");
+  if(!sessions.length){
+    var d=document.createElement("div");d.className="wcEmpty";
+    d.textContent="No website chats yet. When a customer chats from the website, they will appear here.";
+    box.appendChild(d);return;
+  }
+  sessions.forEach(function(it){
+    var s=it.s,name=s.name||"Website customer",unread=Math.max(0,+s.unreadAdmin||0);
+    var row=document.createElement("button");row.type="button";row.className="chatRow";
+    var av=document.createElement("div");av.className="cav";av.innerHTML=dpHtml("",name);
+    var mid=document.createElement("div");mid.className="cmid";
+    var nm=document.createElement("div");nm.className="cname";
+    var nmTxt=document.createElement("span");nmTxt.textContent=name;nm.appendChild(nmTxt);
+    if(s.blocked){var bb=document.createElement("span");bb.className="wcBadge blocked";bb.textContent="Blocked";nm.appendChild(bb)}
+    if(s.closed){var cb=document.createElement("span");cb.className="wcBadge closed";cb.textContent="Closed";nm.appendChild(cb)}
+    var lst=document.createElement("div");lst.className="clast";lst.textContent=s.lastMsg||"Tap to open chat";
+    mid.appendChild(nm);mid.appendChild(lst);
+    var tm=document.createElement("div");tm.className="ctime"+(unread?" hot":"");tm.textContent=wcFmt(s.lastAt);
+    row.appendChild(av);row.appendChild(mid);row.appendChild(tm);
+    if(unread){var ub=document.createElement("span");ub.className="alUnread";ub.textContent=unread>99?"99+":unread;row.appendChild(ub)}
+    row.onclick=(function(sid){return function(){wcGoChat(sid)}})(it.sid);
+    box.appendChild(row);
+  });
+}
+function wcOpenChat(sid){
+  if(!isAdmin||!sid){wcHide();return}
+  wcStartListening();wcView="chat";wcCurrent=sid;noteActivity();
+  $("wcScreen").style.display="flex";
+  $("wcList").style.display="none";$("wcMsgs").style.display="flex";
+  $("wcBar").style.display="flex";$("wcMenuBtn").style.display="grid";
+  $("wcMenu").classList.remove("show");
+  wcPaintChatHead();wcRenderMsgs(true);wcMaybeMarkRead();
+}
+function wcPaintChatHead(){
+  if(wcView!=="chat")return;
+  var s=wcSessions.get(wcCurrent)||{},name=s.name||"Website customer";
+  $("wcAvatar").innerHTML=dpHtml("",name);
+  $("wcTitle").textContent=name;
+  var typing=wcTime(s.typingCustomerAt)&&Date.now()-wcTime(s.typingCustomerAt)<6000;
+  var sub=$("wcSub");sub.classList.toggle("typing",!!typing);
+  sub.textContent=typing?"typing...":(s.blocked?"Blocked":(s.closed?"Closed by customer":
+    ("Website customer"+(s.source?" · "+s.source:""))));
+  $("wcClosedNote").style.display=s.closed?"block":"none";
+  $("wcBlockLbl").textContent=s.blocked?"Unblock customer":"Block customer";
+}
+function wcRenderMsgs(scroll){
+  if(!isAdmin||wcView!=="chat")return;
+  var box=$("wcMsgs");
+  var near=box.scrollHeight-box.scrollTop-box.clientHeight<180;
+  box.innerHTML="";
+  var s=wcSessions.get(wcCurrent)||{};
+  var map=wcMsgs.get(wcCurrent);
+  var items=map?Array.from(map.entries()):[];
+  items.sort(function(a,b){return (wcTime(a[1].ts)||Infinity)-(wcTime(b[1].ts)||Infinity)});
+  if(!items.length){
+    var d=document.createElement("div");d.className="wcEmpty";d.textContent="No messages yet.";
+    box.appendChild(d);
+  }
+  items.forEach(function(it){
+    var m=it[1],mine=m.from==="admin";
+    var row=document.createElement("div");row.className="row "+(mine?"me":"other");
+    var av=document.createElement("div");av.className="av";
+    av.innerHTML=mine?(dpHtml(myDp,myName||"Admin")+adminBadge()):dpHtml("",m.name||s.name||"Customer");
+    var b=document.createElement("div");b.className="bubble";
+    var nmRow=document.createElement("div");nmRow.className="nmRow";
+    var nm=document.createElement("div");nm.className="nm";
+    nm.style.color=nameColor(mine?"Admin":(m.name||s.name||"Customer"));
+    nm.textContent=mine?(myName||"Admin"):(m.name||s.name||"Customer");
+    if(mine)nm.insertAdjacentHTML("beforeend",verifiedTick());
+    nmRow.appendChild(nm);b.appendChild(nmRow);
+    var tx=document.createElement("div");tx.className="wcTxt";tx.textContent=m.text||"";b.appendChild(tx);
+    var meta=document.createElement("span");meta.className="meta";
+    meta.textContent=wcFmt(m.ts);
+    if(mine){
+      var read=wcTime(s.readByCustomerAt)&&wcTime(m.ts)&&wcTime(s.readByCustomerAt)>=wcTime(m.ts);
+      var tick=document.createElement("span");tick.className="wcTick"+(read?" read":"");
+      tick.textContent=read?" ✓✓":" ✓";meta.appendChild(tick);
+    }
+    b.appendChild(meta);
+    row.appendChild(av);row.appendChild(b);box.appendChild(row);
+  });
+  if(scroll||near)box.scrollTop=box.scrollHeight;
+}
+async function wcMaybeMarkRead(){
+  if(!isAdmin||wcView!=="chat"||!wcCurrent||wcReadBusy)return;
+  if(document.visibilityState!=="visible"||window.__mtLocked)return;
+  var s=wcSessions.get(wcCurrent);if(!s)return;
+  if(!(+s.unreadAdmin>0)&&wcTime(s.lastAt)<=wcTime(s.readByAdminAt))return;
+  wcReadBusy=true;var sid=wcCurrent,now=Date.now();
+  try{
+    await ensureDb();
+    await FB.updateDoc(FB.doc(msgsCol,wcDocId(sid)),{readByAdminAt:now,unreadAdmin:0});
+    var cur=wcSessions.get(sid);if(cur){cur.readByAdminAt=now;cur.unreadAdmin=0}
+  }catch(e){}
+  wcReadBusy=false;
+}
+async function wcSend(){
+  if(!isAdmin||wcView!=="chat"||!wcCurrent)return;
+  var t=$("wcText").value.trim();if(!t)return;
+  var sid=wcCurrent;
+  $("wcText").value="";$("wcText").style.height="auto";wcStopTyping();
+  try{
+    await ensureDb();var now=Date.now();
+    await FB.addDoc(msgsCol,{type:"website-msg",sessionId:sid,from:"admin",name:myName||"Admin",text:t,ts:now});
+    await FB.updateDoc(FB.doc(msgsCol,wcDocId(sid)),
+      {lastMsg:t,lastAt:now,typingAdminAt:0,readByAdminAt:now,unreadAdmin:0});
+  }catch(e){
+    $("wcText").value=t;
+    toast("Send failed — check your internet connection and try again.");
+  }
+}
+function wcSetTyping(sid,v){
+  if(!isAdmin||!sid)return;
+  ensureDb().then(function(){
+    return FB.updateDoc(FB.doc(msgsCol,wcDocId(sid)),{typingAdminAt:v});
+  }).catch(function(){});
+}
+function wcNoteTyping(){
+  if(!isAdmin||wcView!=="chat"||!wcCurrent)return;
+  if(!$("wcText").value.trim()){wcStopTyping();return}
+  var now=Date.now();
+  if(now-wcTypingSentAt>=2500){wcTypingSentAt=now;wcSetTyping(wcCurrent,now)}
+  clearTimeout(wcTypingTimer);wcTypingTimer=setTimeout(wcStopTyping,3500);
+}
+function wcStopTyping(){
+  clearTimeout(wcTypingTimer);
+  if(wcTypingSentAt){wcTypingSentAt=0;wcSetTyping(wcCurrent,0)}
+}
+async function wcToggleBlock(){
+  if(!isAdmin||wcView!=="chat"||!wcCurrent)return;
+  var sid=wcCurrent,s=wcSessions.get(sid)||{},next=!s.blocked;
+  $("wcMenu").classList.remove("show");
+  try{
+    await ensureDb();
+    await FB.updateDoc(FB.doc(msgsCol,wcDocId(sid)),{blocked:next});
+    var cur=wcSessions.get(sid);if(cur)cur.blocked=next;
+    wcPaintChatHead();toast(next?"Customer blocked":"Customer unblocked");
+  }catch(e){toast("Could not update — check your internet connection and try again.")}
+}
+$("wcBackBtn").onclick=function(){
+  wcStopTyping();
+  if(location.hash.indexOf("#/website")===0)history.back();
+  else{wcHide();showChatList()}
+};
+$("wcMenuBtn").onclick=function(e){e.stopPropagation();$("wcMenu").classList.toggle("show")};
+document.addEventListener("click",function(e){
+  var mn=$("wcMenu");if(mn&&mn.classList.contains("show")&&!mn.contains(e.target))mn.classList.remove("show");
+});
+$("wcBlockBtn").onclick=wcToggleBlock;
+$("wcSendBtn").onclick=wcSend;
+$("wcText").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();wcSend()}
+});
+$("wcText").addEventListener("input",function(){
+  this.style.height="auto";this.style.height=Math.min(100,this.scrollHeight)+"px";wcNoteTyping();
+});
+$("wcText").addEventListener("blur",function(){wcStopTyping()});
+document.addEventListener("pointerdown",function(){wcMaybeMarkRead()},{passive:true});
+window.addEventListener("focus",function(){wcMaybeMarkRead()});
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible")wcMaybeMarkRead();
+});
+setInterval(function(){if(wcView==="chat"&&!document.hidden)wcPaintChatHead()},3000);
+window.__wc={sessions:wcSessions,msgs:wcMsgs,showList:wcShowList,openChat:wcOpenChat,
+  goList:wcGoList,goChat:wcGoChat,renderList:wcRenderList,hide:wcHide,total:wcUnreadTotal};
+
 (function(){
   var applying=false,suppressHash="",lastChat=null,underLock="",skipOnce="",stack=["#/gate"];
   function route(){return location.hash||"#/gate"}
@@ -6041,7 +6408,7 @@ document.addEventListener("visibilitychange",function(){
     for(var i=0;i<panels.length;i++){if(shown(panels[i])){hide(panels[i]);return true}}
     if(shown("incoming")){var d=$("declineBtn");if(d)d.click();else hide("incoming");return true}
     if(shown("call")){toast("Call in progress");return true}
-    var menus=["callMenu","magicMenu","attachMenu","adminMenu"];
+    var menus=["callMenu","magicMenu","attachMenu","adminMenu","wcMenu"];
     for(var j=0;j<menus.length;j++){if(shown(menus[j])){hide(menus[j]);return true}}
     var dr=$("alDrawer");if(dr&&dr.classList.contains("open")){closeAlDrawer();return true}
     if(shown("chatSearchBar")){closeChatSearch();return true}
@@ -6053,7 +6420,7 @@ document.addEventListener("visibilitychange",function(){
   /* screen functions wrap: navigation hash entry push pannum */
   var _showChatList=showChatList;
   showChatList=function(){
-    if(!applying&&entered&&route().indexOf("#/chat/")===0){
+    if(!applying&&entered&&(route().indexOf("#/chat/")===0||route().indexOf("#/website")===0)){
       /* in-app back button: natural history back, hashchange list apply */
       history.back();return;
     }
@@ -6115,11 +6482,19 @@ document.addEventListener("visibilitychange",function(){
         else replace("#/gate");
         return;
       }
+      if(r==="#/website"||r.indexOf("#/website/")===0){
+        if(!isAdmin){if(typeof wcHide==="function")wcHide();replace("#/list");_showChatList();return}
+        if(r==="#/website"){if(typeof wcShowList==="function")wcShowList()}
+        else if(typeof wcOpenChat==="function")wcOpenChat(decodeURIComponent(r.slice(10)));
+        return;
+      }
       if(r==="#/list"){
-        if(currentRoom)_showChatList();
+        if(typeof wcHide==="function")wcHide();
+        if(currentRoom)_showChatList();else if(entered)renderChatList();
         return;
       }
       if(r.indexOf("#/chat/")===0){
+        if(typeof wcHide==="function")wcHide();
         var room=decodeURIComponent(r.slice(7));
         if(currentRoom===room)return;
         if(lastChat&&lastChat.room===room){
@@ -6135,12 +6510,13 @@ document.addEventListener("visibilitychange",function(){
            password marubadiyum kekum). Exit popup/blank illa. Login
            root-la adutha back default browser/PWA close. */
         lastChat=null;underLock="";
+        if(typeof wcHide==="function")wcHide();
         _logOff();
         _showGate("login");
         return;
       }
       if(r==="#/locked"){history.back();return} /* stale locked entry skip */
-      replace(currentRoom?"#/chat/"+encodeURIComponent(currentRoom):"#/list");
+      replace((typeof wcView!=="undefined"&&wcView==="chat"&&wcCurrent)?"#/website/"+encodeURIComponent(wcCurrent):(typeof wcView!=="undefined"&&wcView==="list")?"#/website":currentRoom?"#/chat/"+encodeURIComponent(currentRoom):"#/list");
     }finally{applying=false}
   }
   /* unlock duplicate entry: same-hash traversal-la hashchange varadhu,
@@ -6158,7 +6534,7 @@ document.addEventListener("visibilitychange",function(){
     else if(r!==stack[stack.length-1])stack.push(r);
     if(!window.__mtLocked&&closeLayer()){
       /* popup close aachu; irundha screen hash restore */
-      go(entered?(currentRoom?"#/chat/"+encodeURIComponent(currentRoom):"#/list"):(gateMode==="admin"?"#/gate/admin":gateMode==="signup"?"#/gate/signup":"#/gate"));
+      go(entered?((typeof wcView!=="undefined"&&wcView==="chat"&&wcCurrent)?"#/website/"+encodeURIComponent(wcCurrent):(typeof wcView!=="undefined"&&wcView==="list")?"#/website":currentRoom?"#/chat/"+encodeURIComponent(currentRoom):"#/list"):(gateMode==="admin"?"#/gate/admin":gateMode==="signup"?"#/gate/signup":"#/gate"));
       return;
     }
     applyRoute(r);
@@ -6225,6 +6601,9 @@ function mtOpenPendingRoom(){
       var pk=dmPeerKey(room);if(!pk)return;
       var acc=accountByKey[pk];
       openDm(acc?(acc.userName||pk):pk,acc?(acc.userId||""):"",false,pk);
+    }else if(room.indexOf("website:")===0){
+      var _wsid=room.slice(8);
+      if(isAdmin&&typeof wcGoChat==="function"){if(_wsid)wcGoChat(_wsid);else if(typeof wcGoList==="function")wcGoList()}
     }else if(room.indexOf("user:")===0){
       var key=room.slice(5);
       if(isAdmin){var a2=accountByKey[key];openRoom(a2?(a2.userName||key):key,false,key)}
@@ -6244,6 +6623,7 @@ function mtUnlockDone(){
   try{sendPresence(true)}catch(e){}
   try{refreshPresenceUI()}catch(e){}
   try{markRoomRead()}catch(e){}
+  try{if(typeof wcMaybeMarkRead==="function")wcMaybeMarkRead()}catch(e){}
   try{if(typeof callId!=="undefined"&&callId&&typeof resumeRemoteMedia==="function")resumeRemoteMedia()}catch(e){}
   try{if(window.__mtRouteLock)window.__mtRouteLock(false)}catch(e){}
   mtOpenPendingRoom();
@@ -6429,6 +6809,8 @@ window.addEventListener("beforeunload",function(){if(entered)mtCover(true)});
 /* notification tap: password first, apram andha chat */
 function mtRoomFromTag(tag){
   tag=String(tag||"");
+  if(tag.indexOf("moontalk-website-")===0)return "website:"+tag.slice(17);
+  if(tag==="moontalk-website")return "website:";
   if(tag.indexOf("moontalk-emo-")===0)return tag.slice(13);
   if(tag.indexOf("moontalk-capture-")===0)return tag.slice(17);
   if(tag.indexOf("moontalk-")===0){
@@ -6447,6 +6829,10 @@ if("serviceWorker" in navigator){
     var d=e.data||{};
     if(d.type!=="moontalk-notification")return;
     var room=mtRoomFromTag(d.tag);
+    if(!room&&d.url){try{var _u=new URL(d.url,location.href),_h=_u.hash||"";
+      if(_h.indexOf("#/website/")===0)room="website:"+decodeURIComponent(_h.slice(10));
+      else if(_h==="#/website")room="website:";
+      else{var _q=_u.searchParams.get("notifyTag");if(_q)room=mtRoomFromTag(_q)}}catch(e){}}
     if(room)mtPendingRoom=room;
     if(entered&&!mtLocked){mtCover(true);mtLockNow("notification",true)}
     mtReturnToApp();
