@@ -1197,6 +1197,37 @@ body.userListMode #newChatFab{display:grid}
 #wcSendBtn{width:46px;height:46px;border-radius:50%;border:none;flex:none;display:grid;place-items:center;color:#fff;cursor:pointer;background:linear-gradient(135deg,#f97316,#ec4899);box-shadow:0 8px 20px rgba(236,72,153,.45);padding:0}
 #wcSendBtn svg{width:22px;height:22px}
 @media(min-width:769px){#wcMsgs{padding:16px 7% 8px}#wcBar{padding-left:14px;padding-right:14px}}
+
+/* ===== v82 admin: chatting-only list, delete chat, Users full screen + new count ===== */
+.chatRow{cursor:pointer;text-align:left;font-family:inherit}
+.swipeWrap{position:relative;margin:0 12px 8px;border-radius:24px;overflow:hidden}
+#chatList .swipeWrap .chatRow,#wcList .swipeWrap .chatRow{margin:0;width:100%;position:relative;z-index:1;touch-action:pan-y;transition:transform .18s ease;will-change:transform}
+.swipeDel{position:absolute;top:0;right:0;bottom:0;width:96px;border:none;background:#e11d48;color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;border-radius:0 24px 24px 0;opacity:0;pointer-events:none;transition:opacity .12s ease}
+.swipeWrap.open .swipeDel,.swipeWrap.dragging .swipeDel{opacity:1;pointer-events:auto}
+#userList .swipeWrap{margin:0;border-radius:14px}
+#userList .swipeWrap .userRow{position:relative;z-index:1;background:#111b21;touch-action:pan-y;transition:transform .18s ease;will-change:transform}
+.swipeWrap.open .userRow{transform:translateX(-96px)}
+.swipeDel:active{background:#be123c}
+.swipeWrap.open .chatRow{transform:translateX(-96px)}
+.alNewBadge{margin-left:auto;flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#f15c6d;color:#fff;font-size:12px;font-weight:800;display:none;place-items:center}
+.alNewBadge.on{display:grid}
+#alSetBtn .alNewBadge{margin-left:auto}
+#alSetBtn .alChev{margin-left:8px}
+#userPanel{align-items:stretch;justify-content:stretch;background:#0b141a;z-index:98}
+#userCard{width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;display:flex;flex-direction:column;padding-top:calc(16px + env(safe-area-inset-top))}
+#userList{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+.userRow{align-items:center}
+.userRow .uMid{flex:1;min-width:0}
+.userRow .uMid b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.userRow .uSub{font-size:12.5px;color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.newBadge{background:#f15c6d;color:#fff;font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 7px;border-radius:999px;flex:none}
+#udHead{flex-wrap:wrap}
+#udHead .udMid{flex:1;min-width:140px}
+#udSendBtn{flex:none;border:none;border-radius:999px;padding:11px 16px;background:linear-gradient(135deg,#14b8a6,#f97316);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+#udBioLine,#udIdLine{font-size:14px;color:#aebac1;margin:2px 0;word-break:break-word}
+#udIdLine{color:#5eead4;font-weight:700}
+#wcMenu #wcDeleteBtn{color:#f15c6d}
+#userDetailPanel{z-index:99}
 </style></head><body>
 <div id="mtSplash"><div class="bg"></div><div class="bub b1"><i></i><i></i><i></i></div><div class="bub b2"><i></i><i></i><i></i></div><div class="heart"></div><div class="glow"></div><div class="txt"><h1>Moontalk</h1><p>Connecting every conversation</p><div class="bar"><i></i></div></div></div>
 <script>
@@ -1309,10 +1340,10 @@ body.userListMode #newChatFab{display:grid}
       <button class="alItem" id="alWallBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>Wallpaper</button>
       <button class="alItem" id="alProfileBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>Profile settings</button><button class="alItem" id="alChangePassBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.5 11.5 8-8M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>Change password</button>
       <button class="alItem" id="alMasterPrivacyBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3l7 2.6v5.2c0 4.6-3 8.4-7 10.2-4-1.8-7-5.6-7-10.2V5.6Z"/><path d="m9 11.6 2.2 2.2L15.4 9.6"/></svg>Master Privacy</button>
-      <button class="alItem" id="alSetBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>Settings<svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="alItem" id="alSetBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>Settings<span class="alNewBadge" id="alSetNewBadge"></span><svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="alSub2" id="alSetSub">
         <button class="alItem" id="alCreateBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M18.5 5v6M15.5 8h6"/></svg>Create user</button>
-        <button class="alItem" id="alNotifyBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Notifications</button><button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install app</button><button class="alItem" id="alUsersBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></svg>Users</button><button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
+        <button class="alItem" id="alNotifyBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Notifications</button><button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install app</button><button class="alItem" id="alUsersBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></svg>Users<span class="alNewBadge" id="alUsersNewBadge"></span></button><button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
       </div>
       <button class="alItem alDanger" id="alLogOffBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log off</button>
       <div class="alFoot" id="alFoot">Admin options only — users will not see this menu.</div>
@@ -1326,7 +1357,7 @@ body.userListMode #newChatFab{display:grid}
       <div id="wcAvatar"></div>
       <div class="wcTitleWrap"><b id="wcTitle">Website Chats</b><span id="wcSub"></span></div>
       <button id="wcMenuBtn" type="button" title="More options" style="display:none"><svg class="icn"><use href="#i-dots"/></svg></button>
-      <div id="wcMenu"><button id="wcBlockBtn" type="button"><svg class="icn"><use href="#i-ban"/></svg><span id="wcBlockLbl">Block customer</span></button></div>
+      <div id="wcMenu"><button id="wcDeleteBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg><span>Delete chat</span></button><button id="wcBlockBtn" type="button"><svg class="icn"><use href="#i-ban"/></svg><span id="wcBlockLbl">Block customer</span></button></div>
     </div>
     <div id="wcList"></div>
     <div id="wcMsgs" style="display:none"></div>
@@ -1479,7 +1510,7 @@ body.userListMode #newChatFab{display:grid}
 </div></div>
 <div id="userDetailPanel"><div id="userDetailCard">
 <h3><svg class="icn"><use href="#i-user"/></svg>User details<button id="userDetailClose" type="button" title="Close"><svg class="icn"><use href="#i-x"/></svg></button></h3>
-<div id="udHead"><div id="udAv">?</div><div><div id="udName">User</div><div id="udSub"></div></div></div>
+<div id="udHead"><div id="udAv">?</div><div class="udMid"><div id="udName">User</div><div id="udSub"></div><div id="udIdLine"></div><div id="udBioLine"></div></div><button id="udSendBtn" type="button">Send Message</button></div>
 <div class="udLbl">PASSWORD</div>
 <div class="passView"><b id="udPass">••••••</b><button id="udPassToggle" type="button">Show</button></div>
 <div class="fld"><label>Change password</label><div class="in"><input id="udNewPass" placeholder="New password" autocomplete="off"></div></div>
@@ -2202,8 +2233,54 @@ knownUsers.forEach(function(u){if(u.nameLower)accountByKey[u.nameLower]=u;var _c
 function cacheKnownUsers(){
   try{localStorage.setItem("moontalkDirectoryV1",JSON.stringify(knownUsers.map(function(u){
     return {id:u.id||"",nameLower:u.nameLower||"",userName:u.userName||"",userId:u.userId||"",
-      isAdmin:!!u.isAdmin,bio:u.bio||"",blocked:!!u.blocked,selfCreated:!!u.selfCreated};
+      isAdmin:!!u.isAdmin,bio:u.bio||"",blocked:!!u.blocked,selfCreated:!!u.selfCreated,ts:(typeof tsMs==="function"?tsMs(u.ts):0)};
   })))}catch(e){}
+}
+
+/* v82 new user notification (admin only): first v82 directory load baseline
+   seed aagum (pazhaya users count varadhu); apram create aagura user unseen
+   count Settings > Users badge-la varum. Users open panna NEW first-la
+   kaati seen mark aagum. */
+var mtSeenUsers=null,mtNewUserIds=new Set();
+function mtLoadSeenUsers(){
+  if(mtSeenUsers)return mtSeenUsers;
+  try{var raw=localStorage.getItem("moontalkAdminSeenUsersV1");
+    mtSeenUsers=raw?new Set(JSON.parse(raw)||[]):null;}catch(e){mtSeenUsers=null}
+  return mtSeenUsers;
+}
+function mtSaveSeenUsers(){
+  try{localStorage.setItem("moontalkAdminSeenUsersV1",JSON.stringify(Array.from(mtSeenUsers||[]).slice(-2000)))}catch(e){}
+}
+function mtUserSeenKey(u){return u.id||u.nameLower||""}
+function mtNoteDirectoryUsers(users){
+  if(!isAdmin)return;
+  var seen=mtLoadSeenUsers();
+  if(!seen){ /* baseline: ippo iruka ella user-um seen */
+    mtSeenUsers=new Set(users.map(mtUserSeenKey).filter(Boolean));
+    mtSaveSeenUsers();mtPaintNewUserBadge();return;
+  }
+  users.forEach(function(u){
+    var k=mtUserSeenKey(u);if(!k)return;
+    if(u.nameLower&&u.nameLower===meKey()){seen.add(k);return}
+    if(!seen.has(k))mtNewUserIds.add(k);
+  });
+  mtPaintNewUserBadge();
+}
+function mtNewUserCount(){return isAdmin?mtNewUserIds.size:0}
+function mtPaintNewUserBadge(){
+  var n=mtNewUserCount();
+  ["alUsersNewBadge","alSetNewBadge"].forEach(function(id){
+    var b=document.getElementById(id);if(!b)return;
+    b.textContent=n>99?"99+":String(n);
+    b.classList.toggle("on",!!(isAdmin&&n));
+  });
+}
+function mtMarkUsersSeen(users){
+  var seen=mtLoadSeenUsers()||new Set();mtSeenUsers=seen;
+  (users||knownUsers).forEach(function(u){var k=mtUserSeenKey(u);if(k)seen.add(k)});
+  mtSaveSeenUsers();
+  /* badge clear; NEW label indha open-la mattum irukum (mtNewUserIds) */
+  var keep=new Set(mtNewUserIds);mtNewUserIds=new Set();mtPaintNewUserBadge();mtNewUserIds=keep;
 }
 function applyDirectory(users){
   knownUsers=users;accountByKey={};accountById={};
@@ -2212,7 +2289,7 @@ function applyDirectory(users){
     var uid=normUserId(u.userId||"");if(uid)accountById[uid]=u;
     if(typeof onAccountDoc==="function")onAccountDoc(u);
   });
-  cacheKnownUsers();
+  cacheKnownUsers();mtNoteDirectoryUsers(users);
   if(entered&&!currentRoom)renderChatList();
   if(entered&&currentRoom){paintPeerUserLine();refreshPresenceUI()}
 }
@@ -2222,7 +2299,7 @@ function upsertKnownUser(m){
   if(i>=0)knownUsers[i]=m;else knownUsers.push(m);
   accountByKey[m.nameLower]=m;
   var uid=normUserId(m.userId||"");if(uid)accountById[uid]=m;
-  cacheKnownUsers();
+  cacheKnownUsers();mtNoteDirectoryUsers(knownUsers);
 }
 function removeKnownUser(id){
   var gone=knownUsers.find(function(u){return u.id===id});
@@ -2859,6 +2936,60 @@ function renderChatList(){
   if(_renderListQueued)return;_renderListQueued=true;
   queueMicrotask(function(){_renderListQueued=false;renderChatListNow()});
 }
+
+/* v82 swipe delete (admin only): row-a left swipe panna Delete link varum.
+   Icon illa. Vertical scroll hijack aagadhu (pan-y + direction check),
+   swipe mudinjadhum click open aagadhu, oru row mattum open irukum. */
+var mtOpenSwipe=null;
+function mtCloseSwipes(except){
+  document.querySelectorAll(".swipeWrap.open").forEach(function(w){
+    if(w!==except){w.classList.remove("open");var r=w.querySelector(".chatRow,.userRow");if(r)r.style.transform="";w.classList.remove("dragging")}
+  });
+  if(mtOpenSwipe&&mtOpenSwipe!==except)mtOpenSwipe=null;
+}
+function mtSwipeDelete(row,label,onDelete){
+  var wrap=document.createElement("div");wrap.className="swipeWrap";
+  var del=document.createElement("button");del.type="button";del.className="swipeDel";
+  del.textContent="Delete";del.setAttribute("aria-label",label);
+  del.onclick=function(ev){ev.stopPropagation();mtCloseSwipes();onDelete()};
+  wrap.appendChild(del);wrap.appendChild(row);
+  var sx=0,sy=0,base=0,drag=false,moved=false,suppress=false,pid=null;
+  row.addEventListener("pointerdown",function(ev){
+    sx=ev.clientX;sy=ev.clientY;pid=ev.pointerId;moved=false;drag=false;
+    base=wrap.classList.contains("open")?-96:0;
+    if(!wrap.classList.contains("open"))mtCloseSwipes(wrap);
+  });
+  row.addEventListener("pointermove",function(ev){
+    if(pid===null||ev.pointerId!==pid)return;
+    var dx=ev.clientX-sx,dy=ev.clientY-sy;
+    if(!drag){
+      if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+      if(Math.abs(dy)>=Math.abs(dx)){pid=null;return} /* vertical scroll */
+      drag=true;moved=true;row.style.transition="none";wrap.classList.add("dragging");
+      try{row.setPointerCapture(pid)}catch(e){}
+    }
+    var x=Math.max(-96,Math.min(0,base+dx));
+    row.style.transform="translateX("+x+"px)";
+  });
+  function end(ev){
+    if(pid===null||ev.pointerId!==pid)return;
+    pid=null;row.style.transition="";wrap.classList.remove("dragging");
+    if(drag){
+      var dx=ev.clientX-sx,open=(base+dx)<-40;
+      wrap.classList.toggle("open",open);row.style.transform="";
+      mtOpenSwipe=open?wrap:null;suppress=true;
+      setTimeout(function(){suppress=false},350);
+    }
+    drag=false;
+  }
+  row.addEventListener("pointerup",end);
+  row.addEventListener("pointercancel",end);
+  row.addEventListener("click",function(ev){
+    if(suppress||moved){ev.stopImmediatePropagation();ev.preventDefault();moved=false;return}
+    if(wrap.classList.contains("open")){ev.stopImmediatePropagation();ev.preventDefault();mtCloseSwipes()}
+  },true);
+  return wrap;
+}
 function renderChatListNow(){
   if(currentRoom)return;
   if(!isAdmin){renderUserChatList();return}
@@ -2878,6 +3009,9 @@ function renderChatListNow(){
     }
   });
   list.forEach(function(u){u.last=lastMsgFor("user:"+u.nameLower)});
+  /* v82: chat list-la chatting pannavanga mattum. New user direct-a inga
+     varama Settings > Users notification-la varuvaanga. */
+  list=list.filter(function(u){return !!u.last});
   list.sort(function(a,b){
     var ta=a.last?tsMs(a.last.ts):0,tb=b.last?tsMs(b.last.ts):0;
     if(tb!==ta)return tb-ta;
@@ -2893,7 +3027,7 @@ function renderChatListNow(){
   });
   if(!list.length){
     var d=document.createElement("div");d.id="chatListEmpty";
-    d.textContent="No users yet. Open Settings → Users to create one — each user gets their own private chat here.";
+    d.textContent="No chats yet. New users will appear in Settings → Users — tap Send Message there to start a chat.";
     rows.appendChild(d);return;
   }
   if(!visible.length){
@@ -2902,7 +3036,7 @@ function renderChatListNow(){
     rows.appendChild(d2);return;
   }
   visible.forEach(function(u){
-    var row=document.createElement("button");row.type="button";row.className="chatRow";
+    var row=document.createElement("div");row.className="chatRow";row.setAttribute("role","button");
     var av=document.createElement("div");av.className="cav";
     var pr=prefsByName[u.nameLower];
     av.innerHTML=dpHtml(pr?pr.dp:"",u.name)+(u.isAdmin?adminBadge():"")+'<span class="odot"></span>';
@@ -2917,7 +3051,7 @@ function renderChatListNow(){
     row.appendChild(av);row.appendChild(mid);row.appendChild(tm);
     if(u.unread){var ub=document.createElement("span");ub.className="alUnread";ub.textContent=u.unread>99?"99+":u.unread;row.appendChild(ub)}
     row.onclick=function(){openRoom(u.name,false,u.nameLower)};
-    rows.appendChild(row);
+    rows.appendChild(mtSwipeDelete(row,"Delete chat with "+u.name,(function(uu){return function(){mtDeleteAdminChat(uu)}})(u)));
   });
 }
 $("backBtn").onclick=function(){showChatList()};
@@ -3810,6 +3944,34 @@ $("wallInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if
   img.onerror=function(){URL.revokeObjectURL(url);toast("Could not load that photo")};
   img.src=url};
 
+async function mtClearRoomEverywhere(_room){
+  await ensureDb();
+  var _clearAt=Date.now();
+  await FB.setDoc(FB.doc(msgsCol,mtClearStateId(_room)),
+    {kind:"chat-clear",room:_room,clearAt:_clearAt,name:myName,fromAdmin:true,senderKey:meKey(),ts:FB.serverTimestamp()});
+  var marker=await postDoc({kind:"chat-clear",clearAt:_clearAt,room:_room});
+  applyClear(marker.id,{room:_room,clearAt:_clearAt});
+  try{
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("room","==",_room))),docs=snap.docs.filter(function(d){return d.id!==marker.id&&d.id!==mtClearStateId(_room)&&d.data().kind!=="room-wallpaper"});
+    for(var i=0;i<docs.length;i+=400){
+      var batch=FB.writeBatch(db);
+      docs.slice(i,i+400).forEach(function(d){batch.delete(d.ref)});
+      await batch.commit();
+    }
+  }catch(delErr){/* marker already cleared the chat on every phone */}
+}
+/* v82 admin chat list delete: confirm -> rendu side-um clear + list-la irundhu
+   pogum. User account delete aagadhu; pudhu msg vandha thirumba varum. */
+async function mtDeleteAdminChat(u){
+  if(!isAdmin||!u)return;
+  if(!confirm("Clear chats and Delete chat with "+(u.name||"this user")+"?\n\nMessages will be cleared for both sides and this chat will be removed from your chat list. The user account will not be deleted."))return;
+  toast("Deleting chat…");
+  try{
+    await mtClearRoomEverywhere("user:"+u.nameLower);
+    toast("Chat deleted");
+    if(entered&&!currentRoom)renderChatList();
+  }catch(e){toast("Delete failed — check your internet connection and try again.")}
+}
 $("clearChatBtn").onclick=async function(){
   $("adminMenu").classList.remove("show");
   if(!isAdmin)return;
@@ -3817,20 +3979,7 @@ $("clearChatBtn").onclick=async function(){
   if(!confirm("This will clear this chat for everyone in it. Continue?"))return;
   var btn=$("clearChatBtn");btn.disabled=true;toast("Clearing chat…");
   try{
-    await ensureDb();
-    var _clearAt=Date.now(),_room=currentRoom;
-    await FB.setDoc(FB.doc(msgsCol,mtClearStateId(_room)),
-      {kind:"chat-clear",room:_room,clearAt:_clearAt,name:myName,fromAdmin:true,senderKey:meKey(),ts:FB.serverTimestamp()});
-    var marker=await postDoc({kind:"chat-clear",clearAt:_clearAt});
-    applyClear(marker.id,{room:_room,clearAt:_clearAt});
-    try{
-      var snap=await FB.getDocs(FB.query(msgsCol,FB.where("room","==",currentRoom))),docs=snap.docs.filter(function(d){return d.id!==marker.id&&d.id!==mtClearStateId(_room)&&d.data().kind!=="room-wallpaper"});
-      for(var i=0;i<docs.length;i+=400){
-        var batch=FB.writeBatch(db);
-        docs.slice(i,i+400).forEach(function(d){batch.delete(d.ref)});
-        await batch.commit();
-      }
-    }catch(delErr){/* marker already cleared the chat on every phone */}
+    await mtClearRoomEverywhere(currentRoom);
     toast("Chat cleared");
   }catch(e){toast("Clear failed — check your internet connection and try again.")}
   btn.disabled=false;
@@ -3840,27 +3989,40 @@ async function loadUserList(){
   var list=$("userList");list.innerHTML='<div id="userEmpty">Loading…</div>';
   try{
     var users=await fetchUsers();
-    users.sort(function(a,b){return (a.userName||"").localeCompare(b.userName||"")});
+    mtNoteDirectoryUsers(users);
+    users.sort(function(a,b){
+      var na=mtNewUserIds.has(mtUserSeenKey(a))?1:0,nb=mtNewUserIds.has(mtUserSeenKey(b))?1:0;
+      if(nb!==na)return nb-na; /* new user first */
+      var ta=tsMs(a.ts),tb=tsMs(b.ts);
+      if(tb!==ta)return tb-ta; /* apram newest first */
+      return (a.userName||"").localeCompare(b.userName||"");
+    });
     if(!users.length){list.innerHTML='<div id="userEmpty">No users yet</div>';return}
     list.innerHTML="";
     users.forEach(function(u){
       var row=document.createElement("div");row.className="userRow";row.title="View user";
       row.onclick=function(){if(isAdmin)openUserDetail(u)};
-      var av=document.createElement("div");av.className="uav";av.textContent=(u.userName||"?").trim().charAt(0).toUpperCase();
+      var av=document.createElement("div");av.className="uav";
+      var _pr=prefsByName[u.nameLower];av.innerHTML=dpHtml(_pr?_pr.dp:"",u.userName||"?");
+      var mid=document.createElement("div");mid.className="uMid";
       var b=document.createElement("b");b.textContent=u.userName||"";
-      row.appendChild(av);row.appendChild(b);
+      var sub=document.createElement("div");sub.className="uSub";
+      var _uid=normUserId(u.userId||"");
+      sub.textContent=[_uid?("@"+_uid):"",u.bio||""].filter(Boolean).join(" · ")||"Tap to view details";
+      mid.appendChild(b);mid.appendChild(sub);
+      row.appendChild(av);row.appendChild(mid);
+      if(mtNewUserIds.has(mtUserSeenKey(u))){var nb=document.createElement("span");nb.className="newBadge";nb.textContent="NEW";row.appendChild(nb)}
       if(u.isAdmin){var badge=document.createElement("span");badge.className="adminBadge";badge.textContent="ADMIN";row.appendChild(badge)}
       if(u.selfCreated){var sb=document.createElement("span");sb.className="selfBadge";sb.textContent="SELF";row.appendChild(sb)}
       if(u.blocked){var bb=document.createElement("span");bb.className="blockedBadge";bb.textContent="BLOCKED";row.appendChild(bb)}
-      var del=document.createElement("button");del.type="button";del.className="delUser";del.title="Delete user";
-      del.innerHTML=icon("trash");
-      del.onclick=async function(ev){ev.stopPropagation();if(!isAdmin)return;
-        if(!confirm("Delete user "+(u.userName||"User")+"? They will no longer be able to log in."))return;
-        try{await ensureDb();await FB.deleteDoc(FB.doc(msgsCol,u.id));toast("User deleted");loadUserList();loadChatList()}
+      list.appendChild(mtSwipeDelete(row,"Delete user "+(u.userName||"User"),(function(uu){return async function(){
+        if(!isAdmin)return;
+        if(!confirm("Delete user "+(uu.userName||"User")+"?\n\nThey will no longer be able to log in."))return;
+        try{await ensureDb();await FB.deleteDoc(FB.doc(msgsCol,uu.id));toast("User deleted");loadUserList();loadChatList()}
         catch(e){toast("Delete failed — check your internet connection and try again.")}
-      };
-      row.appendChild(del);list.appendChild(row);
+      }})(u)));
     });
+    mtMarkUsersSeen(users);
   }catch(e){list.innerHTML='<div id="userEmpty">Could not load users. Check your internet connection.</div>'}
 }
 function openUserPanel(showForm){
@@ -3879,7 +4041,7 @@ $("createUserMenuBtn").onclick=function(){
   $("adminMenu").classList.remove("show");
   openUserPanel(true);
 };
-$("userPanelClose").onclick=function(){$("userPanel").classList.remove("show")};
+$("userPanelClose").onclick=function(){$("userPanel").classList.remove("show");mtNewUserIds=new Set();mtPaintNewUserBadge()};
 $("userPanel").addEventListener("click",function(e){if(e.target===$("userPanel"))$("userPanel").classList.remove("show")});
 $("createUserBtn").onclick=async function(){
   if(!isAdmin)return;
@@ -5689,7 +5851,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=81").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=82").then(function(reg){if(reg.update)reg.update()}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -5931,6 +6093,10 @@ function openUserDetail(u){
   if(u.selfCreated)bits.push("Self-created");
   if(u.blocked)bits.push("Blocked");
   $("udSub").textContent=bits.join(" · ");
+  var _uid2=normUserId(u.userId||"");
+  $("udIdLine").textContent=_uid2?("@"+_uid2):"No User ID set";
+  $("udBioLine").textContent=u.bio||"No bio";
+  $("udSendBtn").style.display=(u.nameLower&&u.nameLower!==meKey())?"":"none";
   paintDetailPass();
   $("udNewPass").value="";
   var bb=$("udBlockBtn");
@@ -5946,6 +6112,15 @@ function paintDetailPass(){
   $("udPassToggle").style.display=plain?"block":"none";
   $("udPassToggle").textContent=detailPassShown?"Hide":"Show";
 }
+$("udSendBtn").onclick=function(){
+  if(!isAdmin||!detailUser)return;
+  var u=detailUser;
+  $("userDetailPanel").classList.remove("show");
+  $("userPanel").classList.remove("show");
+  mtNewUserIds=new Set();mtPaintNewUserBadge();
+  closeAlDrawer();
+  openRoom(u.userName||u.nameLower,false,u.nameLower);
+};
 $("udPassToggle").onclick=function(){
   if(!isAdmin)return;
   detailPassShown=!detailPassShown;paintDetailPass();
@@ -6434,7 +6609,7 @@ function wcRenderList(){
   }
   sessions.forEach(function(it){
     var s=it.s,name=s.name||"Website customer",unread=Math.max(0,+s.unreadAdmin||0);
-    var row=document.createElement("button");row.type="button";row.className="chatRow";
+    var row=document.createElement("div");row.className="chatRow";row.setAttribute("role","button");
     var av=document.createElement("div");av.className="cav";av.innerHTML=dpHtml("",name);
     var mid=document.createElement("div");mid.className="cmid";
     var nm=document.createElement("div");nm.className="cname";
@@ -6447,7 +6622,7 @@ function wcRenderList(){
     row.appendChild(av);row.appendChild(mid);row.appendChild(tm);
     if(unread){var ub=document.createElement("span");ub.className="alUnread";ub.textContent=unread>99?"99+":unread;row.appendChild(ub)}
     row.onclick=(function(sid){return function(){wcGoChat(sid)}})(it.sid);
-    box.appendChild(row);
+    box.appendChild(mtSwipeDelete(row,"Delete website chat with "+name,(function(sid,nm){return function(){wcDeleteChat(sid,nm)}})(it.sid,name)));
   });
 }
 function wcOpenChat(sid){
@@ -6574,7 +6749,36 @@ $("wcMenuBtn").onclick=function(e){e.stopPropagation();$("wcMenu").classList.tog
 document.addEventListener("click",function(e){
   var mn=$("wcMenu");if(mn&&mn.classList.contains("show")&&!mn.contains(e.target))mn.classList.remove("show");
 });
+/* v82 website chat delete (admin only): confirm -> session + ella msg-um
+   delete. Customer thirumba msg anupuna pudhu chat-a varum. */
+async function wcDeleteChat(sid,name){
+  if(!isAdmin||!sid)return;
+  if(!confirm("Clear chats and Delete website chat with "+(name||"this customer")+"?\n\nThis chat and its messages will be deleted."))return;
+  $("wcMenu").classList.remove("show");
+  toast("Deleting chat…");
+  try{
+    await ensureDb();
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("sessionId","==",sid)));
+    var docs=snap.docs.filter(function(d){var m=d.data();return m&&(m.type==="website-msg"||m.type==="website-chat")});
+    for(var i=0;i<docs.length;i+=400){
+      var batch=FB.writeBatch(db);
+      docs.slice(i,i+400).forEach(function(d){batch.delete(d.ref)});
+      await batch.commit();
+    }
+    try{await FB.deleteDoc(FB.doc(msgsCol,wcDocId(sid)))}catch(e){}
+    wcSessions.delete(sid);wcMsgs.delete(sid);
+    toast("Chat deleted");
+    if(wcView==="chat"&&wcCurrent===sid){wcCurrent="";location.hash="#/website";wcShowList()}
+    else if(wcView==="list")wcRenderList();
+    else if(entered&&!currentRoom)renderChatList();
+  }catch(e){toast("Delete failed — check your internet connection and try again.")}
+}
 $("wcBlockBtn").onclick=wcToggleBlock;
+$("wcDeleteBtn").onclick=function(){
+  if(!isAdmin||wcView!=="chat"||!wcCurrent)return;
+  var s=wcSessions.get(wcCurrent)||{};
+  wcDeleteChat(wcCurrent,s.name||"Website customer");
+};
 $("wcSendBtn").onclick=wcSend;
 $("wcText").addEventListener("keydown",function(e){
   if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();wcSend()}
