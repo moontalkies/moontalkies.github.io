@@ -44,7 +44,7 @@ header .ic{font-size:19px;padding:6px}
 #msgs{flex:1;overflow-y:auto;padding:12px 10px 6px;background-color:#ece5dd;background-image:radial-gradient(rgba(0,0,0,.045) 1px,transparent 1.4px);background-size:22px 22px;display:flex;flex-direction:column}
 .day{align-self:center;background:#fff;color:#54656f;font-size:12px;font-weight:600;padding:5px 12px;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.13);margin:4px 0 10px}
 .enc{align-self:center;background:#fdf3c6;color:#5b4b08;font-size:11.5px;padding:7px 12px;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.13);margin-bottom:12px;text-align:center;max-width:92%}
-.row{display:flex;gap:6px;max-width:88%;margin-top:9px;align-items:flex-start}
+.row{display:flex;gap:6px;max-width:88%;margin-top:9px;align-items:flex-start;content-visibility:auto;contain-intrinsic-block-size:auto 64px}
 .row.me{align-self:flex-end;flex-direction:row-reverse}
 .row.other{align-self:flex-start}
 .av{width:30px;height:30px;border-radius:50%;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none;overflow:hidden}
@@ -1859,8 +1859,9 @@ function mtPinBottom(room){
   if(mtPinWatch)clearInterval(mtPinWatch);
   mtPinWatch=setInterval(function(){
     if(!mtPinned()){clearInterval(mtPinWatch);mtPinWatch=null;return}
+    if(document.hidden)return; /* v97: background-la forced-layout venda */
     if(!mtAtBottom())mtScrollBottomNow();
-  },200);
+  },1000); /* v97: 200ms watchdog forced-layout thrash; MutationObserver growth-a handle pannum */
   scrollDown();
   [60,180,400,800,1500,2500,4000,7000].forEach(function(t){
     setTimeout(function(){if(mtPinned())mtScrollBottomNow()},t);
@@ -2714,7 +2715,7 @@ function startPresence(){
   stopPresenceTimers();
   sendPresence(true);
   presenceTimer=setInterval(function(){if(entered&&!window.__mtLocked)sendPresence(true)},20000);
-  presenceUiTimer=setInterval(function(){if(entered)refreshPresenceUI()},15000);
+  presenceUiTimer=setInterval(function(){if(entered&&!document.hidden)refreshPresenceUI()},15000);
 }
 function stopPresenceTimers(){
   if(presenceTimer)clearInterval(presenceTimer);
@@ -2889,7 +2890,9 @@ function mtLoadCachedRoom(room){
     return n;
   }catch(e){return 0}
 }
+var _mtRenderGen=0;
 function renderRoomMessages(){
+  var _gen=++_mtRenderGen,_room=currentRoom; /* v97: room switch-na stale chunk render cancel */
   var _box=$("msgs"),_wasNear=nearBottom(),_prevTop=_box?_box.scrollTop:0;
   var _freshEntry=mtPinRoom!==currentRoom; /* list-la irundhu pudhu entry */
   document.querySelectorAll("#msgs .row,#msgs .sys").forEach(function(el){el.remove()});
@@ -2898,14 +2901,32 @@ function renderRoomMessages(){
   allMsgs.forEach(function(m,id){if(m.type!=="website-chat"&&m.type!=="website-msg"&&m.room===currentRoom&&!mtIsClearedMsg(m)&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||m.kind==="file"||m.kind==="emotion"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
   items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
   items=items.slice(-120); /* v76: latest 120 mattum render — full history render dhaan late paint root */
-  items.forEach(function(it){if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])});
-  mtCacheRoom(currentRoom);
   var em=$("emptyMsg");
-  if(!items.length){if(!em){em=document.createElement("div");em.id="emptyMsg";$("msgs").appendChild(em)}em.textContent="No messages yet — say hello!"}
-  else if(em)em.remove();
-  if(_freshEntry||mtPinned())mtPinBottom(currentRoom);
-  else if(_wasNear)scrollDown();
-  else if(_box)_box.scrollTop=_prevTop; /* pazhaya msg padikumbodhu bulk re-render yank pannaadhu */
+  if(items.length&&em)em.remove();
+  var _done=function(){
+    if(_gen!==_mtRenderGen||_room!==currentRoom)return;
+    mtCacheRoom(_room);
+    var em2=$("emptyMsg");
+    if(!items.length){if(!em2){em2=document.createElement("div");em2.id="emptyMsg";$("msgs").appendChild(em2)}em2.textContent="No messages yet — say hello!"}
+    else if(em2)em2.remove();
+    if(_freshEntry||mtPinned())mtPinBottom(_room);
+    else if(_wasNear)scrollDown();
+    else if(_box)_box.scrollTop=_prevTop; /* pazhaya msg padikumbodhu bulk re-render yank pannaadhu */
+  };
+  /* v97 chunked render: 40/rAF, order same. First batch sync (instant paint),
+     per-msg scroll/cache bulk flag-la skip, kadaisila _done oru vaati pannum. */
+  if(_freshEntry||mtPinned())mtPinBottom(_room); /* chunk growth MutationObserver pin-la bottom-ke pogum */
+  var _i=0;
+  var _batch=function(){
+    if(_gen!==_mtRenderGen||_room!==currentRoom)return;
+    var _end=Math.min(_i+40,items.length);
+    window.__mtBulkRender=true;
+    try{for(;_i<_end;_i++){var it=items[_i];if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])}}
+    finally{window.__mtBulkRender=false}
+    if(_i<items.length){requestAnimationFrame(_batch);return}
+    _done();
+  };
+  _batch();
 }
 function tsMs(ts){if(!ts)return 0;if(ts.toDate)return ts.toDate().getTime();if(ts.seconds)return ts.seconds*1000;return new Date(ts).getTime()||0}
 function lastMsgFor(room){
@@ -4029,8 +4050,8 @@ function renderMessage(id,m){
   if(_mst&&_mst.url){var _mslot=row.querySelector("[data-media]");if(_mslot&&_mslot.querySelector(".waiting"))fillMedia(_mslot,_mst)}
   var _mc=$("msgs");
   if(_mc&&_mc.childElementCount>170){var _rows=_mc.querySelectorAll(".row");for(var _ri=0;_ri<_rows.length-140;_ri++){var _mid=_rows[_ri].dataset.mid;if(typeof mtPending!=="undefined"&&mtPending.has(_mid))continue;rendered.delete(_mid);_rows[_ri].remove()}}
-  if(stick||mine||mtPinned())scrollDown();
-  if(m.room&&typeof mtCacheRoom==="function")mtCacheRoom(m.room);
+  if(!window.__mtBulkRender&&(stick||mine||mtPinned()))scrollDown(); /* v97 bulk render: kadaisila oru pin/cache podhum */
+  if(!window.__mtBulkRender&&m.room&&typeof mtCacheRoom==="function")mtCacheRoom(m.room);
 }
 function sysMsg(t,icn){var d=document.createElement("div");d.className="sys";d.innerHTML=icon(icn||"video")+"<span></span>";d.lastChild.textContent=t;$("msgs").appendChild(d);scrollDown()}
 var listening=false,seenInvites=new Set();
@@ -4085,9 +4106,12 @@ async function startListening(){
   try{await ensureDb()}catch(e){listening=false;var em=$("emptyMsg");if(em)em.textContent="Could not connect. Check your internet connection and refresh.";return}
   startDirectoryListening();
   var q=FB.query(msgsCol,FB.orderBy("ts"),FB.limitToLast(600));
-  setTimeout(function(){FB.onSnapshot(q,function(snap){
+  var _mtSnapBusy=false,_mtSnapQueue=[];
+  setTimeout(function(){FB.onSnapshot(q,function _mtMainSnap(snap){
+    if(_mtSnapBusy){_mtSnapQueue.push(snap);return} /* v97 slice nadakkumbodhu next snapshot queue — order maaradhu */
+    _mtSnapBusy=true;
     var _bulkRoom=false,_changes=snap.docChanges(),_bulk=_changes.length>25;
-    _changes.forEach(function(ch){
+    var _processOne=function(ch){
       var _wd=ch.doc.data();if(_wd&&(_wd.type==="website-chat"||_wd.type==="website-msg"))return; /* v75 website docs: admin Website Chats mattum, normal flow-la varadhu */
       if(ch.type==="removed"){var _rd=ch.doc.data();if(_rd&&_rd.kind==="user-account")removeKnownUser(ch.doc.id);allMsgs.delete(ch.doc.id);removeRow(ch.doc.id);return}
       if(ch.type==="modified"){
@@ -4172,12 +4196,33 @@ async function startListening(){
         /* receiver active-a adhe chat paathutu irundha mattum read; illana single tick */
         if(isReceiverOf(m)&&m.room===currentRoom)markRoomRead();
       }
-    });
-    if(_bulkRoom&&currentRoom)renderRoomMessages();
-    if(_bulk){try{refreshPresenceUI()}catch(e){}}
-    var empty=$("emptyMsg");
-    if(empty&&!rendered.size&&currentRoom)empty.textContent="No messages yet — say hello!";
-    if(entered&&!currentRoom)renderChatList();
+    };
+    var _finishSnap=function(){
+      try{
+        if(_bulkRoom&&currentRoom)renderRoomMessages();
+        if(_bulk){try{refreshPresenceUI()}catch(e){}}
+        var empty=$("emptyMsg");
+        if(empty&&!rendered.size&&currentRoom)empty.textContent="No messages yet — say hello!";
+        if(entered&&!currentRoom)renderChatList();
+      }finally{ /* error vandhalum queue stuck aagadhu */
+        _mtSnapBusy=false;
+        if(_mtSnapQueue.length){var _nextSnap=_mtSnapQueue.shift();setTimeout(function(){_mtMainSnap(_nextSnap)},0)}
+      }
+    };
+    /* v97: bulk snapshot (>40) 40/macrotask slice — typing/tap block aagadhu.
+       Chinna snapshot pazhaya madhri sync. Oru doc error slice-a niruthadhu. */
+    if(_changes.length>40){
+      var _ci=0;
+      var _slice=function(){
+        var _end=Math.min(_ci+40,_changes.length);
+        for(;_ci<_end;_ci++){try{_processOne(_changes[_ci])}catch(e){}}
+        if(_ci<_changes.length)setTimeout(_slice,0);else _finishSnap();
+      };
+      _slice();
+    }else{
+      _changes.forEach(function(ch){try{_processOne(ch)}catch(e){}});
+      _finishSnap();
+    }
   },function(){
     var empty=$("emptyMsg");if(empty)empty.textContent="Could not connect. Check your internet connection and try again.";
   });},1500); /* v79 main snapshot defer: cache/fast-lane first paint */
@@ -6507,7 +6552,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=96").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=97").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
