@@ -1257,11 +1257,12 @@ body.userListMode #newChatFab{display:grid}
 #udAv img{width:100%;height:100%;object-fit:cover;display:block}
 .userRow .uav{overflow:hidden}
 
-/* v100 WhatsApp slide: chat right-la irundhu smooth slide, list pinnadi parallax */
+/* v104 slide flicker fix: main page filter repaint + list scroll jump + wallpaper slide aagama gaps flicker. Opacity dim, scroll preserve, mtWall-um slide, parts pre-position. */
 #app{overflow:hidden}
 .mtSlidePart{position:relative!important;z-index:2;will-change:transform;backface-visibility:hidden}
 #msgs.mtSlidePart,#wcMsgs.mtSlidePart,#wcScreen.mtSlidePart{box-shadow:-14px 0 28px rgba(0,0,0,.38)}
-.mtBehind{position:absolute!important;inset:0;z-index:0!important;pointer-events:none!important;overflow:hidden;will-change:transform,filter}
+.mtBehind{position:absolute!important;inset:0;z-index:0!important;pointer-events:none!important;overflow:hidden;will-change:transform}
+#mtWall.mtSlidePart{position:fixed!important;z-index:1}
 @media (prefers-reduced-motion:reduce){.mtSlidePart,.mtBehind{will-change:auto}}
 
 /* v101 bubble responsive + admin badge cut fix (ella width-um):
@@ -6693,7 +6694,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=103").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=104").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -7771,7 +7772,7 @@ function _mtSlideReduced(){try{return matchMedia("(prefers-reduced-motion: reduc
 function _mtSlideCleanup(behindDisplay){
   clearTimeout(_mtSlideTimer);
   _mtSlideAnims.forEach(function(a){try{a.cancel()}catch(e){}});_mtSlideAnims=[];
-  document.querySelectorAll(".mtSlidePart").forEach(function(el){el.classList.remove("mtSlidePart")});
+  document.querySelectorAll(".mtSlidePart").forEach(function(el){el.classList.remove("mtSlidePart");el.style.transform=""});
   if(_mtSlideBehind){_mtSlideBehind.classList.remove("mtBehind");
     if(behindDisplay!==undefined)_mtSlideBehind.style.display=behindDisplay;
     _mtSlideBehind=null}
@@ -7786,12 +7787,14 @@ function _mtSlideRun(parts,behind,dir,done){
   window.__mtSliding=true;
   if(behind){
     _mtSlideBehind=behind;
+    var _bst=(behind.id&&_mtBehindScroll[behind.id]!=null)?_mtBehindScroll[behind.id]:behind.scrollTop;
     behind.style.display="block";behind.classList.add("mtBehind");
+    if(behind.scrollTop!==_bst)behind.scrollTop=_bst;
     _mtSlideAnims.push(behind.animate(
-      dir>0?[{transform:"translate3d(0,0,0)",filter:"brightness(1)"},
-              {transform:"translate3d(-14%,0,0)",filter:"brightness(.68)"}]
-           :[{transform:"translate3d(-14%,0,0)",filter:"brightness(.68)"},
-              {transform:"translate3d(0,0,0)",filter:"brightness(1)"}],
+      dir>0?[{transform:"translate3d(0,0,0)",opacity:"1"},
+              {transform:"translate3d(-14%,0,0)",opacity:".72"}]
+           :[{transform:"translate3d(-14%,0,0)",opacity:".72"},
+              {transform:"translate3d(0,0,0)",opacity:"1"}],
       {duration:300,easing:"cubic-bezier(.32,.72,.24,1)",fill:"both"}));
   }
   parts.forEach(function(el){
@@ -7807,7 +7810,8 @@ function _mtSlideRun(parts,behind,dir,done){
     _mtSlideCleanup(dir>0?"none":undefined);
   },315);
 }
-function _mtChatParts(){return [document.querySelector("#app > header"),$("chatSearchBar"),$("msgs"),$("bar")]}
+function _mtChatParts(){return [document.getElementById("mtWall"),document.querySelector("#app > header"),$("chatSearchBar"),$("msgs"),$("bar")]}
+var _mtBehindScroll={};function _mtPreSlide(parts,behind){if(behind&&behind.id)_mtBehindScroll[behind.id]=behind.scrollTop;parts.forEach(function(el){if(el){el.classList.add("mtSlidePart");el.style.transform="translate3d(102%,0,0)"}})}
 function _mtSlideChatIn(){_mtSlideRun(_mtChatParts(),$("chatList"),1,null)}
 window.__mtSlideChatOut=function(done){
   if(!currentRoom){done();return}
@@ -7822,15 +7826,17 @@ window.__mtSlideWcChatOut=function(done){
    Already andha chat-la irundha (re-render/notification same room) slide illa. */
 (function(){
   var _or=openRoom;
-  openRoom=function(a,b,c){var same=!!currentRoom;_or(a,b,c);if(!same&&currentRoom)_mtSlideChatIn()};
+  openRoom=function(a,b,c){var same=!!currentRoom;if(!same)_mtPreSlide(_mtChatParts(),$("chatList"));_or(a,b,c);if(!same&&currentRoom)_mtSlideChatIn();else if(!currentRoom)_mtSlideCleanup(undefined)};
   var _od=openDm;
-  openDm=function(a,b,c,d){var same=!!currentRoom;_od(a,b,c,d);if(!same&&currentRoom)_mtSlideChatIn()};
+  openDm=function(a,b,c,d){var same=!!currentRoom;if(!same)_mtPreSlide(_mtChatParts(),$("chatList"));_od(a,b,c,d);if(!same&&currentRoom)_mtSlideChatIn();else if(!currentRoom)_mtSlideCleanup(undefined)};
   var _wc=wcOpenChat;
   wcOpenChat=function(sid){var same=(typeof wcView!=="undefined"&&wcView==="chat"&&wcCurrent===sid);
     var fromList=(typeof wcView!=="undefined"&&wcView==="list");
+    if(!same)_mtPreSlide(_mtWcParts(),$("wcList"));
     _wc(sid);
     if(!same&&typeof wcView!=="undefined"&&wcView==="chat")
-      _mtSlideRun(_mtWcParts(),fromList?$("wcList"):null,1,null)};
+      _mtSlideRun(_mtWcParts(),fromList?$("wcList"):null,1,null);
+    else if(!same)_mtSlideCleanup(undefined)};
   var _wl=wcShowList;
   wcShowList=function(){var was=(typeof wcView!=="undefined"&&wcView==="chat");
     var scr=$("wcScreen"),wasHidden=!scr||scr.style.display==="none";
