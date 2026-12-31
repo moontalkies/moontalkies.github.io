@@ -2784,7 +2784,7 @@ function setChatChrome(inRoom){
   document.body.classList.toggle("userListMode",!!(!inRoom&&!isAdmin));
   if(inRoom)closeAlDrawer();
   $("chatList").style.display=inRoom?"none":"block";
-  $("msgs").style.display=inRoom?"flex":"none";
+  $("msgs").style.display=inRoom?"flex":"none";if(!inRoom)$("msgs").style.visibility="";
   $("bar").style.display=inRoom?"flex":"none";
   if(!inRoom){$("panel").style.display="none";var _pv47=$("profileView");if(_pv47)_pv47.classList.remove("show")}
   $("callBtn").style.display=inRoom?"flex":"none";
@@ -2890,35 +2890,46 @@ function mtLoadCachedRoom(room){
     return n;
   }catch(e){return 0}
 }
-var _mtRenderGen=0;
+var _mtRenderGen=0,_mtFrag=null; /* v98: off-DOM build, atomic swap — flicker illa */
+function mtAppendRow(el){if(_mtFrag&&window.__mtBulkRender)_mtFrag.appendChild(el);else{if(_mtFrag)el.dataset.mtLive="1";$("msgs").appendChild(el)}} /* build naduvula varra live msg swap-la miss aagadhu */
 function renderRoomMessages(){
   var _gen=++_mtRenderGen,_room=currentRoom; /* v97: room switch-na stale chunk render cancel */
   var _box=$("msgs"),_wasNear=nearBottom(),_prevTop=_box?_box.scrollTop:0;
   var _freshEntry=mtPinRoom!==currentRoom; /* list-la irundhu pudhu entry */
-  document.querySelectorAll("#msgs .row,#msgs .sys").forEach(function(el){el.remove()});
+  /* v98 flicker fix: pazhaya rows-a upfront clear panna blank flash varum,
+     chunk append visible-a growth/jump kaatum. Ipa ellaam off-DOM fragment-la
+     build aagi kadaisila ore paint-la swap aagum. Fresh entry-na swap varaikum
+     msgs hidden (pazhaya chat flash-um illa), re-render-na pazhadhu apdiye theriyum. */
+  if(_freshEntry&&_box)_box.style.visibility="hidden";
   rendered.clear();msgMeta.clear();
   var items=[];
   allMsgs.forEach(function(m,id){if(m.type!=="website-chat"&&m.type!=="website-msg"&&m.room===currentRoom&&!mtIsClearedMsg(m)&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||m.kind==="file"||m.kind==="emotion"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
   items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
   items=items.slice(-120); /* v76: latest 120 mattum render — full history render dhaan late paint root */
   var em=$("emptyMsg");
-  if(items.length&&em)em.remove();
   var _done=function(){
-    if(_gen!==_mtRenderGen||_room!==currentRoom)return;
+    if(_gen!==_mtRenderGen||_room!==currentRoom){if(_mtFrag===_myFrag)_mtFrag=null;return}
+    /* atomic swap: pazhaya rows remove + pudhu fragment append + scroll + reveal
+       ellaame ore synchronous frame — naduvula paint-e illa, flicker illa */
+    var _frag=_myFrag;if(_mtFrag===_myFrag)_mtFrag=null;
+    var _keep=[];document.querySelectorAll("#msgs .row,#msgs .sys").forEach(function(el){if(el.dataset&&el.dataset.mtLive)_keep.push(el);el.remove()}); /* keep-um remove panni fragment-ku apram end-la append */
+    var em2=$("emptyMsg");if(em2)em2.remove();
+    if(_frag&&_box)_box.appendChild(_frag);
+    _keep.forEach(function(el){delete el.dataset.mtLive;if(_box)_box.appendChild(el)});
+    if(!items.length){em2=document.createElement("div");em2.id="emptyMsg";em2.textContent="No messages yet — say hello!";$("msgs").appendChild(em2)}
     mtCacheRoom(_room);
-    var em2=$("emptyMsg");
-    if(!items.length){if(!em2){em2=document.createElement("div");em2.id="emptyMsg";$("msgs").appendChild(em2)}em2.textContent="No messages yet — say hello!"}
-    else if(em2)em2.remove();
-    if(_freshEntry||mtPinned())mtPinBottom(_room);
+    if(_freshEntry||mtPinned()){mtPinBottom(_room);mtScrollBottomNow()}
     else if(_wasNear)scrollDown();
     else if(_box)_box.scrollTop=_prevTop; /* pazhaya msg padikumbodhu bulk re-render yank pannaadhu */
+    if(_box)_box.style.visibility="";
   };
   /* v97 chunked render: 40/rAF, order same. First batch sync (instant paint),
      per-msg scroll/cache bulk flag-la skip, kadaisila _done oru vaati pannum. */
   if(_freshEntry||mtPinned())mtPinBottom(_room); /* chunk growth MutationObserver pin-la bottom-ke pogum */
   var _i=0;
+  var _myFrag=document.createDocumentFragment();_mtFrag=_myFrag;
   var _batch=function(){
-    if(_gen!==_mtRenderGen||_room!==currentRoom)return;
+    if(_gen!==_mtRenderGen||_room!==currentRoom){if(_mtFrag===_myFrag)_mtFrag=null;return}
     var _end=Math.min(_i+40,items.length);
     window.__mtBulkRender=true;
     try{for(;_i<_end;_i++){var it=items[_i];if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])}}
@@ -3910,7 +3921,7 @@ function renderMessage(id,m){
   if(m.kind==="emotion"){renderEmotionPill(id,m);return}
   if(m.albumId&&m.albumIdx>0){
     msgMeta.set(id,{kind:"image",mime:m.mime||"image/jpeg",name:m.name||"",mine:(m.senderKey?m.senderKey===meKey():m.name===myName),caption:""});
-    var _cell=document.querySelector('[data-album-cell="'+m.albumId+":"+(m.albumIdx||0)+'"]');
+    var _cell=(_mtFrag||document).querySelector('[data-album-cell="'+m.albumId+":"+(m.albumIdx||0)+'"]');
     if(_cell){var _more=_cell.querySelector(".albumMore");fillAlbumCell(_cell,id,m);if(_more)_cell.appendChild(_more)}
     return;
   }
@@ -4041,7 +4052,7 @@ function renderMessage(id,m){
   });
   b.addEventListener("pointerup",function(e){if(e.pointerType==="mouse"&&mouseDown)resetSwipe(true)});
   b.addEventListener("pointercancel",function(e){if(e.pointerType==="mouse"&&mouseDown)resetSwipe(false)});
-  var stick=nearBottom();$("msgs").appendChild(row);
+  var stick=nearBottom();mtAppendRow(row);
   /* parts header-ku munnadiye vandhu assemble aagirundha, tryAssemble slot DOM-la
      illama fill miss pannidum — append aanadhum waiting slot-a fill pannu.
      Idhu dhaan chat-la irukumbodhu photo "Loading media"-laye ninnadhu;
@@ -4049,11 +4060,11 @@ function renderMessage(id,m){
   var _mst=mediaState.get(id);
   if(_mst&&_mst.url){var _mslot=row.querySelector("[data-media]");if(_mslot&&_mslot.querySelector(".waiting"))fillMedia(_mslot,_mst)}
   var _mc=$("msgs");
-  if(_mc&&_mc.childElementCount>170){var _rows=_mc.querySelectorAll(".row");for(var _ri=0;_ri<_rows.length-140;_ri++){var _mid=_rows[_ri].dataset.mid;if(typeof mtPending!=="undefined"&&mtPending.has(_mid))continue;rendered.delete(_mid);_rows[_ri].remove()}}
+  if(!_mtFrag&&_mc&&_mc.childElementCount>170){var _rows=_mc.querySelectorAll(".row");for(var _ri=0;_ri<_rows.length-140;_ri++){var _mid=_rows[_ri].dataset.mid;if(typeof mtPending!=="undefined"&&mtPending.has(_mid))continue;rendered.delete(_mid);_rows[_ri].remove()}}
   if(!window.__mtBulkRender&&(stick||mine||mtPinned()))scrollDown(); /* v97 bulk render: kadaisila oru pin/cache podhum */
   if(!window.__mtBulkRender&&m.room&&typeof mtCacheRoom==="function")mtCacheRoom(m.room);
 }
-function sysMsg(t,icn){var d=document.createElement("div");d.className="sys";d.innerHTML=icon(icn||"video")+"<span></span>";d.lastChild.textContent=t;$("msgs").appendChild(d);scrollDown()}
+function sysMsg(t,icn){var d=document.createElement("div");d.className="sys";d.innerHTML=icon(icn||"video")+"<span></span>";d.lastChild.textContent=t;mtAppendRow(d);if(!_mtFrag)scrollDown()}
 var listening=false,seenInvites=new Set();
 /* v72: notification room messages priority fetch — 600-doc main snapshot
    varadhukulla andha room latest messages cache/server-la irundhu instant.
@@ -6552,7 +6563,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=97").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=98").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -7170,7 +7181,7 @@ function renderEmotionPill(id,m){
   var d=document.createElement("div");d.className="sys emoSys";d.dataset.mid=id;
   var s=document.createElement("span");s.textContent=emoPillText(m,mine);d.appendChild(s);
   var tm=document.createElement("span");tm.className="emoTm";tm.textContent=fmtTime(m.ts);d.appendChild(tm);
-  $("msgs").appendChild(d);scrollDown();
+  mtAppendRow(d);if(!_mtFrag)scrollDown();
 }
 /* thani tone ovvoru emotion-kum — WebAudio synth, file illa */
 function emoToneNote(ctx,type,f0,f1,at,dur,vol){
