@@ -227,6 +227,9 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 #emojiBtn svg,#attachBtn svg,#micBtn svg{width:24px;height:24px}
 #sendBtn{display:flex;align-items:center;justify-content:center}#sendBtn svg{width:23px;height:23px;margin-left:2px}
 #sendBtn:disabled{opacity:.45}
+.tickPend{opacity:.75;font-size:11px}
+.row.mtFailed .bubble{outline:1.5px solid #e05252}
+.mtRetryLbl{color:#ff9a9a;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
 #remoteGrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(46%,1fr));gap:4px;padding:4px}
 .tile{position:relative;border-radius:12px;overflow:hidden;background:#1f2c34;min-height:0}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
@@ -1808,8 +1811,10 @@ function icon(n){return '<svg class="icn"><use href="#i-'+n+'"/></svg>'}
 function nameColor(n){var h=0;n=n||"?";for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return "hsl("+h+",70%,68%)"}
 function fmtTime(ts){if(!ts)return"";var d=ts.toDate?ts.toDate():new Date(ts);return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true})}
 function nearBottom(){var m=$("msgs");return m.scrollHeight-m.scrollTop-m.clientHeight<180}
-function scrollDown(){$("msgs").scrollTop=$("msgs").scrollHeight}
+var _scrollQueued=false;
+function scrollDown(){if(_scrollQueued)return;_scrollQueued=true;requestAnimationFrame(function(){_scrollQueued=false;var m=$("msgs");if(m)m.scrollTop=m.scrollHeight})}
 function dpHtml(dp,name){return dp?'<img src="'+dp+'">':((name||"?").trim().charAt(0).toUpperCase())}
+var mtDpScanCache={};
 function senderDp(m,mine){
   /* DP set pannirundha DP dhaan; set pannama irundha mattum first letter.
      Old messages-la m.dp illama irukalam, so current saved DP edukanum. */
@@ -1819,10 +1824,16 @@ function senderDp(m,mine){
   var pr=prefsByName[sk];
   if(pr&&pr.dp)return pr.dp;
   if(m.dp)return m.dp;
+  if(mtDpScanCache[sk])return mtDpScanCache[sk];
   var found="";allMsgs.forEach(function(x){if(x&&x.dp&&(x.senderKey||userKey(x.name||""))===sk)found=x.dp});
+  if(found)mtDpScanCache[sk]=found;
   return found;
 }
+var _bubbleDpAt=0,_bubbleDpTimer=0;
 function refreshBubbleDps(){
+  var _now=Date.now();
+  if(_now-_bubbleDpAt<2500){if(!_bubbleDpTimer)_bubbleDpTimer=setTimeout(function(){_bubbleDpTimer=0;refreshBubbleDps()},2600);return}
+  _bubbleDpAt=_now;
   document.querySelectorAll(".row[data-mid]").forEach(function(row){
     var m=allMsgs.get(row.dataset.mid);if(!m)return;
     var av=row.querySelector(".av");if(!av)return;
@@ -2791,12 +2802,19 @@ function openDm(peerName,peerId,focus,peerKey){
 /* v76 instant paint: latest room messages localStorage cache (heavy data strip).
    Notification tap / chat open-la Firestore varadhukulla cache render aagum,
    apram priority fetch + main listener real docs vechu update pannum. */
+var mtCacheTimers={};
 function mtCacheRoom(room){
+  if(!room)return;
+  clearTimeout(mtCacheTimers[room]);
+  mtCacheTimers[room]=setTimeout(function(){mtCacheRoomNow(room)},1200);
+}
+function mtCacheRoomNow(room){
   try{
     if(!room)return;
     var items=[];
     allMsgs.forEach(function(m,id){
       if(m.room!==room||MSG_KINDS.indexOf(m.kind)<0||mtIsClearedMsg(m))return;
+      if(typeof mtPending!=="undefined"&&mtPending.has(id))return;
       var c={};["kind","name","senderKey","senderUserId","fromAdmin","text","caption","sticker","gif","mime","fileName","fileSize","albumId","albumIdx","albumCount","emotion","replyTo","forwarded","readAt","readBy"].forEach(function(k){if(m[k]!==undefined)c[k]=m[k]});
       if(m.stickerImg&&String(m.stickerImg).length<3000)c.stickerImg=m.stickerImg;
       c.room=room;c.ts=tsMs(m.ts);c._cached=1;items.push([id,c]);
@@ -2991,10 +3009,12 @@ function renderUserChatList(){
   rows.appendChild(note);
 }
 function closeAlDrawer(){var d=$("alDrawer"),sc=$("alScrim");if(d)d.classList.remove("open");if(sc)sc.classList.remove("open")}
-var _renderListQueued=false;
+var _renderListQueued=false,_renderListAt=0,_renderListTimer=0;
 function renderChatList(){
+  var now=Date.now();
+  if(now-_renderListAt<200){if(!_renderListTimer)_renderListTimer=setTimeout(function(){_renderListTimer=0;renderChatList()},210-(now-_renderListAt));return}
   if(_renderListQueued)return;_renderListQueued=true;
-  queueMicrotask(function(){_renderListQueued=false;renderChatListNow()});
+  requestAnimationFrame(function(){_renderListQueued=false;_renderListAt=Date.now();renderChatListNow()});
 }
 
 /* v82 swipe delete (admin only): row-a left swipe panna Delete link varum.
@@ -3627,9 +3647,11 @@ function refreshTick(id,m){
   var row=document.querySelector('[data-mid="'+id+'"] .meta .tickWrap');
   if(row)row.innerHTML=tickHtml(m);
 }
-var receiptBusy=false,receiptQueued=false;
+var receiptBusy=false,receiptQueued=false,_receiptScanAt=0,_receiptTimer=0;
 async function markReceipts(){
   if(!entered||receiptBusy){receiptQueued=true;return}
+  if(Date.now()-_receiptScanAt<800){if(!_receiptTimer)_receiptTimer=setTimeout(function(){_receiptTimer=0;markReceipts()},850);return}
+  _receiptScanAt=Date.now();
   if(!isActiveViewing())return; /* active-a indha chat paatha mattum read */
   var targets=[];
   allMsgs.forEach(function(m,id){
@@ -3770,7 +3792,9 @@ function renderMessage(id,m){
     }
   }
   var meta=document.createElement("span");meta.className="meta";
-  meta.innerHTML=fmtTime(m.ts)+(mine?' <span class="tickWrap">'+tickHtml(m)+"</span>":"");
+  var _pend=(typeof mtPending!=="undefined")?mtPending.get(id):null;
+  if(_pend&&_pend.state==="failed")row.classList.add("mtFailed");
+  meta.innerHTML=fmtTime(m.ts)+(mine?' <span class="tickWrap">'+(_pend?(_pend.state==="failed"?'<span class="mtRetryLbl" title="Tap to retry">Failed \u00b7 Tap to retry</span>':'<span class="tickPend" title="Sending">\u25f7</span>'):tickHtml(m))+"</span>":"");
   if(bareMedia&&m.caption){
     var cap=document.createElement("div");cap.className="captionBubble";
     var capTx=document.createElement("span");appendAnimText(capTx,m.caption);cap.appendChild(capTx);
@@ -3842,6 +3866,8 @@ function renderMessage(id,m){
      veliya poitu vandha re-render-la therijadhu. */
   var _mst=mediaState.get(id);
   if(_mst&&_mst.url){var _mslot=row.querySelector("[data-media]");if(_mslot&&_mslot.querySelector(".waiting"))fillMedia(_mslot,_mst)}
+  var _mc=$("msgs");
+  if(_mc&&_mc.childElementCount>170){var _rows=_mc.querySelectorAll(".row");for(var _ri=0;_ri<_rows.length-140;_ri++){var _mid=_rows[_ri].dataset.mid;if(typeof mtPending!=="undefined"&&mtPending.has(_mid))continue;rendered.delete(_mid);_rows[_ri].remove()}}
   if(stick||mine)scrollDown();
 }
 function sysMsg(t,icn){var d=document.createElement("div");d.className="sys";d.innerHTML=icon(icn||"video")+"<span></span>";d.lastChild.textContent=t;$("msgs").appendChild(d);scrollDown()}
@@ -3961,6 +3987,7 @@ async function startListening(){
       if(m.kind==="chat-clear"){mtNoteClearMarker(ch.doc.id,m);return}
       if(mtIsClearedMsg(m))return; /* v80 clear-ku munna msg late-a vandhalum render venda */
       allMsgs.set(ch.doc.id,m);
+      if(typeof mtPending!=="undefined"&&mtPending.has(ch.doc.id)&&tsMs(m.ts)>0){mtPending.delete(ch.doc.id);mtPaintSendState(ch.doc.id)}
       if(m.kind==="part"){
         if(!mediaParts.has(m.partOf))mediaParts.set(m.partOf,new Map());
         mediaParts.get(m.partOf).set(m.idx,m.data);tryAssemble(m.partOf);
@@ -4013,6 +4040,7 @@ async function startListening(){
         if(m.kind==="chat-clear"){mtNoteClearMarker(id,m);return}
         if(mtIsClearedMsg(m))return;
         if(!allMsgs.has(id)||(allMsgs.get(id)||{})._cached)allMsgs.set(id,m);
+        if(typeof mtPending!=="undefined"&&mtPending.has(id)){mtPending.delete(id);mtPaintSendState(id)}
         if(m.kind==="call-invite"){
           if(m.room===currentRoom||isAdmin||m.room===roomIdFor(myName)||(isDmRoom(m.room)&&dmPeerKey(m.room)))handleInvite(id,m);
           return;
@@ -4244,7 +4272,53 @@ $("createUserBtn").onclick=async function(){
   }catch(e){toast("Could not create the user — check your internet connection and try again.")}
   finally{btn.disabled=false}
 };
-async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=meKey();if(myUserId)obj.senderUserId=myUserId;if(isDmRoom(currentRoom)&&obj.kind!=="capture-alert"){obj.dmPeerKey=currentPeerKey;obj.dmPeerName=currentPeerName;if(currentPeerId)obj.dmPeerId=currentPeerId}if(myDp&&obj.kind!=="capture-alert")obj.dp=myDp;if(obj.kind!=="gif-config"&&obj.kind!=="push-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();var ref=await FB.addDoc(msgsCol,obj);
+/* v91 smooth send: bubble udane (optimistic), network background queue-la.
+   Pazhaya root: sendTextMsg await postDoc (addDoc + latest-pointer setDoc),
+   bubble snapshot vandha mattum dhaan theriyum; pending serverTimestamp
+   fast-lane-la ts null-nu drop aagum, main 600-doc listener slow-na
+   "freeze / veliya poitu vandha send aagirku" feel. Ippo: deterministic
+   doc id (temp id = real id, retry duplicate illa), sequential queue,
+   3 retry + timeout, failed-na bubble-la "Tap to retry". */
+var mtPending=new Map();
+var mtSendChain=Promise.resolve();
+function mtNewMsgId(){return "mt"+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+function mtPaintSendState(id){
+  var p=mtPending.get(id),row=document.querySelector('[data-mid="'+id+'"]');
+  if(!row)return;
+  row.classList.toggle("mtFailed",!!(p&&p.state==="failed"));
+  var tw=row.querySelector(".meta .tickWrap");if(!tw)return;
+  if(p&&p.state==="failed")tw.innerHTML='<span class="mtRetryLbl" title="Tap to retry">Failed · Tap to retry</span>';
+  else if(p)tw.innerHTML='<span class="tickPend" title="Sending">◷</span>';
+  else{var m=allMsgs.get(id);if(m)tw.innerHTML=tickHtml(m)}
+}
+function mtQueueSend(id){
+  var p=mtPending.get(id);if(!p)return;
+  p.state="sending";mtPaintSendState(id);
+  mtSendChain=mtSendChain.then(async function(){
+    for(var attempt=0;attempt<3;attempt++){
+      try{
+        p.obj._docId=id;
+        var pr=postDoc(p.obj);
+        pr.then(function(){
+          if(mtPending.has(id)&&mtPending.get(id).state==="failed"){mtPending.delete(id);mtPaintSendState(id)}
+        },function(){});
+        await Promise.race([pr,new Promise(function(_,rej){setTimeout(function(){rej(new Error("send-timeout"))},15000)})]);
+        mtPending.delete(id);mtPaintSendState(id);return;
+      }catch(e){
+        if(attempt<2)await new Promise(function(r){setTimeout(r,attempt?2000:700)});
+      }
+    }
+    if(mtPending.has(id)){mtPending.get(id).state="failed";mtPaintSendState(id)}
+  }).catch(function(){});
+}
+document.addEventListener("click",function(e){
+  var lbl=e.target&&e.target.closest?e.target.closest(".mtRetryLbl"):null;
+  if(!lbl)return;
+  var row=lbl.closest("[data-mid]");if(!row)return;
+  e.stopPropagation();e.preventDefault();
+  mtQueueSend(row.dataset.mid);
+},true);
+async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=meKey();if(myUserId)obj.senderUserId=myUserId;if(isDmRoom(obj.room||currentRoom)&&obj.kind!=="capture-alert"&&!obj.dmPeerKey){obj.dmPeerKey=currentPeerKey;obj.dmPeerName=currentPeerName;if(currentPeerId)obj.dmPeerId=currentPeerId}if(myDp&&obj.kind!=="capture-alert")obj.dp=myDp;if(obj.kind!=="gif-config"&&obj.kind!=="push-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();var _docId=obj._docId;delete obj._docId;var ref;if(_docId){ref=FB.doc(msgsCol,_docId);await FB.setDoc(ref,obj)}else ref=await FB.addDoc(msgsCol,obj);
   if(MSG_KINDS.indexOf(obj.kind)>=0&&obj.room&&obj.room.indexOf("user:")===0){
     /* v83 chatting registry: rendu side send pannalum entry create/update */
     var _nl83=obj.room.slice(5),_pv83=String(obj.text||obj.caption||"").slice(0,80);
@@ -4255,18 +4329,34 @@ async function postDoc(obj){await ensureDb();obj.name=myName;obj.uid=myUid;obj.f
     /* v79 latest pointer: notification tap-la endha chat-nu chinna doc-la
        theriyum; 600-doc/47MB snapshot wait venda. */
     try{
-      var _to=isDmRoom(obj.room)?("user:"+currentPeerKey):(isAdmin?obj.room:"admin");
-      await FB.setDoc(FB.doc(msgsCol,"latest-"+_to.replace(/[^a-z0-9]+/gi,"-")),
+      var _to=isDmRoom(obj.room)?("user:"+(obj.dmPeerKey||currentPeerKey)):(isAdmin?obj.room:"admin");
+      FB.setDoc(FB.doc(msgsCol,"latest-"+_to.replace(/[^a-z0-9]+/gi,"-")),
         {kind:"latest-pointer",pushTo:_to,room:obj.room,msgId:ref.id,msgKind:obj.kind,
-         name:myName,preview:String(obj.text||obj.caption||"").slice(0,80),ts:FB.serverTimestamp()});
+         name:myName,preview:String(obj.text||obj.caption||"").slice(0,80),ts:FB.serverTimestamp()}).catch(function(){});
     }catch(e){}
   }
-  if(obj.kind==="capture-alert")triggerPush("admin");else if(MSG_KINDS.indexOf(obj.kind)>=0||obj.kind==="call-invite")triggerPush();return ref}
+  if(obj.kind==="capture-alert")triggerPush("admin");else if(MSG_KINDS.indexOf(obj.kind)>=0||obj.kind==="call-invite")triggerPush(isDmRoom(obj.room)?("user:"+(obj.dmPeerKey||currentPeerKey)):(isAdmin?obj.room:"admin"));return ref}
 async function sendTextMsg(text,extra){
   if(!currentRoom){toast("Open a chat first");throw new Error("no-room")}
   var o={kind:"text",text:text};if(extra)for(var k in extra)o[k]=extra[k];
   if(replyTarget&&!o.replyTo)o.replyTo=replyTarget;
-  try{await postDoc(o);cancelReply()}catch(e){toast("Send failed — check your internet connection and try again.");throw e}
+  /* v91: room/peer ippove snapshot — queue-la irukum podhu room maariyalum
+     message correct room-ku dhaan pogum. Bubble sync-a render, input clear
+     sendText-laye mudinjurum, network queue background-la. */
+  var id=mtNewMsgId();o.clientId=id;o.room=currentRoom;
+  if(isDmRoom(currentRoom)){o.dmPeerKey=currentPeerKey;o.dmPeerName=currentPeerName;if(currentPeerId)o.dmPeerId=currentPeerId}
+  var local={};for(var k2 in o)local[k2]=o[k2];
+  local.name=myName;local.uid=myUid;local.fromAdmin=!!isAdmin;local.senderKey=meKey();
+  if(myUserId)local.senderUserId=myUserId;
+  if(myDp)local.dp=myDp;
+  local.ts=Date.now();
+  allMsgs.set(id,local);
+  mtPending.set(id,{obj:o,state:"sending"});
+  renderMessage(id,local);
+  mtPaintSendState(id);
+  scrollDown();
+  cancelReply();
+  mtQueueSend(id);
 }
 function sendText(){stopVoiceToText();var t=$("textBox").value.trim();if(!t)return;stopTyping();$("textBox").value="";$("textBox").style.height="auto";vttBase="";vttLast=null;vttApkBase=null;vttApkLast=null;mtVoiceBridgeClear();
   sendTextMsg(t).catch(function(){$("textBox").value=t})}
@@ -6252,7 +6342,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=90").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=91").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
@@ -6718,6 +6808,23 @@ $("alProfileBtn").onclick=openProfileSettings;
 $("profileClose").onclick=function(){$("profilePanel").classList.remove("show")};
 $("profilePanel").addEventListener("click",function(e){if(e.target===$("profilePanel"))$("profilePanel").classList.remove("show")});
 $("pfDpBtn").onclick=function(){$("dpInput").click()};
+function mtRepaintMyBubbles(){
+  var me=meKey();
+  document.querySelectorAll("#msgs .row[data-mid]").forEach(function(row){
+    var m=allMsgs.get(row.dataset.mid);if(!m)return;
+    var sk=m.senderKey||userKey(m.name||"");
+    if(sk!==me)return;
+    var nm=row.querySelector(".nm");
+    if(nm){
+      if(nm.firstChild&&nm.firstChild.nodeType===3)nm.firstChild.nodeValue=myName;
+      else nm.insertBefore(document.createTextNode(myName),nm.firstChild);
+    }
+  });
+}
+function mtReflectProfile(){
+  refreshAdminProfile();setDpUI();paintProfileDp();paintPeerUserLine();
+  mtRepaintMyBubbles();renderChatList();
+}
 $("pfSaveBtn").onclick=async function(){
   if(!isAdmin&&!myAccountId)return;
   var name=$("pfName").value.trim(),uidRaw=$("pfUserId").value.trim(),bio=$("pfBio").value.trim();
@@ -6727,41 +6834,72 @@ $("pfSaveBtn").onclick=async function(){
   var uid=normUserId(uidRaw);
   if(uidRaw&&!validUserIdFormat(uidRaw)){pfFail("Username must be 3-20 letters, numbers, dot or underscore");$("pfUserId").focus();return}
   if(uid==="admin"&&!isAdmin){pfFail("This username is not available");$("pfUserId").focus();return}
-  var btn=$("pfSaveBtn");btn.disabled=true;
-  try{
-    if(isAdmin&&!myAccountId){
-      await ensureDb();
-      var _users=await fetchUsers();
-      if(uid&&_users.some(function(x){return !x.isAdmin&&normUserId(x.userId||"")===uid})){pfFail("This username is already taken. Choose another.");$("pfUserId").focus();return}
-      myName=name;myUserId=uid;myBio=bio;
-      try{localStorage.setItem("moontalkAdminName",name);localStorage.setItem("moontalkAdminUserId",uid);localStorage.setItem("moontalkAdminBio",bio)}catch(e){}
-      saveLocalPrefs();persistPrefs();refreshAdminProfile();setDpUI();
-      if(!currentRoom)renderChatList();
-      sendPresence(true);
-      $("profilePanel").classList.remove("show");
-      toast(uid?"Profile saved — @"+uid:"Profile saved");
-      return;
+  var btn=$("pfSaveBtn");
+  if(btn.disabled)return;
+  /* v91 fast save: directory listener knownUsers live-a vechiruku, so
+     save-ku full fetchUsers() server query venda (adhaan romba neram load
+     root). Cache-la validate panni udane local apply + reflect, server
+     write background-la retry-oda. Directory innum ready illana mattum
+     fetch, adhuvum 8s timeout-oda. */
+  var users=(typeof knownUsers!=="undefined"&&knownUsers.length)?knownUsers:null;
+  if(!users||!directoryReady){
+    btn.disabled=true;btn.textContent="Saving…";
+    try{
+      users=await Promise.race([fetchUsers(),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},8000)})]);
+    }catch(e){
+      btn.disabled=false;btn.textContent="Save profile";
+      pfFail("Could not save — check your internet connection and try again.");return;
     }
-    await ensureDb();
-    var users=await fetchUsers();
-    var me=users.find(function(x){return (myAccountId&&x.id===myAccountId)||x.nameLower===meKey()});
-    if(!me){pfFail("No account found. Please contact the admin.");return}
-    if(users.some(function(x){return x.id!==me.id&&(x.userName||"").toLowerCase()===name.toLowerCase()})){
-      pfFail("This display name is already taken. Choose another.");$("pfName").focus();return}
-    if(uid&&users.some(function(x){return x.id!==me.id&&!(isAdmin&&x.isAdmin)&&normUserId(x.userId||"")===uid})){
-      pfFail("This username is already taken. Choose another.");$("pfUserId").focus();return}
-    await FB.updateDoc(FB.doc(msgsCol,me.id),{userName:name,userId:uid,bio:bio,profileUpdatedAt:Date.now()});
-    myAccountId=me.id;myName=name;myUserId=uid;myBio=bio;
-    accountByKey[meKey()]=Object.assign({},me,{userName:name,userId:uid,bio:bio});
-    if(uid)accountById[uid]=accountByKey[meKey()];
-    rememberUserName(myName,meKey(),myUserId,myBio);
-    saveLocalPrefs();refreshAdminProfile();setDpUI();paintPeerUserLine();
-    if(!currentRoom)renderChatList();
+    btn.disabled=false;btn.textContent="Save profile";
+  }
+  var prev={name:myName,uid:myUserId,bio:myBio};
+  if(isAdmin&&!myAccountId){
+    if(uid&&users.some(function(x){return !x.isAdmin&&normUserId(x.userId||"")===uid})){pfFail("This username is already taken. Choose another.");$("pfUserId").focus();return}
+    myName=name;myUserId=uid;myBio=bio;
+    try{localStorage.setItem("moontalkAdminName",name);localStorage.setItem("moontalkAdminUserId",uid);localStorage.setItem("moontalkAdminBio",bio)}catch(e){}
+    saveLocalPrefs();persistPrefs();mtReflectProfile();
     sendPresence(true);
     $("profilePanel").classList.remove("show");
     toast(uid?"Profile saved — @"+uid:"Profile saved");
-  }catch(e){pfFail("Could not save the profile — check your internet connection and try again.")}
-  finally{btn.disabled=false}
+    return;
+  }
+  var me=users.find(function(x){return (myAccountId&&x.id===myAccountId)||x.nameLower===meKey()});
+  if(!me){pfFail("No account found. Please contact the admin.");return}
+  if(users.some(function(x){return x.id!==me.id&&(x.userName||"").toLowerCase()===name.toLowerCase()})){
+    pfFail("This display name is already taken. Choose another.");$("pfName").focus();return}
+  if(uid&&users.some(function(x){return x.id!==me.id&&!(isAdmin&&x.isAdmin)&&normUserId(x.userId||"")===uid})){
+    pfFail("This username is already taken. Choose another.");$("pfUserId").focus();return}
+  /* instant apply + reflect, panel close; write background */
+  myAccountId=me.id;myName=name;myUserId=uid;myBio=bio;
+  accountByKey[meKey()]=Object.assign({},me,{userName:name,userId:uid,bio:bio});
+  if(uid)accountById[uid]=accountByKey[meKey()];
+  var _ki=knownUsers.findIndex(function(x){return x.id===me.id});
+  if(_ki>=0)knownUsers[_ki]=accountByKey[meKey()];
+  rememberUserName(myName,meKey(),myUserId,myBio);
+  saveLocalPrefs();mtReflectProfile();
+  sendPresence(true);
+  $("profilePanel").classList.remove("show");
+  toast(uid?"Profile saved — @"+uid:"Profile saved");
+  (async function(){
+    for(var attempt=0;attempt<3;attempt++){
+      try{
+        await ensureDb();
+        await Promise.race([
+          FB.updateDoc(FB.doc(msgsCol,me.id),{userName:name,userId:uid,bio:bio,profileUpdatedAt:Date.now()}),
+          new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},12000)})]);
+        return;
+      }catch(e){
+        if(attempt<2)await new Promise(function(r){setTimeout(r,attempt?2000:700)});
+      }
+    }
+    /* write mudiyala: pazhaya details restore + clear error */
+    myName=prev.name;myUserId=prev.uid;myBio=prev.bio;
+    accountByKey[meKey()]=Object.assign({},me,{userName:prev.name,userId:prev.uid,bio:prev.bio});
+    if(_ki>=0)knownUsers[_ki]=accountByKey[meKey()];
+    rememberUserName(myName,meKey(),myUserId,myBio);
+    saveLocalPrefs();mtReflectProfile();
+    toast("Profile save failed — check your internet connection and save again.");
+  })();
 };
 
 /* v37 ID search: exact User ID mattum, users list kaataadhu */
