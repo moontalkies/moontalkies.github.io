@@ -2362,7 +2362,10 @@ function applyDirectory(users){
   });
   cacheKnownUsers();mtNoteDirectoryUsers(users);
   if(entered&&!currentRoom)renderChatList();
-  if(entered&&currentRoom){paintPeerUserLine();refreshPresenceUI()}
+  if(entered&&currentRoom){paintPeerUserLine();refreshPresenceUI();
+    var _pk=currentPeerKey||(isDmRoom(currentRoom)?dmPeerKey(currentRoom):"")||(isAdmin&&currentRoomName?userKey(currentRoomName):"");
+    if(_pk&&typeof mtProfileSyncRepaint==="function")mtProfileSyncRepaint(_pk);
+    if(typeof mtProfileSyncRepaint==="function")mtProfileSyncRepaint(meKey())}
 }
 function upsertKnownUser(m){
   if(!m||!m.nameLower)return;
@@ -2371,6 +2374,7 @@ function upsertKnownUser(m){
   accountByKey[m.nameLower]=m;
   var uid=normUserId(m.userId||"");if(uid)accountById[uid]=m;
   cacheKnownUsers();mtNoteDirectoryUsers(knownUsers);
+  if(typeof mtProfileSyncRepaint==="function")mtProfileSyncRepaint(m.nameLower);
 }
 function removeKnownUser(id){
   var gone=knownUsers.find(function(u){return u.id===id});
@@ -2977,6 +2981,51 @@ async function mtFetchAdminProfile(){
     /* migration: doc illana admin device-la iruka current profile publish
        (already update panna profile user view-ku varum, re-save thevai illa) */
     if(isAdmin)mtPublishAdminProfile();
+  }catch(e){}
+}
+/* v93: ellarum profile update instant sync. Yaar name/@id/bio/DP maathinaalum
+   vera user/admin check pannumbothu (chat open, list, bubble, profile view,
+   users list/detail) udane pudhu details theriyum. Account doc + user-prefs
+   (DP) + presence moonume listener-la varum; indha repaint ellathayum cover. */
+function mtProfileSyncRepaint(key){
+  if(!key||!entered)return;
+  try{
+    var acc=accountByKey[key],pr=presenceByName[key];
+    var name=(acc&&acc.userName)||(pr&&pr.userName)||"";
+    /* sondha account vera device-la update aana indha device-um sync */
+    if(key===meKey()&&!isAdmin&&acc&&!$("profilePanel").classList.contains("show")){
+      if(acc.userName)myName=acc.userName;
+      myUserId=normUserId(acc.userId||"");myBio=acc.bio||"";
+      rememberUserName(myName,meKey(),myUserId,myBio);
+      refreshAdminProfile();setDpUI();
+    }
+    var peerKey=currentPeerKey||(isDmRoom(currentRoom)?dmPeerKey(currentRoom):"")||(isAdmin&&currentRoomName?userKey(currentRoomName):"");
+    if(currentRoom&&peerKey===key&&name){
+      currentPeerName=name;
+      if(acc)currentPeerId=normUserId(acc.userId||"");
+      if(isAdmin||isDmRoom(currentRoom))$("chatTitle").textContent=name;
+    }
+    if(currentRoom){paintPeerUserLine();setHeaderDp()}
+    if(name){
+      document.querySelectorAll("#msgs .row[data-mid]").forEach(function(row){
+        var m=allMsgs.get(row.dataset.mid);if(!m)return;
+        var sk=m.senderKey||userKey(m.name||"");
+        if(sk!==key||m.fromAdmin)return;
+        var nm=row.querySelector(".nm");
+        if(nm){if(nm.firstChild&&nm.firstChild.nodeType===3)nm.firstChild.nodeValue=name;else nm.insertBefore(document.createTextNode(name),nm.firstChild)}
+      });
+    }
+    _bubbleDpAt=0;refreshBubbleDps();
+    if(!currentRoom)renderChatList();
+    if(pvCurrent&&pvCurrent.key===key&&$("profileView").classList.contains("show")){
+      var _t=window.__mtRoomOpenedAt;window.__mtRoomOpenedAt=0;
+      openUserProfile({key:key,name:name,userId:acc?acc.userId:""});
+      window.__mtRoomOpenedAt=_t;
+    }
+    if(isAdmin&&$("userPanel").classList.contains("show")&&typeof loadUserList==="function")loadUserList();
+    if(isAdmin&&typeof detailUser!=="undefined"&&detailUser&&detailUser.nameLower===key&&$("userDetailPanel").classList.contains("show")&&acc){
+      detailUser=Object.assign({},detailUser,acc);openUserDetail(detailUser);
+    }
   }catch(e){}
 }
 function unreadForUser(){
@@ -3987,14 +4036,14 @@ async function startListening(){
         var mm=ch.doc.data();
         if(mm.kind==="admin-profile"){mtAdminProfileApply(mm);return}
         if(mm.kind==="admin-privacy"){applyPrivacyDoc(mm);return}
-        if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;if(mm.isAdmin&&mm.privacyMaster)applyPrivacyState(mm.privacyMaster,mm.privacyUsers,mm.privacyUpdatedAt||0);if(!_bulk)refreshPresenceUI();return}
+        if(mm.kind==="user-presence"){if(mm.nameLower)presenceByName[mm.nameLower]=mm;if(mm.isAdmin&&mm.privacyMaster)applyPrivacyState(mm.privacyMaster,mm.privacyUsers,mm.privacyUpdatedAt||0);if(!_bulk){refreshPresenceUI();if(mm.nameLower&&!mm.isAdmin&&typeof mtProfileSyncRepaint==="function")mtProfileSyncRepaint(mm.nameLower)}return}
         if(mm.kind==="user-account"){mm.id=ch.doc.id;upsertKnownUser(mm);onAccountDoc(mm);paintPeerUserLine();return}
         if(mm.kind==="turn-config"){applyTurnConfig(mm);return}
         if(mm.kind==="push-config"){applyPushConfig(mm);return}
         if(mm.kind==="push-sub"||mm.kind==="latest-pointer")return;
         if(mm.kind==="chat-room-state"){if(mm.nameLower)mtNoteChatRoom(mm.nameLower,mm.lastAt,mm.preview,mm.deletedAt);if(entered&&!currentRoom)renderChatList();return}
         if(mm.kind==="chat-clear"){mtNoteClearMarker(ch.doc.id,mm);return}
-        if(mm.kind==="user-prefs"){if(mm.nameLower)prefsByName[mm.nameLower]=mm;setHeaderDp();refreshBubbleDps();return}
+        if(mm.kind==="user-prefs"){if(mm.nameLower)prefsByName[mm.nameLower]=mm;setHeaderDp();_bubbleDpAt=0;refreshBubbleDps();if(mm.nameLower&&typeof mtProfileSyncRepaint==="function")mtProfileSyncRepaint(mm.nameLower);return}
         if(mm.kind==="room-wallpaper"){
           if(mm.room&&mm.room===currentRoom&&(!roomWallKnown||(mm.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(mm.wallpaper,mm.updatedAt,ch.doc.id);
           return}
@@ -4027,7 +4076,8 @@ async function startListening(){
         if(myName&&m.nameLower===meKey()){prefsDocId=ch.doc.id;if((m.updatedAt||0)>prefsUpdatedAt)applyPrefs(m)}
         /* owner prefs arriving late can seed the shared theme until a room theme exists */
         if(currentRoom&&!roomWallKnown&&!myWall&&(m.nameLower===currentPeerKey||m.nameLower===userKey(currentRoomName))&&m.wallpaper){myWall=m.wallpaper;applyWallpaper()}
-        setHeaderDp();refreshBubbleDps();
+        setHeaderDp();_bubbleDpAt=0;refreshBubbleDps();
+        if(m.nameLower&&typeof mtProfileSyncRepaint==="function")mtProfileSyncRepaint(m.nameLower);
         if(entered&&!currentRoom)renderChatList();
         return}
       if(m.kind==="room-wallpaper"){
@@ -6399,7 +6449,7 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=92").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  navigator.serviceWorker.register("sw.js?v=93").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
 }
 refreshInstallUI();
 
