@@ -152,7 +152,7 @@ body{height:var(--appH)}
 #inputWrap{min-width:0}
 header{padding-top:calc(8px + env(safe-area-inset-top))}
 
-.bubble{overflow-wrap:anywhere}
+.bubble{overflow-wrap:break-word}
 .bubble.media img,.bubble.media video{width:min(250px,62vw);height:auto}
 
 .grid{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
@@ -263,7 +263,7 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 @media (min-width:1200px){#incoming{width:min(920px,100%)}}
 @media (max-height:500px){#dpImg svg{width:32px;height:32px}#incoming .big{width:72px;height:72px}#incoming .big svg{width:34px;height:34px}}
 /* ===== voice note visualizer ===== */
-.vn{display:flex;align-items:center;gap:8px;padding:5px 4px 3px}
+.vn{display:flex;align-items:center;gap:7px;padding:2px 2px 1px}
 .vnPlay{width:38px;height:38px;border-radius:50%;border:none;background:#00a884;color:#fff;flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .vnPlay svg{width:19px;height:19px}
 .vnPlay:active{transform:scale(.94)}
@@ -545,11 +545,11 @@ body.adminListMode header{display:none}
 
 /* reply / forward / reaction / search / typing / voice speed */
 #members.typing{font-weight:700}
-.quoteBox{display:block;background:rgba(0,0,0,.22);border-left:3px solid #00a884;border-radius:6px;padding:5px 8px;margin:2px 0 5px;cursor:pointer;max-width:100%}
+.quoteBox{display:block;background:rgba(0,0,0,.22);border-left:3px solid #00a884;border-radius:6px;padding:3px 7px;margin:1px 0 3px;font-size:13px;line-height:1.25;cursor:pointer;max-width:100%}
 .quoteBox b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .quoteBox span{display:block;font-size:13px;color:rgba(233,237,239,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .fwdLbl{display:block;font-size:11.5px;font-style:italic;color:rgba(233,237,239,.6);margin:1px 0 3px}
-.reactRow{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.reactRow{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
 
 .reactChip{border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:1px 7px;font-size:13px;cursor:pointer;font-family:inherit;line-height:1.5}
 
@@ -1002,17 +1002,23 @@ body.userListMode #newChatFab{display:grid}
 #micMenu button{display:flex;align-items:center;gap:11px;width:100%;border:none;background:none;padding:11px;border-radius:12px;cursor:pointer;text-align:left;font-family:inherit;color:#fff;font-size:15px;font-weight:600}
 #micMenu button:active{background:rgba(255,255,255,.14)}
 #micMenu .icn{width:21px;height:21px}
-/* v89 compact bubble (WhatsApp madhri): name/menu/meta small inline,
-   single-line height kuraiyum, multi-line normal. Media/sticker/bareMedia
-   rules specific-a irukardhala avai maaradhu. */
-.row{margin-top:6px}
-.bubble{padding:5px 9px 4px;line-height:1.35;min-width:0}
-.nm{font-size:11.5px;line-height:1.25}
-.nmRow{margin-bottom:1px;gap:4px}
-.nm .verifiedTick{width:12px;height:12px;margin-left:3px}
-.msgMenu{padding:0 0 0 6px}
-.msgMenu svg{width:14px;height:14px}
-.meta{font-size:10.5px;margin:5px 0 0 8px}
+/* v123 compact bubble (WhatsApp madhri): 1-1 chat-la bubble ulla name row
+   illa (name header-la iruku, admin badge DP/header-la iruku; options
+   long-press/right-click sheet-la varum). Text + time/ticks orey line,
+   padding/font/meta chinna — single line bubble height kuraiyum. */
+.row{margin-top:2px;gap:4px}
+.bubble{padding:4px 8px 3px;line-height:1.28;min-width:0;width:max-content;font-size:14.5px;border-radius:12px}
+.row.other .bubble{border-top-left-radius:0}
+.row.me .bubble{border-top-right-radius:0}
+.nmRow{display:none!important}
+.meta{font-size:9.5px;margin:3px 0 0 6px;line-height:1.2}
+.wcTxt{display:inline}
+/* time/ticks text-oda orey line: float/inline rendu-me keela vizhundhu
+   bubble height perusaakudhu, adhanaala bubble flex — text + meta
+   orey line, long text wrap aana meta keela right. Media/sticker pazhaya flow. */
+.row .bubble:not(.bareMedia):not(.sticker){display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:5px}
+.row .bubble:not(.bareMedia):not(.sticker) .quoteBox,.row .bubble:not(.bareMedia):not(.sticker) .reactRow,.row .bubble:not(.bareMedia):not(.sticker) .fwdLbl{flex:1 1 100%}
+.row .bubble:not(.bareMedia):not(.sticker) .meta{float:none;margin:0 0 0 auto;padding-left:2px}
 .reactRow:empty{display:none}
 #vttLang{min-width:30px;text-align:center}
 /* magic emotion icon: one header icon, options dropdown, emotion pill */
@@ -1059,7 +1065,7 @@ body.userListMode #newChatFab{display:grid}
 .bubble.bareMedia .metaOverlay{position:absolute;right:8px;bottom:8px;z-index:3;float:none;margin:0;background:rgba(4,14,24,.62);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .bubble.bareMedia .mediaSlot.isVideoSlot .metaOverlay{bottom:52px}
 .bubble.bareMedia .reactRow{margin-top:4px}
-.captionBubble{margin-top:5px;max-width:min(250px,62vw);padding:7px 10px 5px;border-radius:16px;font-size:15px;line-height:1.42;word-break:break-word;overflow-wrap:anywhere;box-shadow:0 8px 22px rgba(0,0,0,.28);color:#fff}
+.captionBubble{margin-top:3px;max-width:min(250px,62vw);padding:4px 8px 3px;border-radius:12px;font-size:14.5px;line-height:1.28;word-break:break-word;overflow-wrap:anywhere;box-shadow:0 8px 22px rgba(0,0,0,.28);color:#fff}
 .row.other .captionBubble{background:rgba(7,18,32,.84);border:1px solid rgba(255,255,255,.18);border-top-left-radius:4px}
 .row.me .captionBubble{background:rgba(55,68,80,.84);border:1px solid rgba(255,255,255,.22);border-top-right-radius:4px}
 .captionBubble .meta{color:rgba(255,255,255,.88)}
@@ -1275,13 +1281,13 @@ body.userListMode #newChatFab{display:grid}
    avatar/badge cut aachu. Bubble ipa row-kulla shrink aagum, media/voice/
    album width screen-ku adapt aagum, badge-ku row padding reserve. */
 #msgs{overflow-x:hidden;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
-.row{box-sizing:border-box;max-width:min(88%,560px);padding:0 5px;min-width:0}
-.row .av{flex:0 0 30px}
-.row .bubble{flex:0 1 auto;min-width:0;max-width:calc(100% - 41px);box-sizing:border-box}
+.row{box-sizing:border-box;max-width:min(84%,560px);padding:0 3px;min-width:0}
+.row .av{flex:0 0 26px;width:26px;height:26px}
+.row .bubble{flex:0 0 auto;min-width:0;max-width:min(78vw,480px);box-sizing:border-box}
 .av .verifiedBadge{right:-3px;bottom:-3px}
 .nmRow{min-width:0}
 .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vn{width:min(248px,58vw);max-width:100%;box-sizing:border-box}
+.vn{width:min(232px,56vw);max-width:100%;box-sizing:border-box}
 .bubble.media img,.bubble.media video,.bubble.media .mediaWrap.isPhoto img,.bubble.media .waiting{width:min(250px,58vw);max-width:100%}
 .bubble.bareMedia .mediaWrap,.bubble.bareMedia .mediaSlot{max-width:100%}
 .bubble.bareMedia .mediaWrap img,.bubble.bareMedia .mediaWrap video{max-width:100%;height:auto}
@@ -1290,7 +1296,7 @@ body.userListMode #newChatFab{display:grid}
 .bubble.sticker .stickerImg{width:min(190px,50vw)}
 .bubble audio{width:min(230px,54vw);max-width:100%}
 .quoteBox span{max-width:100%}
-@media (max-width:400px){.row{max-width:93%}}
+@media (max-width:400px){.row{max-width:90%}}
 @media (min-width:768px){.row{max-width:min(72%,560px)}}
 /* v102 smooth: glass look apdiye, paint mattum light. Bubble periya
    shadow scroll-la ovvoru frame-um repaint; chinna shadow same glass feel.
@@ -7074,7 +7080,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=122").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=123").then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
