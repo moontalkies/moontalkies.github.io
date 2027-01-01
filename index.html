@@ -3622,13 +3622,13 @@ function mtCloseSwipes(except){
 function mtSwipeDelete(row,label,onDelete){
   var wrap=document.createElement("div");wrap.className="swipeWrap";
   var del=document.createElement("button");del.type="button";del.className="swipeDel";
-  del.textContent="Delete";del.setAttribute("aria-label",label);
+  del.innerHTML=icon("trash");del.setAttribute("aria-label",label);del.title="Delete";
   del.onclick=function(ev){ev.stopPropagation();mtCloseSwipes();onDelete()};
   wrap.appendChild(del);wrap.appendChild(row);
   var sx=0,sy=0,base=0,drag=false,moved=false,suppress=false,pid=null;
   row.addEventListener("pointerdown",function(ev){
     sx=ev.clientX;sy=ev.clientY;pid=ev.pointerId;moved=false;drag=false;
-    base=wrap.classList.contains("open")?-96:0;
+    base=wrap.classList.contains("open")?-72:0;
     if(!wrap.classList.contains("open"))mtCloseSwipes(wrap);
   });
   row.addEventListener("pointermove",function(ev){
@@ -3640,7 +3640,7 @@ function mtSwipeDelete(row,label,onDelete){
       drag=true;moved=true;row.style.transition="none";wrap.classList.add("dragging");
       try{row.setPointerCapture(pid)}catch(e){}
     }
-    var x=Math.max(-96,Math.min(0,base+dx));
+    var x=Math.max(-72,Math.min(0,base+dx));
     row.style.transform="translateX("+x+"px)";
   });
   function end(ev){
@@ -9798,6 +9798,12 @@ header .t{overflow:hidden;min-width:0}
 #udRewardRow button.on{background:#0095f6;border-color:#0095f6}
 #udAv{position:relative;overflow:visible}#udAv img{border-radius:50%}
 @media(max-width:420px){#micBtn,#sendBtn{width:46px!important;height:46px!important;min-width:46px}#emojiBtn,#attachBtn,#vttLang{width:37px;min-width:37px}}
+
+/* v141 swipe delete icon only, no text/background */
+.swipeDel{width:72px;background:transparent!important;color:#fb7185;display:grid;place-items:center;border-radius:0}
+.swipeDel svg{width:27px;height:27px}
+.swipeDel:active{background:transparent!important;color:#e11d48}
+.swipeWrap.open .chatRow,.swipeWrap.open .userRow{transform:translateX(-72px)}
 </style>
 <script>
 /* v109: brand online dot — green online, red no connection, hollow grey
