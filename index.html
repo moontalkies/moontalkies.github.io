@@ -1165,7 +1165,7 @@ body.userListMode #newChatFab{display:grid}
 #mtSplash .mtSpLogoWrap{position:relative;width:min(82vw,430px);animation:mtSpLogoLoad 1.55s cubic-bezier(.22,1,.36,1) both}
 #mtSplash .mtSpLogoWrap::before{content:"";position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(ellipse,rgba(217,70,239,.42),rgba(249,115,22,.18) 55%,transparent 72%);filter:blur(26px);animation:mtSpGlow 1.55s ease both}
 #mtSplash .mtSpLogo{position:relative;width:100%;display:block;filter:drop-shadow(0 14px 34px rgba(147,51,234,.45))}
-#mtSplash .mtSpShine{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#mtSplash .mtSpShine{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:url("moontalkies-logo.png");mask-image:url("moontalkies-logo.png");-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;mask-mode:alpha}
 #mtSplash .mtSpShine::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-45%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);transform:skewX(-18deg);animation:mtSpShine 1.1s .75s ease both}
 @keyframes mtSpLogoLoad{0%{opacity:0;transform:scale(.78) translateY(22px);filter:blur(14px)}55%{opacity:1;filter:blur(0)}78%{transform:scale(1.035) translateY(0)}100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
 @keyframes mtSpGlow{0%{opacity:0;transform:scale(.7)}60%{opacity:1}100%{opacity:.75;transform:scale(1.08)}}
@@ -1405,7 +1405,7 @@ header,#wcHead{background:rgba(10,28,42,.72)}
   </header>
   <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Search in this chat" autocomplete="off" maxlength="60"><span id="chatSearchCount"></span><button class="csBtn" id="chatSearchPrev" type="button" title="Previous">↑</button><button class="csBtn" id="chatSearchNext" type="button" title="Next">↓</button><button class="csBtn" id="chatSearchClose" type="button" title="Close search">✕</button></div>
   <div id="chatList">
-    <div class="alTop"><div class="alBrandWrap"><img class="alBrandLogo" src="icon-192.png?v=moonicon2" alt=""><span class="alBrand">MoonTalk</span><span id="alOnlineDot" class="alOnlineDot" role="img" aria-label="Online"></span></div><div class="alTopBtns"><button id="alSearchBtn" type="button" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button id="alMenuBtn" type="button" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
+    <div class="alTop"><div class="alBrandWrap"><img class="alBrandLogo" src="moontalkies-logo.png" alt="MoonTalkies"><span class="alBrand">MoonTalk</span><span id="alOnlineDot" class="alOnlineDot" role="img" aria-label="Online"></span></div><div class="alTopBtns"><button id="alSearchBtn" type="button" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button id="alMenuBtn" type="button" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
     <div id="alSearch" style="display:none"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="alSearchInput" placeholder="Search chats" autocomplete="off" maxlength="40"></div>
     <div class="alChips"><button type="button" data-alf="all" class="on">All</button><button type="button" data-alf="unread">Unread</button><button type="button" data-alf="online">Online</button></div>
     <div id="chatListHead">Private Chat</div><div id="chatRows"></div>
@@ -8716,8 +8716,8 @@ html.mtScrolling *{animation-play-state:paused!important}
 @media (max-width:400px){#gate .card{margin-left:14px;margin-right:14px;padding:18px 16px 16px}#gateHero img{width:min(190px,62vw);height:auto}}
 @media (max-height:640px){#gateHero{padding-top:6px}#gateHero img{width:150px;height:auto}#gateHero h1{font-size:20px;margin-top:4px}#gateHero p{font-size:12.5px;margin-top:2px}#dpWrap,#dpImg{width:60px;height:60px}#dpImg{font-size:26px}#gate .card{margin-top:12px;padding-top:16px}}
 @media (max-height:480px){#gateHero img{width:112px;height:auto}#gateHero p{display:none}}
-/* v111 main top: logo + MoonTalk + online/offline icon (admin and user); v111 login hero new MoonTalkies logo */
-.alBrandWrap{display:flex;align-items:center;gap:8px;min-width:0} .alBrandLogo{flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover;display:block}
+/* v112 main top: new MoonTalkies logo (splash/login logo) + MoonTalk + online/offline icon (admin and user) */
+.alBrandWrap{display:flex;align-items:center;gap:8px;min-width:0} .alBrandLogo{flex:none;width:54px;height:36px;border-radius:0;object-fit:contain;display:block}
 .alOnlineDot{flex:none;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid rgba(255,255,255,.4)}
 .alOnlineDot.is-off{background:#f87171}
 .alOnlineDot.is-hidden{background:transparent;border-color:#9ca3af}
