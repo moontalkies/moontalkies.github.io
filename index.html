@@ -214,6 +214,7 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 .enc svg{width:14px;height:14px;display:inline-block;vertical-align:-2px}
 .sys{display:flex;align-items:center;gap:6px}.sys svg{width:15px;height:15px}
 #emptyMsg{align-self:center;font-size:13.5px;margin-top:24px;text-align:center;line-height:1.6}
+#mtOutageNote{align-self:center;max-width:88%;font-size:12px;line-height:1.5;text-align:center;padding:8px 14px;border-radius:999px;margin:10px 0 4px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.88)}
 .av{font-size:13px;font-weight:700}
 .tick{display:inline-flex}.tick svg{width:17px;height:12px;stroke-width:2.2}
 .meta{display:inline-flex;align-items:center;gap:2px}
@@ -2917,6 +2918,7 @@ function openRoom(ownerName,focus,ownerKey){
   setChatChrome(true);
   mtLoadCachedRoom(currentRoom);
   renderRoomMessages();
+  if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode&&typeof mtAwFallbackRoom==="function")mtAwFallbackRoom(currentRoom);
   if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);if(typeof mtCheckRoomClear==="function")mtCheckRoomClear(currentRoom);
   try{sendPresence(true)}catch(e){}
   markRoomRead();
@@ -2932,7 +2934,7 @@ function openDm(peerName,peerId,focus,peerKey){
   currentRoom=dmRoomId(meKey(),currentPeerKey);currentRoomName=currentPeerName;
   loadRoomWallpaper(peerName);
   $("chatTitle").textContent=currentPeerName;paintPeerUserLine();
-  setHeaderDp();refreshPresenceUI();setChatChrome(true);mtLoadCachedRoom(currentRoom);renderRoomMessages();if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);if(typeof mtCheckRoomClear==="function")mtCheckRoomClear(currentRoom);try{sendPresence(true)}catch(e){}markRoomRead();
+  setHeaderDp();refreshPresenceUI();setChatChrome(true);mtLoadCachedRoom(currentRoom);renderRoomMessages();if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode&&typeof mtAwFallbackRoom==="function")mtAwFallbackRoom(currentRoom);if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);if(typeof mtCheckRoomClear==="function")mtCheckRoomClear(currentRoom);try{sendPresence(true)}catch(e){}markRoomRead();
   if(focus!==false&&window.innerWidth>768)$("textBox").focus();
 }
 /* v76 instant paint: latest room messages localStorage cache (heavy data strip).
@@ -2954,6 +2956,12 @@ function mtCacheRoomNow(room){
       if(m.stickerImg&&String(m.stickerImg).length<3000)c.stickerImg=m.stickerImg;
       c.room=room;c.ts=tsMs(m.ts);c._cached=1;items.push([id,c]);
     });
+    /* v124: empty/partial render cache-a wipe/shrink pannaadhu — pazhaya
+       cache-oda merge. Quota outage-la empty fallback vandhalum cache irukum. */
+    if(!items.length)return;
+    try{var _old=JSON.parse(localStorage.getItem("moontalkRoomCache:"+room)||"[]")||[];
+      var _have={};items.forEach(function(it){_have[it[0]]=1});
+      _old.forEach(function(it){if(it&&it[0]&&it[1]&&!_have[it[0]]&&!mtIsClearedMsg(it[1]))items.push(it)});}catch(e){}
     items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
     localStorage.setItem("moontalkRoomCache:"+room,JSON.stringify(items.slice(-60)));
   }catch(e){}
@@ -3046,13 +3054,14 @@ function renderRoomMessages(){
   var _latest=items.slice(_cut),_older=items.slice(0,_cut);
   var _frag=document.createDocumentFragment();_renderInto(_latest,_frag);
   if(_box){_box.querySelectorAll(".row,.sys,#emptyMsg").forEach(function(el){el.remove()});_box.appendChild(_frag)}
-  if(!items.length&&_box){var em=document.createElement("div");em.id="emptyMsg";em.textContent="No messages yet — say hello!";_box.appendChild(em)}
+  if(!items.length&&_box){var em=document.createElement("div");em.id="emptyMsg";em.textContent=(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode)?MT_OUTAGE_TEXT:"No messages yet — say hello!";_box.appendChild(em)}
   mtPinBottom(_room);mtScrollBottomNow();mtCacheRoom(_room);
   /* v102: pazhadhu queue-la; mela scroll panna mtLoadOlder 30-30-a prepend.
      Idle-la ellaam DOM-ku vandha dhaan scroll lag — ipa varadhu. */
   _mtOlderQueue=_older.slice();_mtOlderRoom=_room;
   _mtQueuedIds=new Set(_older.map(function(it){return it[0]}));
   mtHookOlderScroll();
+  if(typeof mtPaintOutageNote==="function")mtPaintOutageNote();
 }
 function tsMs(ts){if(!ts)return 0;if(ts.toDate)return ts.toDate().getTime();if(ts.seconds)return ts.seconds*1000;return new Date(ts).getTime()||0}
 function lastMsgFor(room){
@@ -4111,6 +4120,7 @@ function mtAwRowToMsg(row){
 }
 async function mtAwFallbackRoom(room){
   if(!room)return 0;
+  if(typeof mtLoadCachedRoom==="function")mtLoadCachedRoom(room); /* v124 cache merge, wipe illa */
   try{
     var rows=await mtAwFetchRows([
       {method:"equal",attribute:"room_key",values:[room]},
@@ -4125,8 +4135,9 @@ async function mtAwFallbackRoom(room){
       if(!old||old._cached){allMsgs.set(id,m);fresh++}
       else if(old._awFallback)allMsgs.set(id,m);
     });
-    if(fresh&&currentRoom===room&&typeof renderRoomMessages==="function")renderRoomMessages();
+    if(currentRoom===room&&typeof renderRoomMessages==="function")renderRoomMessages(); /* v124 fresh 0 aanalum Loading-la nikkadhu */
     if(fresh&&entered&&!currentRoom&&typeof renderChatList==="function")renderChatList();
+    mtPaintOutageNote();
     return fresh;
   }catch(e){return 0}
 }
@@ -4156,18 +4167,34 @@ async function mtAwFallbackWebsite(){
     return fresh;
   }catch(e){return 0}
 }
+var MT_OUTAGE_TEXT="Old messages are temporarily unavailable — they will return after the Firebase reset (~1:30 PM IST tomorrow). New messages sent now will continue in this chat.";
+function mtPaintOutageNote(){
+  try{
+    var box=$("msgs");if(!box)return;
+    var note=document.getElementById("mtOutageNote");
+    if(mtAwFallbackMode&&currentRoom){
+      if(!note){note=document.createElement("div");note.id="mtOutageNote";note.textContent=MT_OUTAGE_TEXT}
+      if(box.firstChild!==note)box.insertBefore(note,box.firstChild);
+      var em=$("emptyMsg");
+      if(em&&!box.querySelector(".row"))em.textContent=MT_OUTAGE_TEXT;
+      else if(em&&box.querySelector(".row"))em.remove();
+    }else if(note)note.remove();
+  }catch(e){}
+}
 function mtAwSetFallback(on){
   if(on){
-    if(mtAwFallbackMode)return;mtAwFallbackMode=true;
+    if(mtAwFallbackMode){if(currentRoom)mtAwFallbackRoom(currentRoom);mtPaintOutageNote();return}
+    mtAwFallbackMode=true;
     var tick=function(){
       if(!mtAwFallbackMode)return;
       if(currentRoom)mtAwFallbackRoom(currentRoom);
       if(isAdmin)mtAwFallbackWebsite();
     };
-    tick();mtAwPollTimer=setInterval(tick,8000);
+    tick();mtAwPollTimer=setInterval(tick,8000);mtPaintOutageNote();
   }else{
     mtAwFallbackMode=false;
     if(mtAwPollTimer){clearInterval(mtAwPollTimer);mtAwPollTimer=null}
+    mtPaintOutageNote();
   }
 }
 function isReceiverOf(m){
@@ -4439,7 +4466,7 @@ var listening=false,seenInvites=new Set();
    Password mudinja apram mattum call aagum (openRoom post-login). */
 async function mtPriorityRoomFetch(room){
   if(!room)return;
-  if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode)mtAwFallbackRoom(room); /* v108 fallback mode mattum */
+  if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode){await mtAwFallbackRoom(room);return} /* v124 outage: Appwrite mattum, Firestore hang/quota venda */
   var t0=performance.now();
   try{
     await ensureDb();
@@ -4625,7 +4652,7 @@ async function startListening(){
     }
   },function(){
     try{mtAwSetFallback(true)}catch(e){} /* v108 fallback */
-    var empty=$("emptyMsg");if(empty&&!(typeof rendered!=="undefined"&&rendered.size))empty.textContent="Could not connect. Check your internet connection and try again.";
+    var empty=$("emptyMsg");if(empty&&!(typeof rendered!=="undefined"&&rendered.size))empty.textContent=MT_OUTAGE_TEXT;mtPaintOutageNote();
   });},isAdmin?1500:0); /* v79 defer cache/fast-lane first paint; v120 user peer list defer illa, admin registry cache instant */
   /* v78 fast lane: latest 20 docs mattum thani listener. Pudhu msg vandha
      main 600-doc snapshot process mudiyura varaikum wait pannama udane
@@ -4931,6 +4958,19 @@ document.addEventListener("click",function(e){
 },true);
 async function postDoc(obj){
   var _docId=obj._docId,ref;
+  if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode&&mtAwAllowed(obj)){
+    /* v124 outage-la Firestore setDoc hang aagum — direct Appwrite send */
+    obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=meKey();
+    if(myUserId)obj.senderUserId=myUserId;
+    if(isDmRoom(obj.room||currentRoom)&&!obj.dmPeerKey){obj.dmPeerKey=currentPeerKey;obj.dmPeerName=currentPeerName;if(currentPeerId)obj.dmPeerId=currentPeerId}
+    if(myDp)obj.dp=myDp;
+    if(currentRoom&&!obj.room)obj.room=currentRoom;
+    if(typeof obj.ts!=="number")obj.ts=Date.now();
+    delete obj._docId;
+    var _fid2=_docId||mtNewMsgId();
+    if(!await mtAwUpsert(obj,_fid2,"web-fallback"))throw new Error("appwrite-send-failed");
+    return {id:_fid2};
+  }
   try{
     await ensureDb();obj.name=myName;obj.uid=myUid;obj.fromAdmin=!!isAdmin;obj.senderKey=meKey();if(myUserId)obj.senderUserId=myUserId;if(isDmRoom(obj.room||currentRoom)&&obj.kind!=="capture-alert"&&!obj.dmPeerKey){obj.dmPeerKey=currentPeerKey;obj.dmPeerName=currentPeerName;if(currentPeerId)obj.dmPeerId=currentPeerId}if(myDp&&obj.kind!=="capture-alert")obj.dp=myDp;if(obj.kind!=="gif-config"&&obj.kind!=="push-config"&&currentRoom&&!obj.room)obj.room=currentRoom;obj.ts=FB.serverTimestamp();delete obj._docId;
     if(_docId){ref=FB.doc(msgsCol,_docId);await FB.setDoc(ref,obj)}else ref=await FB.addDoc(msgsCol,obj);
@@ -7080,7 +7120,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=123").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=124").then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
