@@ -1449,7 +1449,7 @@ header,#wcHead{background:rgba(10,28,42,.72)}
         <button class="alItem" id="alCallRelayBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>Call relay</button>
       </div>
       <button class="alItem alDanger" id="alLogOffBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log off</button>
-      <div class="alFoot" id="alFoot"></div><div class="alVersion" id="alVersion">Version: 1.39</div>
+      <div class="alFoot" id="alFoot"></div><div class="alVersion" id="alVersion">Version: 1.40</div>
     </aside>
   </div>
   <button id="newChatFab" type="button" title="New chat" aria-label="New chat"><svg class="icn"><use href="#i-chat"/></svg></button>
@@ -1505,12 +1505,12 @@ header,#wcHead{background:rgba(10,28,42,.72)}
   <div id="replyBar"><div class="rbMid"><b id="replyName"></b><span id="replyText"></span></div><button id="replyCancel" type="button" title="Cancel reply">✕</button></div>
   <div id="recBar"><div id="recDot"></div><canvas id="recCanvas"></canvas><div id="recTime">0:00</div><button id="recStop" type="button" title="Stop and send"><svg class="icn"><use href="#i-stop"/></svg></button></div>
   <div id="bar">
-    <div id="attachMenu"><button type="button" id="attachCameraOpt"><svg class="icn"><use href="#i-camera"/></svg>Camera</button><button type="button" id="attachFileOpt"><svg class="icn"><use href="#i-clip"/></svg>Photo / Video / File</button></div><div id="micMenu"><button type="button" id="voiceTextOpt"><svg class="icn"><use href="#i-mic"/></svg><span id="voiceTextLbl">Voice to Text</span></button><button type="button" id="voiceNoteOpt"><svg class="icn"><use href="#i-wave"/></svg>Voice Note</button></div>
+    <div id="attachMenu"><button type="button" id="attachCameraOpt"><svg class="icn"><use href="#i-camera"/></svg>Camera</button><button type="button" id="attachFileOpt"><svg class="icn"><use href="#i-clip"/></svg>Photo / Video / File</button></div><div id="vttLangMenu"><div class="vlHead">Voice to Text</div><button type="button" data-vttlang="en-IN"><span class="vlBadge">EN</span>English<span class="vlSub">Tap to speak</span></button><button type="button" data-vttlang="ta-IN"><span class="vlBadge">த</span>Tamil<span class="vlSub">Tap to speak</span></button><button type="button" data-vttlang="tanglish"><span class="vlBadge">TA</span>Tanglish<span class="vlSub">Tap to speak</span></button></div><div id="micMenu"><button type="button" id="voiceTextOpt"><svg class="icn"><use href="#i-mic"/></svg><span id="voiceTextLbl">Voice to Text</span></button><button type="button" id="voiceNoteOpt"><svg class="icn"><use href="#i-wave"/></svg>Voice Note</button></div>
     <div id="inputWrap">
       <button id="emojiBtn" type="button" title="Emoji / Sticker / GIF"><svg class="icn"><use href="#i-smile"/></svg></button>
       <textarea id="textBox" rows="1" placeholder="Message"></textarea>
       <button id="attachBtn" type="button" title="Photo / Video / GIF"><svg class="icn"><use href="#i-clip"/></svg></button>
-      <button id="vttLang" type="button" title="Voice to text">\u0ba4</button>
+      <button id="vttLang" type="button" title="Voice to text" aria-label="Voice to text"><svg viewBox="0 0 36 26" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5.6" y="5" width="6.8" height="11" rx="3.4"/><path d="M3 12a6 6 0 0 0 12 0"/><path d="M9 18v3.4"/><path d="M5.4 21.6h7.2"/><path d="M19 8h13"/><path d="M19 13h10"/><path d="M19 18h7"/></g></svg></button>
     </div>
     <button id="micBtn" type="button" title="Voice to Text / Voice Note"><svg class="icn"><use href="#i-mic"/></svg></button>
     <button id="sendBtn" type="button" title="Send" style="display:none"><svg class="icn"><use href="#i-send"/></svg></button>
@@ -5603,31 +5603,66 @@ function emojiPick(e){
   var r=emojiRecent().filter(function(x){return x!==out});r.unshift(out);r=r.slice(0,48);
   try{localStorage.setItem("moontalkRecentEmoji",JSON.stringify(r))}catch(err){}
 }
-function emojiRender(list,title){
-  var g=$("gridEmoji");g.innerHTML="";$("emojiGridTitle").textContent=title;
-  if(!list.length){g.innerHTML='<div style="grid-column:1/-1;color:#8696a0;font-size:13.5px;text-align:center;padding:18px">No emoji found</div>';return}
-  var frag=document.createDocumentFragment();
-  list.forEach(function(item){
-    var sp=item.indexOf(" "),e=sp>0?item.slice(0,sp):item,nm=sp>0?item.slice(sp+1):"";
-    var b=document.createElement("button");b.type="button";fillEmojiBtn(b,e);b.title=nm;
-    b.onclick=function(){emojiPick(e)};frag.appendChild(b);
-  });
-  g.appendChild(frag);
+/* v140 continuous emoji scroll: ella category-um ore list-la, scroll
+   panna aduthu aduthu category varum. Heading + category icon highlight
+   scroll position-ku etha madhri maarum, icon tap = andha category jump.
+   Sections content-visibility: offscreen paint skip, scroll smooth. */
+var emojiAllBuilt=false,emojiSearching=false,emojiScrollLock=0;
+function emojiBtn(item){
+  var sp=item.indexOf(" "),e=sp>0?item.slice(0,sp):item,nm=sp>0?item.slice(sp+1):"";
+  var b=document.createElement("button");b.type="button";fillEmojiBtn(b,e);b.title=nm;
+  b.onclick=function(){emojiPick(e)};return b;
 }
-function emojiShowCat(i){
+function emojiSection(idx,title,list){
+  var sec=document.createElement("div");sec.className="emojiSec";sec.id="emojiSec"+idx;sec.dataset.cat=idx;
+  var h=document.createElement("div");h.className="emojiSecTitle";h.textContent=title;sec.appendChild(h);
+  var gr=document.createElement("div");gr.className="emojiSecGrid";
+  if(!list.length){gr.innerHTML='<div style="grid-column:1/-1;color:#8696a0;font-size:13.5px;text-align:center;padding:14px">No emoji yet</div>'}
+  else{var frag=document.createDocumentFragment();list.forEach(function(item){frag.appendChild(emojiBtn(item))});gr.appendChild(frag)}
+  sec.appendChild(gr);return sec;
+}
+function emojiRender(list,title){
+  var g=$("gridEmoji");g.innerHTML="";$("emojiGridTitle").textContent="";
+  if(!list.length){g.innerHTML='<div style="color:#8696a0;font-size:13.5px;text-align:center;padding:18px">No emoji found</div>';return}
+  g.appendChild(emojiSection(-1,title,list));
+}
+function emojiBuildAll(){
+  var g=$("gridEmoji");g.innerHTML="";$("emojiGridTitle").textContent="";
+  var frag=document.createDocumentFragment();
+  frag.appendChild(emojiSection(0,"Recent",emojiRecent()));
+  EMOJI_CATS.forEach(function(c,i){frag.appendChild(emojiSection(i+1,c[0],c[2].split("|")))});
+  g.appendChild(frag);emojiAllBuilt=true;emojiSearching=false;
+}
+function emojiSetCat(i){
   emojiCatIdx=i;
   document.querySelectorAll("#emojiCats button").forEach(function(x,j){x.classList.toggle("on",j===i)});
-  $("emojiToneRow").style.display=(i===2)?"flex":"none"; /* People category */
-  if(i===0){emojiRender(emojiRecent(),"Recent");return}
-  var c=EMOJI_CATS[i-1];
-  emojiRender(c[2].split("|"),c[0]+" · "+(c[2].split("|").length));
+  $("emojiToneRow").style.display=(i===2&&!emojiSearching)?"flex":"none"; /* People category */
+}
+function emojiSecTop(sec,panel){
+  return sec.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop;
+}
+function emojiShowCat(i){
+  if(emojiSearching||!emojiAllBuilt)emojiBuildAll();
+  emojiSetCat(i);
+  var sec=$("emojiSec"+i),panel=$("panel");
+  if(sec&&panel){emojiScrollLock=Date.now()+450;
+    panel.scrollTop=Math.max(0,emojiSecTop(sec,panel)-64);}
+}
+function emojiScrollSync(){
+  if(emojiSearching||!emojiAllBuilt)return;
+  if(Date.now()<emojiScrollLock)return;
+  var panel=$("panel");if(!panel||panel.style.display!=="block")return;
+  if(typeof mtPanelTab!=="undefined"&&mtPanelTab!=="emoji")return;
+  var y=panel.scrollTop+90,cur=0;
+  for(var i=0;i<=EMOJI_CATS.length;i++){var sec=$("emojiSec"+i);if(sec&&emojiSecTop(sec,panel)<=y)cur=i}
+  if(cur!==emojiCatIdx)emojiSetCat(cur);
 }
 (function(){
   var catsEl=$("emojiCats");
   var all=[["Recent","🕘"]].concat(EMOJI_CATS.map(function(c){return[c[0],c[1]]}));
   all.forEach(function(c,i){
     var b=document.createElement("button");b.type="button";b.textContent=c[1];b.title=c[0];b.setAttribute("aria-label",c[0]);
-    b.onclick=function(){$("emojiSearch").value="";emojiShowCat(i)};catsEl.appendChild(b);
+    b.onclick=function(){$("emojiSearch").value="";emojiSearching=false;emojiShowCat(i)};catsEl.appendChild(b);
   });
   var tones=[["","#f7c948"],["\u{1F3FB}","#f9dbbd"],["\u{1F3FC}","#f1c27d"],["\u{1F3FD}","#e0ac69"],["\u{1F3FE}","#c68642"],["\u{1F3FF}","#8d5524"]];
   tones.forEach(function(t,i){
@@ -5638,16 +5673,21 @@ function emojiShowCat(i){
       b.classList.add("on")};
     $("emojiToneRow").appendChild(b);
   });
+  $("panel").addEventListener("scroll",function(){
+    if(emojiScrollSync._raf)return;
+    emojiScrollSync._raf=requestAnimationFrame(function(){emojiScrollSync._raf=0;emojiScrollSync()});
+  },{passive:true});
   $("emojiSearch").addEventListener("input",function(){
     var q=this.value.trim().toLowerCase();
-    if(!q){emojiShowCat(emojiCatIdx);return}
+    if(!q){emojiSearching=false;emojiBuildAll();emojiShowCat(emojiCatIdx);return}
+    emojiSearching=true;
     var out=[];
     EMOJI_CATS.forEach(function(c){c[2].split("|").forEach(function(item){
       if(item.toLowerCase().indexOf(q)>-1&&out.length<300)out.push(item)})});
     $("emojiToneRow").style.display="none";
     emojiRender(out,"Search results · "+out.length);
   });
-  emojiShowCat(1);
+  emojiSetCat(1);
 })();
 var IMG_STICK_PACKS=[["Tamil Tanglish", [["stickers/tamil-super.webp", "Super!"], ["stickers/tamil-semma.webp", "Semma!"], ["stickers/tamil-paavam.webp", "Paavam"], ["stickers/tamil-loosu.webp", "Loosu"], ["stickers/tamil-nalla-iruku.webp", "Nalla Iruku"], ["stickers/tamil-sirippu.webp", "Sirippu"], ["stickers/tamil-love-you.webp", "Love You"], ["stickers/tamil-thoongu.webp", "Thoongu"], ["stickers/tamil-thanks-dude.webp", "Thanks Dude"]]], ["Emotions", [["stickers/emo1-miss-you.webp", "Miss You"], ["stickers/emo1-chellam.webp", "Chellam"], ["stickers/emo1-kutty.webp", "Kutty"], ["stickers/emo1-en-uyire.webp", "En Uyire"], ["stickers/emo1-kovama.webp", "Kovama?"], ["stickers/emo1-sorry-da.webp", "Sorry Da"], ["stickers/emo1-saptiya.webp", "Saptiya?"], ["stickers/emo1-paathu-po.webp", "Paathu Po"], ["stickers/emo1-seekram-va.webp", "Seekram Va"], ["stickers/emo1-enna-panra.webp", "Enna Panra?"], ["stickers/emo1-nalla-thoongu.webp", "Nalla Thoongu"], ["stickers/emo1-good-morning.webp", "Good Morning"]]], ["Emotions 2", [["stickers/emo2-azhatha.webp", "Azhatha"], ["stickers/emo2-sirichidu.webp", "Sirichidu"], ["stickers/emo2-vekkama.webp", "Vekkama?"], ["stickers/emo2-bayama-iruku.webp", "Bayama Iruku"], ["stickers/emo2-sandhosham.webp", "Sandhosham"], ["stickers/emo2-kadavule.webp", "Kadavule"], ["stickers/emo2-aiyoo.webp", "Aiyoo"], ["stickers/emo2-paravala.webp", "Paravala"], ["stickers/emo2-nambikkai.webp", "Nambikkai"], ["stickers/emo2-thookam-varudhu.webp", "Thookam Varudhu"], ["stickers/emo2-pasikudhu.webp", "Pasikudhu"], ["stickers/emo2-jolly.webp", "Jolly"]]]];
 
@@ -5750,6 +5790,8 @@ GIFS.forEach(function(g){var d=document.createElement("button");d.type="button";
   d.onclick=function(){sendTextMsg(g[0],{gif:true,label:g[1]}).catch(function(){})};$("gridGif").appendChild(d)});
 var mtPanelTab="emoji";
 function mtPanelShow(show){
+  if(show&&typeof emojiAllBuilt!=="undefined"&&!emojiAllBuilt&&typeof emojiBuildAll==="function")emojiBuildAll();
+  else if(show&&typeof emojiAllBuilt!=="undefined"&&emojiAllBuilt&&!emojiSearching){var _r=$("emojiSec0");if(_r)_r.replaceWith(emojiSection(0,"Recent",emojiRecent()))}
   $("panel").style.display=show?"block":"none";
   $("emojiBtn").innerHTML=icon(show?"keyboard":"smile");
   $("emojiBtn").title=show?"Keyboard":"Emoji / Sticker / GIF";
@@ -6174,7 +6216,7 @@ $("apSend").onclick=async function(){
   closeAttachPreview();
   handleFiles(files,caps,quality);
 };
-$("attachBtn").onclick=function(e){e.stopPropagation();mtApplyAttachRules();$("micMenu").classList.remove("show");$("attachMenu").classList.toggle("show")};
+$("attachBtn").onclick=function(e){e.stopPropagation();mtApplyAttachRules();$("micMenu").classList.remove("show");$("vttLangMenu").classList.remove("show");$("attachMenu").classList.toggle("show")};
 $("attachFileOpt").onclick=function(){$("attachMenu").classList.remove("show");$("fileInput").click()};
 $("attachCameraOpt").onclick=function(){$("attachMenu").classList.remove("show");$("camInput").click()};
 document.addEventListener("click",function(e){if(!$("attachMenu").contains(e.target))$("attachMenu").classList.remove("show")});
@@ -6580,21 +6622,37 @@ var vttRec=null,vttLang=localStorage.getItem("moontalkVttLang")||"ta-IN",vttBase
 function vttBaseFromBox(box){return box.value?box.value.replace(/\s+$/,"")+" ":""}
 if(["en-IN","ta-IN","tanglish"].indexOf(vttLang)<0)vttLang="ta-IN";
 function vttLangName(){return vttLang==="en-IN"?"English":vttLang==="tanglish"?"Tanglish":"Tamil"}
-function vttLangLabel(){$("vttLang").textContent=vttLang==="en-IN"?"EN":vttLang==="tanglish"?"TA":"\u0ba4";$("vttLang").title="Voice to text: "+vttLangName()+" (tap to speak, hold to change language)"}
+function vttLangLabel(){$("vttLang").title="Voice to text: "+vttLangName()+" (tap to choose language)";$("vttLang").setAttribute("aria-label","Voice to text")}
 vttLangLabel();
-/* v121: text vandhadhum veliya mic send icon-ah maaridum — textbox ulla
-   EN / \u0ba4 / TA icon-e continue button. Tap panna meendum pesalam,
-   pudhu text pazhaya text-oda append aagum. Long-press language change. */
+/* v140: textbox ulla small mic+text-lines icon (Option 1). Tap panna
+   EN / Tamil / Tanglish menu varum, language click panna udane recording
+   start aagum, text pazhaya text-oda append aagum. Veliya mic = voice
+   note, apdiye. Listening time-la icon tap = stop. */
+function vttLangMenuClose(){$("vttLangMenu").classList.remove("show")}
 (function(){
-  var btn=$("vttLang"),timer=0,long=false;
-  btn.addEventListener("pointerdown",function(){long=false;clearTimeout(timer);timer=setTimeout(function(){long=true;
-    stopVoiceToText();vttLang=vttLang==="en-IN"?"ta-IN":vttLang==="ta-IN"?"tanglish":"en-IN";
-    try{localStorage.setItem("moontalkVttLang",vttLang)}catch(e){}
-    vttLangLabel();toast("Voice to text language: "+vttLangName()+" \u2014 tap "+btn.textContent+" to speak");
-  },550)});
-  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){btn.addEventListener(ev,function(){clearTimeout(timer)})});
+  var btn=$("vttLang");
   btn.addEventListener("contextmenu",function(e){e.preventDefault()});
-  btn.onclick=function(){if(long){long=false;return}startVoiceToText()};
+  btn.onclick=function(e){
+    e.stopPropagation();
+    if(vttRec||vttApkActive){vttLangMenuClose();stopVoiceToText();return}
+    $("attachMenu").classList.remove("show");$("micMenu").classList.remove("show");
+    document.querySelectorAll("#vttLangMenu button[data-vttlang]").forEach(function(b){
+      b.style.background=(b.dataset.vttlang===vttLang)?"rgba(127,127,127,.22)":"";
+    });
+    $("vttLangMenu").classList.toggle("show");
+  };
+  document.querySelectorAll("#vttLangMenu button[data-vttlang]").forEach(function(b){
+    b.onclick=function(e){
+      e.stopPropagation();
+      vttLang=b.dataset.vttlang;
+      try{localStorage.setItem("moontalkVttLang",vttLang)}catch(err){}
+      vttLangLabel();vttLangMenuClose();
+      startVoiceToText();
+    };
+  });
+  document.addEventListener("click",function(e){
+    if(!$("vttLangMenu").contains(e.target)&&!btn.contains(e.target))vttLangMenuClose();
+  });
 })();
 function tamilToTanglish(txt){
   var words={"டூட்":"dude","போட்டோ":"photo","ஃபோட்டோ":"photo","ரெடி":"ready","ஸ்டூடியோ":"studio","ஓகே":"ok","சூப்பர்":"super","தேங்க்ஸ்":"thanks","ஹாய்":"hi","ப்ளீஸ்":"please","வாட்ஸ்அப்":"WhatsApp","நாளைக்கு":"naalaiku","இன்னைக்கு":"innaiku","நேத்து":"nethu","எப்படி":"eppadi","இருக்க":"iruka","இருக்கீங்க":"irukeenga","ஆகிடும்":"aagidum","ஆயிடும்":"aayidum","வேணும்":"venum","வேண்டாம்":"vendam","பண்ணு":"pannu","பண்ணுங்க":"pannunga","சொல்லு":"sollu","சொல்லுங்க":"sollunga","பாரு":"paaru","பாருங்க":"paarunga","வா":"vaa","வாங்க":"vaanga","போ":"po","போங்க":"ponga","நான்":"naan","நீ":"nee","நீங்க":"neenga","எனக்கு":"enakku","உனக்கு":"unakku","அவன்":"avan","அவள்":"aval","இது":"idhu","அது":"adhu","என்ன":"enna","எங்க":"enga","எப்போ":"eppo","ஏன்":"yen","ஆமா":"aama","இல்ல":"illa","சரி":"sari","கொஞ்சம்":"konjam","ரொம்ப":"romba","நல்லா":"nalla","வீடு":"veedu","கடை":"kadai","வேலை":"velai","பணம்":"panam","சாப்பாடு":"saapadu","தண்ணி":"thanni","காபி":"coffee","டீ":"tea","போன்":"phone","வீடியோ":"video","கால்":"call","மெசேஜ்":"message","அனுப்பு":"anupu","அனுப்புங்க":"anupunga"};
@@ -6682,7 +6740,7 @@ window.mtApkVoiceText=function(text,lang,isFinal,base){
     vttApkBase=String(base);box.value=vttApkBase+t5;vttApkLast=box.value;
     box.style.height="auto";box.style.height=Math.min(100,box.scrollHeight)+"px";
     try{noteTyping()}catch(e){}
-    vttApkActive=!isFinal;$("micBtn").classList.toggle("listening",!isFinal);mtComposerMode();
+    vttApkActive=!isFinal;$("micBtn").classList.toggle("listening",!isFinal);$("vttLang").classList.toggle("listening",!isFinal);mtComposerMode();
     box.placeholder=isFinal?"Message":"Listening\u2026 speak now";
     if(isFinal&&box.value.trim())box.focus();
     return;
@@ -6697,16 +6755,16 @@ window.mtApkVoiceText=function(text,lang,isFinal,base){
   box.value=vttApkBase+t;vttApkLast=box.value;
   box.style.height="auto";box.style.height=Math.min(100,box.scrollHeight)+"px";
   try{noteTyping()}catch(e){}
-  vttApkActive=true;$("micBtn").classList.add("listening");box.placeholder="Listening\u2026 speak now";
+  vttApkActive=true;$("micBtn").classList.add("listening");$("vttLang").classList.add("listening");box.placeholder="Listening\u2026 speak now";
   if(isFinal){
     vttApkBase=vttBaseFromBox(box);vttApkLast=box.value;
-    vttApkActive=false;$("micBtn").classList.remove("listening");box.placeholder="Message";mtComposerMode();
+    vttApkActive=false;$("micBtn").classList.remove("listening");$("vttLang").classList.remove("listening");box.placeholder="Message";mtComposerMode();
     if(box.value.trim())box.focus();
   }
 };
 window.mtApkVoiceEnd=function(){
   vttApkBase=null;vttApkLast=null;vttApkActive=false;
-  $("micBtn").classList.remove("listening");$("textBox").placeholder="Message";mtComposerMode();
+  $("micBtn").classList.remove("listening");$("vttLang").classList.remove("listening");$("textBox").placeholder="Message";mtComposerMode();
 };
 /* v89/APK v5: user composer clear/edit pannita native-kum sollanum —
    clear-na clearVoiceText() (native base reset), edit-na clear + pudhu
@@ -6736,7 +6794,7 @@ function startVoiceToText(){
   if(mtVoiceBridgeHas()){
     try{
       if(vttApkActive){mtVoiceBridgeStop();window.mtApkVoiceEnd();return}
-      vttApkBase=vttBaseFromBox($("textBox"));vttApkLast=$("textBox").value;vttApkActive=true;$("micBtn").classList.add("listening");mtComposerMode();
+      vttApkBase=vttBaseFromBox($("textBox"));vttApkLast=$("textBox").value;vttApkActive=true;$("micBtn").classList.add("listening");$("vttLang").classList.add("listening");mtComposerMode();
       $("textBox").placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now");
       if(mtVoiceBridgeStart(vttLang,vttApkBase))return;
       window.mtApkVoiceEnd();
@@ -6748,7 +6806,7 @@ function startVoiceToText(){
   var box=$("textBox");vttBase=vttBaseFromBox(box);vttLast=box.value;
   var r=new SR();vttRec=r;
   r.lang=vttLang==="tanglish"?"ta-IN":vttLang;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-  r.onstart=function(){$("micBtn").classList.add("listening");box.placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now");mtComposerMode()};
+  r.onstart=function(){$("micBtn").classList.add("listening");$("vttLang").classList.add("listening");box.placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now");mtComposerMode()};
   r.onresult=function(e){
     var txt="";
     for(var i=0;i<e.results.length;i++)txt+=e.results[i][0].transcript;
@@ -6766,7 +6824,7 @@ function startVoiceToText(){
     else if(e.error!=="aborted")toast("Voice to text stopped \u2014 tap the mic to try again");
   };
   r.onend=function(){
-    vttRec=null;vttLast=null;$("micBtn").classList.remove("listening");box.placeholder="Message";mtComposerMode();
+    vttRec=null;vttLast=null;$("micBtn").classList.remove("listening");$("vttLang").classList.remove("listening");box.placeholder="Message";mtComposerMode();
     if(box.value.trim())box.focus();
   };
   try{r.start()}catch(e){vttRec=null;toast("Voice to text could not start")}
@@ -6780,7 +6838,7 @@ $("micBtn").addEventListener("click",function(e){
   if(rec&&rec.state==="recording"){micMenuClose();rec.stop();return}
   if(vnStarting)return;
   if(vttRec||vttApkActive){micMenuClose();stopVoiceToText();return}
-  $("attachMenu").classList.remove("show");
+  $("attachMenu").classList.remove("show");$("vttLangMenu").classList.remove("show");
   $("voiceTextLbl").textContent="Voice to Text \u00b7 "+vttLangName();
   $("micMenu").classList.toggle("show");
 });
@@ -8929,7 +8987,7 @@ window.__mtSlideWcChatOut=function(done){
     for(var i=0;i<panels.length;i++){if(shown(panels[i])){hide(panels[i]);return true}}
     if(shown("incoming")){var d=$("declineBtn");if(d)d.click();else hide("incoming");return true}
     if(shown("call")){toast("Call in progress");return true}
-    var menus=["callMenu","magicMenu","attachMenu","micMenu","adminMenu","wcMenu"];
+    var menus=["callMenu","magicMenu","attachMenu","micMenu","vttLangMenu","adminMenu","wcMenu"];
     for(var j=0;j<menus.length;j++){if(shown(menus[j])){hide(menus[j]);return true}}
     var dr=$("alDrawer");if(dr&&dr.classList.contains("open")){closeAlDrawer();return true}
     if(shown("chatSearchBar")){closeChatSearch();return true}
@@ -9315,7 +9373,7 @@ document.addEventListener("click",function(e){
   if(t.closest("#dpInput,#fileInput,#camInput,#wallInput,#dpWrap,#myDp,#pfDpBtn,#wallUploadBtn,#attachFileOpt,#attachCameraOpt")){
     mtExempt(15*60*1000,true);return;
   }
-  if(t.closest("a[download],.saveBtn,#viewerSave,#sheetSave,#installBtn,#installMenuBtn,#alInstallBtn,#notifyEnableBtn,#notifyOn,#micBtn,#voiceTextOpt,#voiceNoteOpt,#voiceCallOpt,#videoCallOpt,#acceptBtn")){
+  if(t.closest("a[download],.saveBtn,#viewerSave,#sheetSave,#installBtn,#installMenuBtn,#alInstallBtn,#notifyEnableBtn,#notifyOn,#micBtn,#vttLang,#vttLangMenu button,#voiceTextOpt,#voiceNoteOpt,#voiceCallOpt,#videoCallOpt,#acceptBtn")){
     mtExempt(30000,false);
   }
 },true);
@@ -9678,6 +9736,37 @@ body.mtTheme .vnWave i{background:rgba(127,127,127,.55)}
 body.mtTheme .row.me .vnWave i.on{background:var(--mtMeText)}
 body.mtTheme .row.other .vnWave i.on{background:var(--mtAccent)}
 body.mtTheme .bubble .nm{color:var(--mtAccent)!important}
+
+/* v140 emoji continuous scroll + small mic+text-lines voice icon */
+#gridEmoji{display:block}
+.emojiSec{content-visibility:auto;contain-intrinsic-size:auto 320px}
+.emojiSecTitle{color:#8696a0;font-size:12px;font-weight:700;letter-spacing:.5px;padding:10px 2px 6px;text-transform:uppercase}
+.emojiSecGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:6px}
+.emojiSecGrid button{background:none;border:none;font-size:28px;padding:6px 0;cursor:pointer;border-radius:10px;font-family:inherit}
+.emojiSecGrid button img{width:36px;height:36px;object-fit:contain;pointer-events:none;display:block;margin:auto}
+body.mtTheme .emojiSecTitle,body.mtTheme #emojiGridTitle{color:var(--mtMenuText)!important;opacity:.65}
+body.mtTheme #emojiCats{background:var(--mtMenuBg)!important}
+body.mtTheme #emojiCats button{color:var(--mtMenuText)!important;opacity:.75}
+body.mtTheme #emojiCats button.on{background:var(--mtQuoteBg)!important;opacity:1}
+body.mtTheme #emojiSearch,body.mtTheme #stickerSearch{background:var(--mtCompBg)!important;color:var(--mtCompText)!important;border-color:rgba(127,127,127,.35)}
+body.mtTheme #emojiSearch::placeholder,body.mtTheme #stickerSearch::placeholder{color:var(--mtCompPh)!important}
+#vttLang{display:flex;align-items:center;justify-content:center;min-width:0;width:32px;height:38px;padding:0 1px;color:rgba(255,255,255,.82)}
+#vttLang svg{width:22px;height:16px;flex:none}
+#vttLang.listening{color:#fb7185!important;animation:pulse 1s infinite}
+body.mtTheme #vttLang{color:var(--mtIcon)!important}
+body.mtTheme #vttLang.listening{color:#e11d48!important}
+#vttLangMenu{position:fixed;right:58px;bottom:calc(76px + env(safe-area-inset-bottom));background:rgba(10,22,38,.96);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 14px 38px rgba(0,0,0,.5);padding:8px;z-index:73;display:none;min-width:205px}
+#vttLangMenu.show{display:block;animation:mmIn .18s ease-out}
+#vttLangMenu .vlHead{color:#fde68a;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:6px 10px 4px}
+#vttLangMenu button{display:flex;align-items:center;gap:11px;width:100%;border:none;background:none;padding:11px;border-radius:12px;cursor:pointer;text-align:left;font-family:inherit;color:#fff;font-size:15px;font-weight:600}
+#vttLangMenu button:active{background:rgba(255,255,255,.14)}
+#vttLangMenu button .vlBadge{min-width:30px;text-align:center;font-size:12px;font-weight:800;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 6px}
+#vttLangMenu button .vlSub{margin-left:auto;color:rgba(255,255,255,.55);font-size:11px;font-weight:600}
+body.mtTheme #vttLangMenu{background:var(--mtMenuBg)!important;color:var(--mtMenuText)!important;border-color:rgba(127,127,127,.3)}
+body.mtTheme #vttLangMenu button{color:var(--mtMenuText)!important}
+body.mtTheme #vttLangMenu .vlHead{color:var(--mtAccent)!important}
+body.mtTheme #vttLangMenu button .vlBadge{border-color:rgba(127,127,127,.45);color:var(--mtAccent)}
+body.mtTheme #vttLangMenu button .vlSub{color:var(--mtMenuText);opacity:.6}
 
 </style>
 <script>
