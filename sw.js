@@ -1,8 +1,8 @@
 /* Moontalk service worker: app shell cache + notification click */
-var CACHE="moontalk-v138";
+var CACHE="moontalk-v139";
 var SHELL=["./","index.html","manifest.webmanifest","icon-192.png?v=moonicon2","icon-512.png?v=moonicon2","icon-maskable-512.png?v=moonicon2","apple-touch-icon.png?v=moonicon2","favicon.png?v=moonicon2","moontalkies-logo.png","moontalk-doodle-wallpaper.jpg"];
 self.addEventListener("install",function(e){
-  /* v138: cache:"reload" — HTTP cache-la iruka pazhaya shell pudhu cache-ku varakoodadhu */
+  /* v139: cache:"reload" — HTTP cache-la iruka pazhaya shell pudhu cache-ku varakoodadhu */
   e.waitUntil(caches.open(CACHE).then(function(c){
     return Promise.all(SHELL.map(function(u){
       return fetch(new Request(u,{cache:"reload"})).then(function(res){
@@ -22,7 +22,7 @@ self.addEventListener("fetch",function(e){
   var url=new URL(req.url);
   if(url.origin!==self.location.origin)return; /* Firebase / GIF providers: network only */
   if(req.mode==="navigate"||url.pathname.endsWith("/")||url.pathname.endsWith("index.html")){
-    /* v138 network-first: pudhu version open pannumbodhe varum.
+    /* v139 network-first: pudhu version open pannumbodhe varum.
        Network slow/offline-na 2.5s-la cache shell. Cache problem root fix. */
     e.respondWith(caches.open(CACHE).then(function(c){
       var net=fetch(new Request(req,{cache:"no-cache"})).then(function(res){
