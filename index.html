@@ -1756,6 +1756,20 @@ function saveSavedDp(n,dp,updatedAt){
   if(!n)return;
   try{localStorage.setItem(dpLocalKey(n),JSON.stringify({dp:dp||"",updatedAt:updatedAt||Date.now()}))}catch(e){}
 }
+/* v132: peer DP cache — prefsByName localStorage-la seed, chat list/header/
+   bubble first paint-laye cache DP; listener change vandha cache update.
+   Ovvoru open-kum DP read venda, change mattum sync aagum. */
+function mtPrefsCacheSave(){
+  try{var o={},total=0;Object.keys(prefsByName||{}).forEach(function(k){var m=prefsByName[k];if(!m)return;
+    var dp=(m.dp&&m.dp.length<90000)?m.dp:"";total+=dp.length;if(total>900000)return;
+    o[k]={nameLower:k,dp:dp,wallpaper:null,updatedAt:m.updatedAt||0}});
+    localStorage.setItem("moontalkPrefsCacheV1",JSON.stringify(o))}catch(e){}
+}
+function mtPrefsCacheSeed(){
+  try{var o=JSON.parse(localStorage.getItem("moontalkPrefsCacheV1")||"{}");
+    Object.keys(o).forEach(function(k){if(!prefsByName[k])prefsByName[k]=o[k]})}catch(e){}
+}
+var mtPrefsFetchAt={},mtPrefsFetchBusy=false,mtRoomWallFetchAt={};
 function loadLocalPrefs(n){
   var pr=null;
   try{var raw=localStorage.getItem(prefsLocalKey(n));if(raw)pr=JSON.parse(raw)}catch(e){}
@@ -1780,7 +1794,7 @@ async function syncPrefsRemote(){
   if(!myName)return;
   try{
     await ensureDb();
-    var data={kind:"user-prefs",nameLower:meKey(),dp:myDp||"",wallpaper:myWall||null,updatedAt:prefsUpdatedAt};
+    var data={kind:"user-prefs",nameLower:meKey(),dp:myDp||"",wallpaper:myWall||null,updatedAt:prefsUpdatedAt,ts:FB.serverTimestamp()};
     if(prefsDocId){await FB.updateDoc(FB.doc(db,"chats","openroom","messages",prefsDocId),data);return}
     var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-prefs"),FB.where("nameLower","==",meKey())));
     if(snap.docs.length){prefsDocId=snap.docs[0].id;await FB.updateDoc(FB.doc(db,"chats","openroom","messages",prefsDocId),data)}
@@ -1796,18 +1810,31 @@ function applyPrefs(pr){
   setDpUI();saveLocalPrefs();
 }
 async function fetchRemotePrefs(){
-  if(!myName)return;
+  if(!myName||mtPrefsFetchBusy)return;
+  /* v132: own DP cache-la instant; server check 10 min-ku oru vaati mattum.
+     Login apram prefs listener change-a live sync pannum, duplicate read venda. */
+  var _k=meKey(),_now=Date.now(),_last=mtPrefsFetchAt[_k]||0;
+  if(!_last){try{_last=+localStorage.getItem("moontalkPrefsCheckedAt:"+_k)||0}catch(e){}}
+  if(_last&&_now-_last<600000&&loadLocalPrefs(myName))return;
+  mtPrefsFetchBusy=true;
   try{
     await ensureDb();
     var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-prefs"),FB.where("nameLower","==",meKey())));
+    mtPrefsFetchAt[_k]=Date.now();try{localStorage.setItem("moontalkPrefsCheckedAt:"+_k,String(mtPrefsFetchAt[_k]))}catch(e){}
     snap.docs.forEach(function(d){var pr=d.data();prefsDocId=d.id;
       if((pr.updatedAt||0)>prefsUpdatedAt)applyPrefs(pr)});
-  }catch(e){}
+  }catch(e){}finally{mtPrefsFetchBusy=false}
 }
 function roomWallLocalKey(room){return "moontalkRoomWall:"+room}
+function mtSaveRoomWallCache(room,wall,updatedAt,docId){
+  if(!room)return;
+  try{var old={};try{old=JSON.parse(localStorage.getItem(roomWallLocalKey(room))||"{}")}catch(e){}
+    if((old.updatedAt||0)>(updatedAt||0))return;
+    localStorage.setItem(roomWallLocalKey(room),JSON.stringify({wallpaper:wall||null,updatedAt:updatedAt||0,docId:docId||old.docId||"",checkedAt:old.checkedAt||0}))}catch(e){}
+}
 function saveLocalRoomWall(){
   if(!currentRoom)return;
-  try{localStorage.setItem(roomWallLocalKey(currentRoom),JSON.stringify({wallpaper:myWall,updatedAt:roomWallUpdatedAt}))}catch(e){}
+  mtSaveRoomWallCache(currentRoom,myWall,roomWallUpdatedAt,roomWallDocId);
 }
 function applyRoomWall(wall,updatedAt,docId){
   myWall=wall||null;roomWallUpdatedAt=updatedAt||0;roomWallKnown=true;
@@ -1819,7 +1846,7 @@ async function syncRoomWallRemote(){
   var room=currentRoom;
   try{
     await ensureDb();
-    var data={kind:"room-wallpaper",room:room,wallpaper:myWall||null,updatedAt:roomWallUpdatedAt,updatedBy:meKey()};
+    var data={kind:"room-wallpaper",room:room,wallpaper:myWall||null,updatedAt:roomWallUpdatedAt,updatedBy:meKey(),ts:FB.serverTimestamp()};
     if(roomWallDocId){await FB.updateDoc(FB.doc(db,"chats","openroom","messages",roomWallDocId),data);return}
     var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","room-wallpaper"),FB.where("room","==",room)));
     if(snap.docs.length){roomWallDocId=snap.docs[0].id;await FB.updateDoc(FB.doc(db,"chats","openroom","messages",roomWallDocId),data)}
@@ -1831,12 +1858,22 @@ function setWallpaper(wall){
   applyWallpaper();saveLocalRoomWall();syncRoomWallRemote();
 }
 async function fetchRoomWallRemote(room){
+  /* v132: wallpaper cache-la instant render; server check oru room-ku
+     10 min-ku oru vaati mattum, ovvoru chat open-kum read venda.
+     Change vandha main listener live-a apply pannum (sync ts update). */
+  var _now=Date.now(),_last=mtRoomWallFetchAt[room]||0,_cached=null;
+  try{_cached=JSON.parse(localStorage.getItem(roomWallLocalKey(room))||"null")}catch(e){}
+  if(!_last&&_cached)_last=_cached.checkedAt||0;
+  if(_cached&&_last&&_now-_last<600000)return;
+  mtRoomWallFetchAt[room]=_now;
   try{
     await ensureDb();
     var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","room-wallpaper"),FB.where("room","==",room)));
+    try{var _c=_cached||{wallpaper:myWall,updatedAt:roomWallUpdatedAt,docId:roomWallDocId};_c.checkedAt=Date.now();
+      localStorage.setItem(roomWallLocalKey(room),JSON.stringify(_c))}catch(e){}
     snap.docs.forEach(function(d){
-      if(room!==currentRoom)return;
       var m=d.data();
+      if(room!==currentRoom){mtSaveRoomWallCache(room,m.wallpaper,m.updatedAt,d.id);return}
       if(!roomWallKnown||(m.updatedAt||0)>=roomWallUpdatedAt)applyRoomWall(m.wallpaper,m.updatedAt,d.id);
     });
   }catch(e){}
@@ -1845,7 +1882,7 @@ function loadRoomWallpaper(ownerName){
   roomWallKnown=false;roomWallDocId="";roomWallUpdatedAt=0;
   var cached=null;
   try{var raw=localStorage.getItem(roomWallLocalKey(currentRoom));if(raw)cached=JSON.parse(raw)}catch(e){}
-  if(cached){myWall=cached.wallpaper||null;roomWallUpdatedAt=cached.updatedAt||0;roomWallKnown=true}
+  if(cached){myWall=cached.wallpaper||null;roomWallUpdatedAt=cached.updatedAt||0;roomWallDocId=cached.docId||"";roomWallKnown=true}
   else{
     /* migrate: room owner's old per-user wallpaper becomes the shared chat theme */
     var pr=prefsByName[userKey(ownerName)];
@@ -1860,6 +1897,7 @@ var myUid=localStorage.getItem("uvChatUid")||"";
 if(!myUid){myUid="u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem("uvChatUid",myUid)}catch(e){}}
 var entered=false,enteredAt=0;
 var currentRoom=null,currentRoomName="",allMsgs=new Map(),prefsByName={},knownUsers=[];
+mtPrefsCacheSeed(); /* v132 peer DP cache-first */
 var adminProfile=null,adminProfileAt=0;try{adminProfileAt=+localStorage.getItem("moontalkAdminProfileAt")||0}catch(e){}
 var presenceByName={},presenceTimer=null,presenceUiTimer=null;
 function roomIdFor(name){if(!isAdmin&&myName&&userKey(name)===userKey(myName))return "user:"+meKey();return "user:"+userKey(name)}
@@ -2124,8 +2162,10 @@ async function gateDirectory(){
   if(gateUsersCache)return gateUsersCache;
   var users=await fetchUsers();
   gateUsersCache=users.filter(function(u){return !u.blocked&&!u.isAdmin});
+  mtPrefsCacheSeed();
+  if(Object.keys(prefsByName).length){gatePrefsCache=prefsByName;return gateUsersCache}
   try{await ensureDb();var snap=await FB.getDocs(FB.query(msgsCol,FB.where("kind","==","user-prefs")));
-    gatePrefsCache={};snap.docs.forEach(function(d){var pr=d.data();if(pr.nameLower)gatePrefsCache[pr.nameLower]=pr})}catch(e){gatePrefsCache={}}
+    gatePrefsCache={};snap.docs.forEach(function(d){var pr=d.data();if(pr.nameLower){gatePrefsCache[pr.nameLower]=pr;prefsByName[pr.nameLower]=pr}});mtPrefsCacheSave()}catch(e){gatePrefsCache={}}
   return gateUsersCache;
 }
 function suggestRow(u,dp){
@@ -4947,7 +4987,7 @@ async function startListening(){
       prefsByName[m.nameLower]=m;_changed.push(m.nameLower);
       if(myName&&m.nameLower===meKey()){prefsDocId=ch.doc.id;if((m.updatedAt||0)>prefsUpdatedAt)applyPrefs(m)}
     });
-    if(_changed.length){setHeaderDp();_bubbleDpAt=0;refreshBubbleDps();
+    if(_changed.length){mtPrefsCacheSave();setHeaderDp();_bubbleDpAt=0;refreshBubbleDps();
       if(typeof mtProfileSyncRepaint==="function")_changed.forEach(function(k){mtProfileSyncRepaint(k)})}
   },function(){})}catch(e){}
   ["gif-config","push-config","turn-config"].forEach(function(kind){
@@ -4982,6 +5022,7 @@ async function startListening(){
         if(mm.kind==="user-prefs")return; /* v103 dedicated prefs listener mattum */
         if(mm.kind==="room-wallpaper"){
           if(mm.room&&mm.room===currentRoom&&(!roomWallKnown||(mm.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(mm.wallpaper,mm.updatedAt,ch.doc.id);
+          else if(mm.room)mtSaveRoomWallCache(mm.room,mm.wallpaper,mm.updatedAt,ch.doc.id);
           return}
         if(allMsgs.has(ch.doc.id)){
           var _oldR=(allMsgs.get(ch.doc.id)||{}).reactions||{},_newR=mm.reactions||{};
@@ -5010,6 +5051,7 @@ async function startListening(){
       if(m.kind==="user-prefs")return; /* v103 dedicated prefs listener mattum */
       if(m.kind==="room-wallpaper"){
         if(m.room&&m.room===currentRoom&&(!roomWallKnown||(m.updatedAt||0)>=roomWallUpdatedAt))applyRoomWall(m.wallpaper,m.updatedAt,ch.doc.id);
+        else if(m.room)mtSaveRoomWallCache(m.room,m.wallpaper,m.updatedAt,ch.doc.id);
         return}
       if(m.kind==="admin-profile"){mtAdminProfileApply(m);return}
       if(m.kind==="admin-privacy"){applyPrivacyDoc(m);return}
@@ -7554,7 +7596,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=131").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=132").then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
