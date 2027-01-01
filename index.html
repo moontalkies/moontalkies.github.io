@@ -3054,7 +3054,7 @@ function renderRoomMessages(){
   var _latest=items.slice(_cut),_older=items.slice(0,_cut);
   var _frag=document.createDocumentFragment();_renderInto(_latest,_frag);
   if(_box){_box.querySelectorAll(".row,.sys,#emptyMsg").forEach(function(el){el.remove()});_box.appendChild(_frag)}
-  if(!items.length&&_box){var em=document.createElement("div");em.id="emptyMsg";em.textContent=(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode)?MT_OUTAGE_TEXT:"No messages yet — say hello!";_box.appendChild(em)}
+  if(!items.length&&_box){var em=document.createElement("div");em.id="emptyMsg";em.textContent=(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode)?mtOutageText():"No messages yet — say hello!";_box.appendChild(em)}
   mtPinBottom(_room);mtScrollBottomNow();mtCacheRoom(_room);
   /* v102: pazhadhu queue-la; mela scroll panna mtLoadOlder 30-30-a prepend.
      Idle-la ellaam DOM-ku vandha dhaan scroll lag — ipa varadhu. */
@@ -4167,19 +4167,112 @@ async function mtAwFallbackWebsite(){
     return fresh;
   }catch(e){return 0}
 }
-var MT_OUTAGE_TEXT="Old messages are temporarily unavailable — they will return after the Firebase reset (~1:30 PM IST tomorrow). New messages sent now will continue in this chat.";
+function mtNextResetText(){
+  try{
+    var now=new Date(),ist=new Date(now.getTime()+(330+now.getTimezoneOffset())*60000);
+    var reset=new Date(ist);reset.setHours(13,30,0,0);
+    var when="today";
+    if(ist>=reset){reset.setDate(reset.getDate()+1);when="tomorrow"}
+    var mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][reset.getMonth()];
+    return when+" ("+reset.getDate()+" "+mon+") at 1:30 PM IST";
+  }catch(e){return "tomorrow at 1:30 PM IST"}
+}
+function mtOutageText(){return "Old messages are temporarily unavailable — they will return after the Firebase reset "+mtNextResetText()+". New messages sent now will continue in this chat and will be saved back to Firebase after the reset."}
+var MT_OUTAGE_TEXT=mtOutageText();
 function mtPaintOutageNote(){
   try{
     var box=$("msgs");if(!box)return;
     var note=document.getElementById("mtOutageNote");
     if(mtAwFallbackMode&&currentRoom){
-      if(!note){note=document.createElement("div");note.id="mtOutageNote";note.textContent=MT_OUTAGE_TEXT}
+      if(!note){note=document.createElement("div");note.id="mtOutageNote";note.textContent=mtOutageText()}
       if(box.firstChild!==note)box.insertBefore(note,box.firstChild);
       var em=$("emptyMsg");
-      if(em&&!box.querySelector(".row"))em.textContent=MT_OUTAGE_TEXT;
+      if(em&&!box.querySelector(".row"))em.textContent=mtOutageText();
       else if(em&&box.querySelector(".row"))em.remove();
     }else if(note)note.remove();
   }catch(e){}
+}
+
+/* ===== v125 recovery merge: Appwrite outage msg -> Firebase =====
+   Reset apram Firebase thirumba vandhadhum, outage time-la Appwrite-la
+   save aana messages same message id-oda Firebase-ku copy aagum.
+   Dedupe id-nala: already Firebase-la irundha copy venda, duplicate
+   display-um varadhu. Copy fail aanalum UI-la merge panni kaatum,
+   adutha session/recovery-la retry aagum — msg disappear aagadhu.
+   Copy mudinjadhum Appwrite row source="merged" mark, meendum copy
+   try pannaadhu. Row delete panna maatom (safety copy). */
+var mtAwMergeBusy=false,mtAwMergeDone=false,mtAwMergeRetryAt=0;
+function mtAwMarkMerged(row){
+  try{
+    var rid=mtAwRowId(row.message_key||row.$id);
+    return fetch(MT_AW_ENDPOINT+"/tablesdb/moontalk/tables/messages/rows/"+encodeURIComponent(rid),
+      {method:"PATCH",headers:{"X-Appwrite-Project":MT_AW_PROJECT,"Content-Type":"application/json"},
+       body:JSON.stringify({data:{source:"merged"}})}).then(function(r){return !!(r&&r.ok)}).catch(function(){return false});
+  }catch(e){return Promise.resolve(false)}
+}
+function mtAwDisplayMerge(id,m){
+  /* copy mudiyura varaikum / fail aanalum chat-la theriyum */
+  if(m.type==="website-msg"){
+    if(!isAdmin||!m.sessionId)return false;
+    if(typeof wcMsgs==="undefined"||!wcMsgs)return false;
+    if(!wcMsgs.has(m.sessionId))wcMsgs.set(m.sessionId,new Map());
+    var oldW=wcMsgs.get(m.sessionId).get(id);
+    if(!oldW||oldW._awFallback)wcMsgs.get(m.sessionId).set(id,m);
+    if(typeof wcSessions!=="undefined"&&wcSessions&&!wcSessions.has(m.sessionId))
+      wcSessions.set(m.sessionId,{sessionId:m.sessionId,name:m.name||"Website customer",
+        lastMsg:m.text||"",lastAt:m.ts||0,unreadAdmin:0,_awFallback:true});
+    return true;
+  }
+  if(!m.room||MSG_KINDS.indexOf(m.kind)<0)return false;
+  if(typeof mtIsClearedMsg==="function"&&mtIsClearedMsg(m))return false;
+  var old=allMsgs.get(id);
+  if(!old||old._cached||old._awFallback)allMsgs.set(id,m);
+  return true;
+}
+async function mtAwMergeToFirebase(force){
+  if(mtAwMergeBusy)return 0;
+  if(mtAwMergeDone&&!force)return 0;
+  if(!force&&Date.now()<mtAwMergeRetryAt)return 0;
+  mtAwMergeBusy=true;
+  var copied=0,failed=0,shown=0;
+  try{
+    await ensureDb();
+    var rows=await mtAwFetchRows([
+      {method:"notEqual",attribute:"source",values:["merged"]},
+      {method:"orderDesc",attribute:"ts"},{method:"limit",values:[100]}]);
+    rows=rows.filter(function(r){return r&&r.source!=="merged"});
+    rows.sort(function(a,b){return (Number(a.ts)||0)-(Number(b.ts)||0)});
+    for(var i=0;i<rows.length;i++){
+      var row=rows[i],id=row.message_key||row.$id;if(!id)continue;
+      var m=mtAwRowToMsg(row);
+      if(m.type!=="website-msg"&&(MSG_KINDS.indexOf(m.kind)<0||!m.room))continue;
+      if(typeof mtIsClearedMsg==="function"&&m.type!=="website-msg"&&mtIsClearedMsg(m)){await mtAwMarkMerged(row);continue}
+      if(mtAwDisplayMerge(id,m))shown++;
+      try{
+        var ref=FB.doc(msgsCol,id);
+        var snap=await FB.getDoc(ref);
+        if(snap&&snap.exists&&snap.exists()){await mtAwMarkMerged(row);continue}
+        var obj={};for(var k in m){if(k==="_awFallback"||k==="_cached"||k==="_docId"||k==="passPlain"||k==="passHash"||k==="password")continue;obj[k]=m[k]}
+        var ms=Number(m.ts)||Number(row.ts)||Date.now();
+        obj.ts=(FB.Timestamp&&FB.Timestamp.fromMillis)?FB.Timestamp.fromMillis(ms):ms;
+        obj._mergedFromAppwrite=true;
+        await FB.setDoc(ref,obj);
+        copied++;
+        /* Firebase version-e display (same id, duplicate illa) */
+        var dm=Object.assign({},m);delete dm._awFallback;
+        if(m.type==="website-msg"){if(isAdmin&&wcMsgs.has(m.sessionId))wcMsgs.get(m.sessionId).set(id,dm)}
+        else allMsgs.set(id,dm);
+        await mtAwMarkMerged(row);
+      }catch(e){failed++}
+    }
+    if(currentRoom&&typeof renderRoomMessages==="function")renderRoomMessages();
+    if(entered&&!currentRoom&&typeof renderChatList==="function")renderChatList();
+    if(isAdmin&&typeof wcView!=="undefined"&&wcView==="chat"&&typeof wcRenderMsgs==="function")wcRenderMsgs(false);
+    if(failed){mtAwMergeRetryAt=Date.now()+60000}
+    else mtAwMergeDone=true;
+  }catch(e){failed++;mtAwMergeRetryAt=Date.now()+60000}
+  mtAwMergeBusy=false;
+  return copied;
 }
 function mtAwSetFallback(on){
   if(on){
@@ -4192,9 +4285,14 @@ function mtAwSetFallback(on){
     };
     tick();mtAwPollTimer=setInterval(tick,8000);mtPaintOutageNote();
   }else{
+    var _wasFallback=mtAwFallbackMode;
     mtAwFallbackMode=false;
     if(mtAwPollTimer){clearInterval(mtAwPollTimer);mtAwPollTimer=null}
     mtPaintOutageNote();
+    /* v125 Firebase back: Appwrite outage msg Firebase-ku merge.
+       Fallback-e varama fresh load aanalum (receiver reset apram
+       first open) once-per-session merge check nadakum. */
+    if(typeof mtAwMergeToFirebase==="function")mtAwMergeToFirebase(_wasFallback);
   }
 }
 function isReceiverOf(m){
@@ -4652,7 +4750,7 @@ async function startListening(){
     }
   },function(){
     try{mtAwSetFallback(true)}catch(e){} /* v108 fallback */
-    var empty=$("emptyMsg");if(empty&&!(typeof rendered!=="undefined"&&rendered.size))empty.textContent=MT_OUTAGE_TEXT;mtPaintOutageNote();
+    var empty=$("emptyMsg");if(empty&&!(typeof rendered!=="undefined"&&rendered.size))empty.textContent=mtOutageText();mtPaintOutageNote();
   });},isAdmin?1500:0); /* v79 defer cache/fast-lane first paint; v120 user peer list defer illa, admin registry cache instant */
   /* v78 fast lane: latest 20 docs mattum thani listener. Pudhu msg vandha
      main 600-doc snapshot process mudiyura varaikum wait pannama udane
@@ -7120,7 +7218,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=124").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=125").then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
