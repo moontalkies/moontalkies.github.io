@@ -1402,28 +1402,28 @@ header,#wcHead{background:rgba(10,28,42,.72)}
   </header>
   <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Search in this chat" autocomplete="off" maxlength="60"><span id="chatSearchCount"></span><button class="csBtn" id="chatSearchPrev" type="button" title="Previous">↑</button><button class="csBtn" id="chatSearchNext" type="button" title="Next">↓</button><button class="csBtn" id="chatSearchClose" type="button" title="Close search">✕</button></div>
   <div id="chatList">
-    <div class="alTop"><div class="alBrand">MoonTalk</div><div class="alTopBtns"><button id="alSearchBtn" type="button" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button id="alMenuBtn" type="button" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
+    <div class="alTop"><div class="alBrandWrap"><span class="alBrand">MoonTalk</span><span id="alOnlineDot" class="alOnlineDot" role="img" aria-label="Online"></span></div><div class="alTopBtns"><button id="alSearchBtn" type="button" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button id="alMenuBtn" type="button" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
     <div id="alSearch" style="display:none"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="alSearchInput" placeholder="Search chats" autocomplete="off" maxlength="40"></div>
     <div class="alChips"><button type="button" data-alf="all" class="on">All</button><button type="button" data-alf="unread">Unread</button><button type="button" data-alf="online">Online</button></div>
     <div id="chatListHead">Private Chat</div><div id="chatRows"></div>
     <div id="alScrim"></div>
     <aside id="alDrawer">
-      <div class="alDHead"><div id="alDrawerDp">A</div><b id="alDrawerName">Admin</b><span id="alDrawerSub">Moontalk Admin</span></div>
+      <div class="alDHead"><div id="alDrawerDp">A</div><b id="alDrawerName">Moontalk</b><span id="alDrawerSub"></span></div>
       <button class="alItem" id="alProfileBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>Profile settings</button><button class="alItem" id="alChangePassBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.5 11.5 8-8M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>Change password</button>
       <button class="alItem" id="alMasterPrivacyBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3l7 2.6v5.2c0 4.6-3 8.4-7 10.2-4-1.8-7-5.6-7-10.2V5.6Z"/><path d="m9 11.6 2.2 2.2L15.4 9.6"/></svg>Master Privacy</button>
       <button class="alItem" id="alSetBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg>Settings<span class="alNewBadge" id="alSetNewBadge"></span><svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="alSub2" id="alSetSub">
-        <button class="alItem" id="alCreateBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M18.5 5v6M15.5 8h6"/></svg>Create user</button>
-        <button class="alItem" id="alNotifyBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Notification Settings</button><button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install app</button><button class="alItem" id="alUsersBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></svg>Users<span class="alNewBadge" id="alUsersNewBadge"></span></button>
+        <button class="alItem" id="alCreateBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M18.5 5v6M15.5 8h6"/></svg>Create user</button>
+        <button class="alItem" id="alNotifyBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Notification Settings</button><button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install app</button><button class="alItem" id="alUsersBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.2 3.2-4.8 6.5-4.8s5.8 1.6 6.5 4.8"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.5c1.6.7 2.7 2.2 3 4.5"/></svg>Users<span class="alNewBadge" id="alUsersNewBadge"></span></button>
       </div>
       <button class="alItem" id="alDevBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>Developer Mode<svg class="alChev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="alSub2" id="alDevSub">
-        <button class="alItem" id="alGifBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
+        <button class="alItem" id="alGifBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M7 12h2.5M10 10v4M14 10h3M14 12h2.4M14 14h3"/></svg>GIF API keys</button>
         <button class="alItem" id="alPushRelayBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>Push relay</button>
         <button class="alItem" id="alCallRelayBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>Call relay</button>
       </div>
       <button class="alItem alDanger" id="alLogOffBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log off</button>
-      <div class="alFoot" id="alFoot">Admin options only — users will not see this menu.</div>
+      <div class="alFoot" id="alFoot"></div>
     </aside>
   </div>
   <button id="newChatFab" type="button" title="New chat" aria-label="New chat"><svg class="icn"><use href="#i-chat"/></svg></button>
@@ -2630,6 +2630,7 @@ async function savePrivacy(scope,key,name,priv,custom){
   sendPresence(true,true); /* broadcast the new setting to every user now */
 }
 function paintOnlineToggle(){
+  if(window.mtPaintOnlineDot)window.mtPaintOnlineDot();
   var dot=document.querySelector(".alDpWrap .alDot");
   if(dot)dot.style.display=(isAdmin&&masterPrivacy().online===false)?"none":"";
   var lbl=$("privacyMenuLbl");
@@ -8678,6 +8679,66 @@ html.mtScrolling *{animation-play-state:paused!important}
     else{bar.style.display="none";
       if(inp&&inp.value){inp.value="";inp.dispatchEvent(new Event("input",{bubbles:true}))}}
   };
+})();
+</script>
+<style id="mtV109">
+/* v109 login proper: one hierarchy (hero logo+title+tag), top row only
+   Admin button, card fits content and hero+card centre as a group */
+#gate{overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#gate .top{flex:none;padding:calc(14px + env(safe-area-inset-top)) 18px 0}
+#gate .topRow{justify-content:flex-end;align-items:center}
+#gate .topRow>div{display:none}
+#gateHero{flex:none;margin-top:auto;padding:10px 22px 0}
+#gateHero img{width:64px;height:64px}
+#gateHero h1{font-size:24px;line-height:1.15;margin-top:8px}
+#gateHero p{margin-top:4px}
+#gate .card{flex:none;overflow:visible;margin:16px 18px auto;padding:20px 20px 18px;border-radius:28px}
+#dpWrap,#dpImg{width:72px;height:72px}
+#dpWrap{margin:0 auto 4px}
+#dpImg{font-size:30px}
+#savedName{margin:12px 0 0;padding:12px 14px;gap:10px}
+#switchBtn{font-size:12.5px;padding:8px 11px;white-space:nowrap}
+#gate .fld{margin:14px 0 0}
+#gate .fld label{margin:0 0 6px}
+#gate .fld .in{padding:12px 16px}
+#adminPassFld{margin-top:2px}
+#adminPassRow{gap:8px}
+#eye,#adminEye{flex:none;width:36px;height:36px;align-items:center;justify-content:center;padding:0}
+#loginSuggest{margin:8px 0 0}
+.gateHint{margin:12px 2px 0;line-height:1.45}
+#err,#adErr{margin:12px 2px 0}
+#createBtn,#joinBtn,#adminOpenBtn{margin-top:16px;padding:15px}
+.gateSwitch{margin-top:14px}
+.gateSwitch+.gateSwitch{margin-top:4px}
+@media (max-width:400px){#gate .card{margin-left:14px;margin-right:14px;padding:18px 16px 16px}#gateHero img{width:60px;height:60px}}
+@media (max-height:640px){#gateHero{padding-top:6px}#gateHero img{width:48px;height:48px}#gateHero h1{font-size:20px;margin-top:4px}#gateHero p{font-size:12.5px;margin-top:2px}#dpWrap,#dpImg{width:60px;height:60px}#dpImg{font-size:26px}#gate .card{margin-top:12px;padding-top:16px}}
+@media (max-height:480px){#gateHero img,#gateHero p{display:none}}
+/* v109 main top: MoonTalk + online/offline icon only (admin and user) */
+.alBrandWrap{display:flex;align-items:center;gap:8px;min-width:0}
+.alOnlineDot{flex:none;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid rgba(255,255,255,.4)}
+.alOnlineDot.is-off{background:#f87171}
+.alOnlineDot.is-hidden{background:transparent;border-color:#9ca3af}
+</style>
+<script>
+/* v109: brand online dot — green online, red no connection, hollow grey
+   when admin Master Privacy hides online. Icon only, no text beside it. */
+(function(){
+  var dot=document.getElementById("alOnlineDot");
+  if(!dot)return;
+  function paint(){
+    var off=!navigator.onLine;
+    var hidden=!off&&typeof isAdmin!=="undefined"&&isAdmin&&
+      typeof masterPrivacy==="function"&&masterPrivacy().online===false;
+    dot.classList.toggle("is-off",off);
+    dot.classList.toggle("is-hidden",hidden);
+    dot.setAttribute("aria-label",off?"Offline":hidden?"Hidden":"Online");
+  }
+  window.mtPaintOnlineDot=paint;
+  window.addEventListener("online",paint);
+  window.addEventListener("offline",paint);
+  document.addEventListener("visibilitychange",paint);
+  setInterval(paint,5000);
+  paint();
 })();
 </script>
 </body></html>
