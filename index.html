@@ -7554,7 +7554,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=130").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=131").then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
@@ -8658,10 +8658,14 @@ async function wcClearChat(sid,name){
   toast(fbOk||awOk?"Chat cleared for both sides":"Chat cleared on this device — server will retry later");
 }
 async function wcDeleteChat(sid,name){
+  /* v131: chat list delete = confirm -> chats clear both sides incl
+     media + entry delete. Firebase quota aanalum Appwrite tombstone +
+     local delete nadakum, freeze illa. */
   if(!isAdmin||!sid)return;
-  if(!confirm("Clear chats and Delete website chat with "+(name||"this customer")+"?\n\nThis chat and its messages will be deleted."))return;
+  if(!confirm("Clear chats and Delete website chat with "+(name||"this customer")+"?\n\nMessages including media will be cleared for both sides and this chat will be removed from your chat list."))return;
   $("wcMenu").classList.remove("show");
   toast("Deleting chat…");
+  var clearAt=Date.now(),fbOk=false,awOk=false;
   try{
     await ensureDb();
     var snap=await FB.getDocs(FB.query(msgsCol,FB.where("sessionId","==",sid)));
@@ -8672,12 +8676,14 @@ async function wcDeleteChat(sid,name){
       await batch.commit();
     }
     try{await FB.deleteDoc(FB.doc(msgsCol,wcDocId(sid)))}catch(e){}
-    wcSessions.delete(sid);wcMsgs.delete(sid);
-    toast("Chat deleted");
-    if(wcView==="chat"&&wcCurrent===sid){wcCurrent="";location.hash="#/website";wcShowList()}
-    else if(wcView==="list")wcRenderList();
-    else if(entered&&!currentRoom)renderChatList();
-  }catch(e){toast("Delete failed — check your internet connection and try again.")}
+    fbOk=true;
+  }catch(e){if(mtAwIsQuotaError(e))try{mtAwSetFallback(true)}catch(_e){}}
+  try{await mtAwClearRoom("website:"+sid,clearAt);awOk=true}catch(e){}
+  wcSessions.delete(sid);wcMsgs.delete(sid);
+  toast(fbOk||awOk?"Chat deleted":"Chat deleted on this device — server will retry later");
+  if(wcView==="chat"&&wcCurrent===sid){wcCurrent="";location.hash="#/website";wcShowList()}
+  else if(wcView==="list")wcRenderList();
+  else if(entered&&!currentRoom)renderChatList();
 }
 $("wcClearBtn").onclick=function(){if(!isAdmin||wcView!=="chat"||!wcCurrent)return;var s=wcSessions.get(wcCurrent)||{};wcClearChat(wcCurrent,s.name||"Website customer")};
 $("wcBlockBtn").onclick=wcToggleBlock;
