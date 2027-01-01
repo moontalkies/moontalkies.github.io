@@ -1371,7 +1371,7 @@ header,#wcHead{background:rgba(10,28,42,.72)}
 
 <div id="gate">
   <div class="top"><div class="topRow"><div><b><img class="gateBrandIcon" src="icon-192.png?v=moonicon2" alt="">Moontalk</b><p id="topSub">Create your account</p></div><button id="adminTab" type="button"><svg class="icn"><use href="#i-lock"/></svg>Admin</button></div></div>
-  <div id="gateHero"><img src="icon-192.png?v=moonicon2" alt=""><h1 id="gateHeroTitle">Join Moontalk</h1><p id="gateHeroTag">One tap and your chat is ready</p></div>
+  <div id="gateHero"><img src="moontalkies-logo.png" alt="MoonTalkies"><h1 id="gateHeroTitle">Join Moontalk</h1><p id="gateHeroTag">One tap and your chat is ready</p></div>
   <div class="card" id="gateCard">
     <div id="dpWrap" title="Profile photo"><div id="dpImg">?</div><div id="dpCam"><svg class="icn"><use href="#i-camera"/></svg></div></div>
     <div id="adminHead"><div class="lock"><svg class="icn"><use href="#i-lock"/></svg></div><h2>Admin</h2><p>Enter admin password</p></div>
@@ -1405,7 +1405,7 @@ header,#wcHead{background:rgba(10,28,42,.72)}
   </header>
   <div id="chatSearchBar"><input id="chatSearchInput" placeholder="Search in this chat" autocomplete="off" maxlength="60"><span id="chatSearchCount"></span><button class="csBtn" id="chatSearchPrev" type="button" title="Previous">↑</button><button class="csBtn" id="chatSearchNext" type="button" title="Next">↓</button><button class="csBtn" id="chatSearchClose" type="button" title="Close search">✕</button></div>
   <div id="chatList">
-    <div class="alTop"><div class="alBrandWrap"><span class="alBrand">MoonTalk</span><span id="alOnlineDot" class="alOnlineDot" role="img" aria-label="Online"></span></div><div class="alTopBtns"><button id="alSearchBtn" type="button" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button id="alMenuBtn" type="button" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
+    <div class="alTop"><div class="alBrandWrap"><img class="alBrandLogo" src="icon-192.png?v=moonicon2" alt=""><span class="alBrand">MoonTalk</span><span id="alOnlineDot" class="alOnlineDot" role="img" aria-label="Online"></span></div><div class="alTopBtns"><button id="alSearchBtn" type="button" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button id="alMenuBtn" type="button" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
     <div id="alSearch" style="display:none"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="alSearchInput" placeholder="Search chats" autocomplete="off" maxlength="40"></div>
     <div class="alChips"><button type="button" data-alf="all" class="on">All</button><button type="button" data-alf="unread">Unread</button><button type="button" data-alf="online">Online</button></div>
     <div id="chatListHead">Private Chat</div><div id="chatRows"></div>
@@ -8692,7 +8692,7 @@ html.mtScrolling *{animation-play-state:paused!important}
 #gate .topRow{justify-content:flex-end;align-items:center}
 #gate .topRow>div{display:none}
 #gateHero{flex:none;margin-top:auto;padding:10px 22px 0}
-#gateHero img{width:64px;height:64px}
+#gateHero img{width:min(210px,64vw);height:auto;border-radius:0;object-fit:contain}
 #gateHero h1{font-size:24px;line-height:1.15;margin-top:8px}
 #gateHero p{margin-top:4px}
 #gate .card{flex:none;overflow:visible;margin:16px 18px auto;padding:20px 20px 18px;border-radius:28px}
@@ -8713,11 +8713,11 @@ html.mtScrolling *{animation-play-state:paused!important}
 #createBtn,#joinBtn,#adminOpenBtn{margin-top:16px;padding:15px}
 .gateSwitch{margin-top:14px}
 .gateSwitch+.gateSwitch{margin-top:4px}
-@media (max-width:400px){#gate .card{margin-left:14px;margin-right:14px;padding:18px 16px 16px}#gateHero img{width:60px;height:60px}}
-@media (max-height:640px){#gateHero{padding-top:6px}#gateHero img{width:48px;height:48px}#gateHero h1{font-size:20px;margin-top:4px}#gateHero p{font-size:12.5px;margin-top:2px}#dpWrap,#dpImg{width:60px;height:60px}#dpImg{font-size:26px}#gate .card{margin-top:12px;padding-top:16px}}
-@media (max-height:480px){#gateHero img,#gateHero p{display:none}}
-/* v109 main top: MoonTalk + online/offline icon only (admin and user) */
-.alBrandWrap{display:flex;align-items:center;gap:8px;min-width:0}
+@media (max-width:400px){#gate .card{margin-left:14px;margin-right:14px;padding:18px 16px 16px}#gateHero img{width:min(190px,62vw);height:auto}}
+@media (max-height:640px){#gateHero{padding-top:6px}#gateHero img{width:150px;height:auto}#gateHero h1{font-size:20px;margin-top:4px}#gateHero p{font-size:12.5px;margin-top:2px}#dpWrap,#dpImg{width:60px;height:60px}#dpImg{font-size:26px}#gate .card{margin-top:12px;padding-top:16px}}
+@media (max-height:480px){#gateHero img{width:112px;height:auto}#gateHero p{display:none}}
+/* v111 main top: logo + MoonTalk + online/offline icon (admin and user); v111 login hero new MoonTalkies logo */
+.alBrandWrap{display:flex;align-items:center;gap:8px;min-width:0} .alBrandLogo{flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover;display:block}
 .alOnlineDot{flex:none;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid rgba(255,255,255,.4)}
 .alOnlineDot.is-off{background:#f87171}
 .alOnlineDot.is-hidden{background:transparent;border-color:#9ca3af}
