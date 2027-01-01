@@ -6903,7 +6903,26 @@ if(navigator.getInstalledRelatedApps){
   }).catch(function(){});
 }
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js?v=106").then(function(reg){if(reg.update)reg.update().catch(function(){})}).catch(function(){});
+  /* v118: user device old shell-la stuck aana fix — version query bump,
+     pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
+     app thirumba visible aanalum update check. Admin + user same. */
+  var _mtHadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js?v=118").then(function(reg){
+    if(reg.update)reg.update().catch(function(){});
+    document.addEventListener("visibilitychange",function(){
+      if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
+    });
+  }).catch(function(){});
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(!_mtHadController)return; /* first install: reload venda */
+    if(typeof callId!=="undefined"&&callId)return; /* call cut aagakoodadhu */
+    try{
+      var _last=Number(sessionStorage.getItem("mtSwReloadAt")||0);
+      if(Date.now()-_last<30000)return;
+      sessionStorage.setItem("mtSwReloadAt",String(Date.now()));
+    }catch(e){}
+    location.reload();
+  });
 }
 refreshInstallUI();
 
