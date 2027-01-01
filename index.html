@@ -97,8 +97,11 @@ header{position:relative}
 .bubble.sticker{font-size:82px;line-height:1.1;padding:2px;min-width:0}
 .bubble.sticker .meta{float:none;text-align:right}
 #panel{display:none;flex:none;max-height:46dvh;overflow:auto;padding:10px}
-#panel .tabs{display:flex;gap:8px;margin-bottom:10px}
-#panel .tabs button{flex:1;padding:8px;border:none;border-radius:999px;font-size:13.5px;font-weight:700;cursor:pointer}
+#panel .tabs{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#panel .tabs .seg{flex:1;display:flex;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px}
+#panel .tabs .seg button{flex:1;padding:7px 4px;border:none;border-radius:999px;font-size:13.5px;font-weight:800;cursor:pointer;background:none;color:rgba(255,255,255,.8);font-family:inherit}
+#panelSearchBtn,#panelBackBtn{flex:none;background:none;border:none;color:rgba(255,255,255,.85);cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+#panelSearchBtn svg,#panelBackBtn svg{width:24px;height:24px}
 
 .grid{display:grid;gap:6px}
 .grid button{background:none;border:none;font-size:30px;padding:7px 0;cursor:pointer;border-radius:10px}
@@ -119,10 +122,10 @@ header{position:relative}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 header .ic{background:none;border:none;color:#fff;cursor:pointer}
-#micBtn{background:none;border:none;font-size:22px;padding:7px 4px;cursor:pointer;color:#54656f;flex:none}
-#micBtn.rec{color:#d32f2f;animation:pulse 1s infinite}
+#micBtn{width:48px;height:48px;border-radius:50%;border:none;color:#fff;padding:0;cursor:pointer;flex:none;align-items:center;justify-content:center}
+#micBtn.rec{color:#fff;animation:pulse 1s infinite}
 #vttLang{background:none;border:none;font-size:13px;font-weight:700;padding:7px 2px;cursor:pointer;color:rgba(255,255,255,.75);flex:none}
-#micBtn.listening{color:#ec4899!important;animation:pulse 1s infinite}
+#micBtn.listening{color:#fff!important;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.25)}}
 .bubble audio{display:block}
 .sys{align-self:center;font-size:12px;font-weight:600;padding:6px 12px;border-radius:8px;margin:10px 0 2px}
@@ -167,7 +170,7 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
   #bar{gap:5px;padding-left:5px;padding-right:5px}
   #inputWrap{padding:3px 2px 3px 2px;border-radius:23px}
   #emojiBtn,#attachBtn{font-size:21px;padding:6px 3px}
-  #micBtn{font-size:19px;padding:6px 2px}
+  #micBtn{width:43px;height:43px}
   #textBox{font-size:16px;padding:8px 1px}
   #sendBtn{width:43px;height:43px;font-size:18px}
   
@@ -220,8 +223,8 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 .waiting{font-size:13px;padding:14px 10px;display:flex;align-items:center;gap:8px}
 .spin{width:16px;height:16px;border:2px solid rgba(0,0,0,.2);border-top-color:#008069;border-radius:50%;animation:sp .8s linear infinite;flex:none}
 @keyframes sp{to{transform:rotate(360deg)}}
-#panel .tabs button{display:flex;align-items:center;justify-content:center;gap:6px}
-#panel .tabs button svg{width:18px;height:18px}
+#panel .tabs .seg button{display:flex;align-items:center;justify-content:center;gap:6px}
+#panel .tabs .seg button svg{width:20px;height:20px}
 .gifCard{border:none;font-family:inherit}
 #emojiBtn,#attachBtn,#attachCameraOpt,#micBtn{display:flex}
 #emojiBtn svg,#attachBtn svg,#micBtn svg{width:24px;height:24px}
@@ -289,7 +292,8 @@ header .ic{display:flex}header .ic svg{width:24px;height:24px}
 .mediaWrap.isVideo .saveBtn{bottom:48px}
 /* GIF providers v14 */
 #gifBox{display:none}
-#gifSearchRow{display:flex;gap:8px;margin-bottom:8px}
+#gifSearchRow{display:none;gap:8px;margin-bottom:8px}
+#gifSearchRow.show{display:flex}
 #gifSearch{flex:1;min-width:0;border:1px solid #d1d7db;border-radius:999px;padding:10px 14px;font-size:15px;font-family:inherit;outline:none;}
 #gifSearch:focus{border-color:#00a884}
 #gifGoBtn{border:none;border-radius:999px;background:#00a884;color:#fff;font-weight:700;font-size:14px;padding:0 18px;cursor:pointer;font-family:inherit;flex:none}
@@ -472,13 +476,14 @@ header .t span{opacity:1}
 #sheetReact button img{width:30px;height:30px;object-fit:contain;pointer-events:none}
 .gifBig img{width:82px;height:82px;object-fit:contain}
 /* full emoji picker */
-#emojiSearchRow{margin-bottom:8px}
-#emojiSearch{width:100%;box-sizing:border-box;background:#1f2c34;border:1px solid #2a3942;color:#e9edef;border-radius:999px;padding:9px 14px;font-size:14px;outline:none;font-family:inherit}
-#emojiSearch::placeholder{color:#8696a0}
-#emojiCats{display:flex;gap:4px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+#emojiSearchRow,#stickerSearchRow{display:none;margin-bottom:8px}
+#emojiSearchRow.show,#stickerSearchRow.show{display:block}
+#emojiSearch,#stickerSearch{width:100%;box-sizing:border-box;background:#1f2c34;border:1px solid #2a3942;color:#e9edef;border-radius:999px;padding:9px 14px;font-size:14px;outline:none;font-family:inherit}
+#emojiSearch::placeholder,#stickerSearch::placeholder{color:#8696a0}
+#emojiCats{display:flex;gap:2px;overflow-x:auto;padding:8px 0 2px;margin-top:6px;border-top:1px solid rgba(255,255,255,.12);scrollbar-width:none;position:sticky;bottom:-10px;background:rgba(6,32,48,.92)}
 #emojiCats::-webkit-scrollbar{display:none}
-#emojiCats button{flex:none;background:none;border:none;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:700;color:#aebac1;cursor:pointer;font-family:inherit;white-space:nowrap}
-#emojiCats button.on{background:#00a884;color:#fff}
+#emojiCats button{flex:1;background:none;border:none;border-radius:999px;padding:6px 4px;font-size:20px;line-height:1.2;color:#aebac1;cursor:pointer;font-family:inherit;white-space:nowrap}
+#emojiCats button.on{background:rgba(255,255,255,.2);color:#fff}
 #emojiToneRow{display:none;align-items:center;gap:8px;padding:0 2px 8px;color:#8696a0;font-size:12.5px;font-weight:700}
 #emojiToneRow button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
 #emojiToneRow button.on{border-color:#00a884}
@@ -709,13 +714,12 @@ header .t span{color:rgba(204,251,241,.75)}
 .vnWave i{background:rgba(255,255,255,.55)}.vnWave i.on{background:#5eead4}
 .row.me .vnWave i{background:rgba(255,255,255,.5)}.row.me .vnWave i.on{background:#fff}
 #bar{background:#0a1c28}
-#inputWrap{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:999px;padding:4px 8px}
+#inputWrap{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:26px;padding:4px 6px 4px 4px}
 #textBox{color:#fff}#textBox::placeholder{color:rgba(255,255,255,.5)}
-#emojiBtn,#attachBtn,#attachCameraOpt,#micBtn{color:rgba(255,255,255,.8)}
-#sendBtn{background:linear-gradient(135deg,#f97316,#ec4899);box-shadow:0 8px 20px rgba(236,72,153,.45)}
+#emojiBtn,#attachBtn,#attachCameraOpt{color:rgba(255,255,255,.8)}
+#sendBtn,#micBtn{background:linear-gradient(135deg,#f97316,#ec4899);box-shadow:0 8px 20px rgba(236,72,153,.45)}
 #panel{background:rgba(6,32,48,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.18)}
-#panel .tabs button{background:rgba(255,255,255,.12);color:rgba(255,255,255,.85)}
-#panel .tabs button.on{background:linear-gradient(90deg,#f97316,#ec4899);color:#fff}
+#panel .tabs .seg button.on{background:rgba(255,255,255,.22);color:#fff}
 .grid button:active{background:rgba(255,255,255,.14)}
 .gifCard{background:rgba(255,255,255,.1);color:#fff}
 #gifSearch{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
@@ -810,12 +814,12 @@ header .t span{color:rgba(204,251,241,.75)}
 body.userListMode header{display:none}
 body.userListMode .alChips{display:none}
 .ulNote{text-align:center;color:rgba(255,255,255,.65);font-size:13.5px;line-height:1.65;padding:16px 30px 30px}
-#emojiBtn,#attachBtn,#attachCameraOpt,#micBtn{background:transparent!important;border:none!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center}
+#emojiBtn,#attachBtn,#attachCameraOpt{background:transparent!important;border:none!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center}
 #sendBtn{padding:0!important;display:flex;align-items:center;justify-content:center}
 #sendBtn svg{margin:0!important;display:block}
 
 /* admin chat menu trim + Instagram-style blue verified admin badge + camera no-bg */
-#emojiBtn,#attachBtn,#attachCameraOpt,#micBtn,#emojiBtn:active,#attachBtn:active,#micBtn:active,#emojiBtn:focus,#attachBtn:focus,#micBtn:focus{background:transparent!important;background-color:transparent!important;border:none!important;box-shadow:none!important;outline:none!important}
+#emojiBtn,#attachBtn,#attachCameraOpt,#emojiBtn:active,#attachBtn:active,#emojiBtn:focus,#attachBtn:focus{background:transparent!important;background-color:transparent!important;border:none!important;box-shadow:none!important;outline:none!important}
 #myDp,.av,.chatRow .cav,#alDrawerDp{position:relative;overflow:visible}
 #myDp img,.av img,.chatRow .cav img,#alBigDp img,#alDrawerDp img{border-radius:50%}
 .verifiedBadge{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;flex:none;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
@@ -1361,7 +1365,7 @@ header,#wcHead{background:rgba(10,28,42,.72)}
 <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.8" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.3 10.8l6-3.6v9.6l-6-3.6"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.2 3.8h3.4l1.7 4.6-2.2 1.7a13.5 13.5 0 0 0 5.8 5.8l1.7-2.2 4.6 1.7v3.4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3.2 6a2 2 0 0 1 2-2.2z"/></symbol>
 <symbol id="i-callboth" viewBox="0 0 24 24"><rect x="2.4" y="6.2" width="13" height="11.6" rx="2.6"/><path d="M15.4 10.6l6.2-3.7v10.2l-6.2-3.7"/><path transform="translate(4.6 7.4) scale(.4)" fill="currentColor" stroke="none" d="M5.2 3.8h3.4l1.7 4.6-2.2 1.7a13.5 13.5 0 0 0 5.8 5.8l1.7-2.2 4.6 1.7v3.4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3.2 6a2 2 0 0 1 2-2.2z"/></symbol>
-<symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.2 14.2a5 5 0 0 0 7.6 0"/><circle cx="9" cy="9.6" r=".6" fill="currentColor"/><circle cx="15" cy="9.6" r=".6" fill="currentColor"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3.5 12.7 8.6 18 10.2 12.7 11.9 11 17 9.3 11.9 4 10.2 9.3 8.6Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></symbol>
+<symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M6 12.5h.01M18 12.5h.01M8.5 15.5h7"/></symbol><symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.2 14.2a5 5 0 0 0 7.6 0"/><circle cx="9" cy="9.6" r=".6" fill="currentColor"/><circle cx="15" cy="9.6" r=".6" fill="currentColor"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3.5 12.7 8.6 18 10.2 12.7 11.9 11 17 9.3 11.9 4 10.2 9.3 8.6Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></symbol>
 <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20.5 12.2l-8.2 8.2a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.5 3.5 0 0 1 5 5l-8.4 8.4a1.8 1.8 0 0 1-2.5-2.5l7.6-7.6"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></symbol>
 <symbol id="i-micoff" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9 9.2V6a3 3 0 0 1 5.8-1M15 11v3a3 3 0 0 1-4.9 2.3M5.5 11.5a6.5 6.5 0 0 0 10.9 4.8M12 18v3.2"/></symbol>
@@ -1481,17 +1485,22 @@ header,#wcHead{background:rgba(10,28,42,.72)}
   </div>
   <div id="panel">
     <div class="tabs">
-      <button type="button" data-tab="emoji" class="on"><svg class="icn"><use href="#i-smile"/></svg>Emoji</button>
-      <button type="button" data-tab="sticker"><svg class="icn"><use href="#i-palette"/></svg>Stickers</button>
-      <button type="button" data-tab="gif"><svg class="icn"><use href="#i-film"/></svg>GIF</button>
+      <button type="button" id="panelSearchBtn" title="Search" aria-label="Search"><svg class="icn"><use href="#i-search"/></svg></button>
+      <div class="seg">
+        <button type="button" data-tab="emoji" class="on" title="Emoji" aria-label="Emoji"><svg class="icn"><use href="#i-smile"/></svg></button>
+        <button type="button" data-tab="gif" title="GIF" aria-label="GIF">GIF</button>
+        <button type="button" data-tab="sticker" title="Stickers" aria-label="Stickers"><svg class="icn"><use href="#i-palette"/></svg></button>
+      </div>
+      <button type="button" id="panelBackBtn" title="Backspace" aria-label="Backspace"><svg class="icn" viewBox="0 0 24 24"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="m12 9.5 5 5M17 9.5l-5 5"/></svg></button>
     </div>
     <div id="emojiBox">
       <div id="emojiSearchRow"><input id="emojiSearch" placeholder="Search emoji" autocomplete="off" maxlength="40"></div>
-      <div id="emojiCats"></div>
       <div id="emojiToneRow"><span>Skin tone</span></div>
       <div id="emojiGridTitle"></div>
       <div class="grid" id="gridEmoji"></div>
+      <div id="emojiCats"></div>
     </div>
+    <div id="stickerSearchRow" style="display:none"><input id="stickerSearch" placeholder="Search stickers" autocomplete="off" maxlength="40"></div>
     <div class="grid stick" id="gridSticker" style="display:none"></div>
     <div id="gifBox">
       <div id="gifSearchRow"><input id="gifSearch" placeholder="Search GIFs" autocomplete="off" maxlength="50"><button id="gifGoBtn" type="button">Search</button></div>
@@ -1509,9 +1518,10 @@ header,#wcHead{background:rgba(10,28,42,.72)}
       <button id="emojiBtn" type="button" title="Emoji / Sticker / GIF"><svg class="icn"><use href="#i-smile"/></svg></button>
       <textarea id="textBox" rows="1" placeholder="Message"></textarea>
       <button id="attachBtn" type="button" title="Photo / Video / GIF"><svg class="icn"><use href="#i-clip"/></svg></button>
-      <button id="vttLang" type="button" title="Voice to text language">\u0ba4</button><button id="micBtn" type="button" title="Voice to Text / Voice Note"><svg class="icn"><use href="#i-mic"/></svg></button>
+      <button id="vttLang" type="button" title="Voice to text">\u0ba4</button>
     </div>
-    <button id="sendBtn" type="button" title="Send"><svg class="icn"><use href="#i-send"/></svg></button>
+    <button id="micBtn" type="button" title="Voice to Text / Voice Note"><svg class="icn"><use href="#i-mic"/></svg></button>
+    <button id="sendBtn" type="button" title="Send" style="display:none"><svg class="icn"><use href="#i-send"/></svg></button>
     <input id="fileInput" type="file" multiple hidden>
     <input id="camInput" type="file" accept="image/*,video/*" capture="environment" hidden>
   </div>
@@ -5018,11 +5028,20 @@ async function sendTextMsg(text,extra){
   cancelReply();
   mtQueueSend(id);
 }
-function sendText(){stopVoiceToText();var t=$("textBox").value.trim();if(!t)return;stopTyping();$("textBox").value="";$("textBox").style.height="auto";vttBase="";vttLast=null;vttApkBase=null;vttApkLast=null;mtVoiceBridgeClear();
-  sendTextMsg(t).catch(function(){$("textBox").value=t})}
+/* v121 WhatsApp composer: text illa-na veliya mic circle, type panna
+   adhe circle send icon-ah maarum. Recording/listening time-la mic-e
+   theriyum (stop panna). Emoji/voice text vandhalum send varum. */
+function mtComposerMode(){
+  var has=$("textBox").value.trim().length>0;
+  var busy=(typeof rec!=="undefined"&&rec&&rec.state==="recording")||(typeof vttRec!=="undefined"&&vttRec)||(typeof vttApkActive!=="undefined"&&vttApkActive);
+  $("micBtn").style.display=(has&&!busy)?"none":"flex";
+  $("sendBtn").style.display=(has&&!busy)?"flex":"none";
+}
+function sendText(){stopVoiceToText();var t=$("textBox").value.trim();if(!t)return;stopTyping();$("textBox").value="";$("textBox").style.height="auto";vttBase="";vttLast=null;vttApkBase=null;vttApkLast=null;mtVoiceBridgeClear();mtComposerMode();
+  sendTextMsg(t).catch(function(){$("textBox").value=t;mtComposerMode()})}
 $("sendBtn").onclick=sendText;
 $("textBox").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendText()}});
-$("textBox").addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(100,this.scrollHeight)+"px";noteTyping()});
+$("textBox").addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(100,this.scrollHeight)+"px";noteTyping();mtComposerMode()});
 $("textBox").addEventListener("blur",function(){stopTyping()});
 
 /* ===== Animated emoji: most-used emojis animate (Google Noto), rest stay native.
@@ -5111,7 +5130,7 @@ function emojiShowCat(i){
   var catsEl=$("emojiCats");
   var all=[["Recent","🕘"]].concat(EMOJI_CATS.map(function(c){return[c[0],c[1]]}));
   all.forEach(function(c,i){
-    var b=document.createElement("button");b.type="button";b.textContent=c[1]+" "+c[0];
+    var b=document.createElement("button");b.type="button";b.textContent=c[1];b.title=c[0];b.setAttribute("aria-label",c[0]);
     b.onclick=function(){$("emojiSearch").value="";emojiShowCat(i)};catsEl.appendChild(b);
   });
   var tones=[["","#f7c948"],["\u{1F3FB}","#f9dbbd"],["\u{1F3FC}","#f1c27d"],["\u{1F3FD}","#e0ac69"],["\u{1F3FE}","#c68642"],["\u{1F3FF}","#8d5524"]];
@@ -5233,9 +5252,16 @@ IMG_STICK_PACKS.forEach(function(pack){var h=document.createElement("div");h.cla
 STICK.forEach(function(e){var b=document.createElement("button");b.type="button";b.textContent=e;b.onclick=function(){sendTextMsg(e,{sticker:true}).catch(function(){})};$("gridSticker").appendChild(b)});
 GIFS.forEach(function(g){var d=document.createElement("button");d.type="button";d.className="gifCard";d.innerHTML='<span class="g">'+g[0]+'</span><span>GIF · '+g[1]+'</span>';
   d.onclick=function(){sendTextMsg(g[0],{gif:true,label:g[1]}).catch(function(){})};$("gridGif").appendChild(d)});
-$("emojiBtn").onclick=function(){ensureMyStickers();var p=$("panel");p.style.display=p.style.display==="block"?"none":"block";scrollDown()};
+var mtPanelTab="emoji";
+function mtPanelShow(show){
+  $("panel").style.display=show?"block":"none";
+  $("emojiBtn").innerHTML=icon(show?"keyboard":"smile");
+  $("emojiBtn").title=show?"Keyboard":"Emoji / Sticker / GIF";
+  if(show)scrollDown();
+}
+$("emojiBtn").onclick=function(){ensureMyStickers();mtPanelShow($("panel").style.display!=="block")};
 var panelKeepOpen=false;
-function closePanelOnType(){if(!panelKeepOpen)$("panel").style.display="none"}
+function closePanelOnType(){if(!panelKeepOpen)mtPanelShow(false)}
 $("textBox").addEventListener("focus",closePanelOnType);
 $("textBox").addEventListener("click",closePanelOnType);
 /* panel open-la screen enga touch pannalum close (panel-kulla pick/search + emoji button thavira) */
@@ -5243,16 +5269,52 @@ function closePanelOnOutsideTouch(e){
   var p=$("panel");if(!p||p.style.display!=="block")return;
   var t=e.target;
   if(t&&t.closest&&(t.closest("#panel")||t.closest("#emojiBtn")))return;
-  p.style.display="none";
+  mtPanelShow(false);
 }
 document.addEventListener("pointerdown",closePanelOnOutsideTouch,true);
 document.addEventListener("touchstart",closePanelOnOutsideTouch,{capture:true,passive:true});
-document.querySelectorAll("#panel .tabs button").forEach(function(btn){btn.onclick=function(){
-  document.querySelectorAll("#panel .tabs button").forEach(function(x){x.classList.remove("on")});btn.classList.add("on");
-  $("emojiBox").style.display=btn.dataset.tab==="emoji"?"block":"none";
-  $("gridSticker").style.display=btn.dataset.tab==="sticker"?"grid":"none";
-  $("gifBox").style.display=btn.dataset.tab==="gif"?"block":"none";
-  if(btn.dataset.tab==="gif")gifTabOpened();}});
+document.querySelectorAll("#panel .tabs [data-tab]").forEach(function(btn){btn.onclick=function(){
+  document.querySelectorAll("#panel .tabs [data-tab]").forEach(function(x){x.classList.remove("on")});btn.classList.add("on");
+  mtPanelTab=btn.dataset.tab;
+  $("emojiBox").style.display=mtPanelTab==="emoji"?"block":"none";
+  $("gridSticker").style.display=mtPanelTab==="sticker"?"grid":"none";
+  $("stickerSearchRow").style.display=(mtPanelTab==="sticker"&&$("stickerSearchRow").classList.contains("show"))?"block":"none";
+  $("gifBox").style.display=mtPanelTab==="gif"?"block":"none";
+  if(mtPanelTab==="gif")gifTabOpened();}});
+/* v121 panel search icon: andha tab-oda search row open/close */
+$("panelSearchBtn").onclick=function(){
+  var row=mtPanelTab==="gif"?$("gifSearchRow"):mtPanelTab==="sticker"?$("stickerSearchRow"):$("emojiSearchRow");
+  var inp=mtPanelTab==="gif"?$("gifSearch"):mtPanelTab==="sticker"?$("stickerSearch"):$("emojiSearch");
+  row.classList.toggle("show");
+  if(mtPanelTab==="sticker")row.style.display=row.classList.contains("show")?"block":"none";
+  if(row.classList.contains("show"))setTimeout(function(){inp.focus()},40);
+  else if(inp.value){inp.value="";inp.dispatchEvent(new Event("input"))}
+};
+$("stickerSearch").addEventListener("input",function(){
+  var q=this.value.trim().toLowerCase();
+  $("gridSticker").querySelectorAll(":scope > *").forEach(function(el){
+    if(el.classList.contains("stickPackTitle")){el.style.display=q?"none":"";return}
+    var hay=((el.title||"")+" "+(el.textContent||"")).toLowerCase();
+    el.style.display=(!q||hay.indexOf(q)>-1)?"":"none";
+  });
+});
+/* v121 panel backspace: last emoji/letter full-ah delete, hold-na repeat */
+function mtPanelBackspace(){
+  var b=$("textBox");if(!b.value)return;
+  try{
+    var parts=Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(b.value));
+    parts.pop();b.value=parts.map(function(x){return x.segment}).join("");
+  }catch(e){b.value=b.value.slice(0,-1)}
+  b.style.height="auto";b.style.height=Math.min(100,b.scrollHeight)+"px";
+  b.dispatchEvent(new Event("input"));
+}
+(function(){
+  var btn=$("panelBackBtn"),t1=0,t2=0;
+  function stop(){clearTimeout(t1);clearInterval(t2);t1=t2=0}
+  btn.addEventListener("pointerdown",function(e){e.preventDefault();mtPanelBackspace();stop();t1=setTimeout(function(){t2=setInterval(mtPanelBackspace,60)},450)});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){btn.addEventListener(ev,stop)});
+  btn.addEventListener("contextmenu",function(e){e.preventDefault()});
+})();
 
 /* ---------- GIF providers: GIPHY + Tenor + KLIPY, one search ---------- */
 var gifKeys={giphy:"",tenor:"",klipy:""};
@@ -5969,9 +6031,22 @@ var vttRec=null,vttLang=localStorage.getItem("moontalkVttLang")||"ta-IN",vttBase
 function vttBaseFromBox(box){return box.value?box.value.replace(/\s+$/,"")+" ":""}
 if(["en-IN","ta-IN","tanglish"].indexOf(vttLang)<0)vttLang="ta-IN";
 function vttLangName(){return vttLang==="en-IN"?"English":vttLang==="tanglish"?"Tanglish":"Tamil"}
-function vttLangLabel(){$("vttLang").textContent=vttLang==="en-IN"?"EN":vttLang==="tanglish"?"TA":"\u0ba4";$("vttLang").title="Voice to text: "+vttLangName()+" (tap to change)"}
+function vttLangLabel(){$("vttLang").textContent=vttLang==="en-IN"?"EN":vttLang==="tanglish"?"TA":"\u0ba4";$("vttLang").title="Voice to text: "+vttLangName()+" (tap to speak, hold to change language)"}
 vttLangLabel();
-$("vttLang").onclick=function(){stopVoiceToText();vttBase="";vttLast=null;vttApkBase=null;vttApkLast=null;mtVoiceBridgeClear();vttLang=vttLang==="en-IN"?"ta-IN":vttLang==="ta-IN"?"tanglish":"en-IN";try{localStorage.setItem("moontalkVttLang",vttLang)}catch(e){}vttLangLabel();toast("Voice to text language: "+vttLangName())};
+/* v121: text vandhadhum veliya mic send icon-ah maaridum — textbox ulla
+   EN / \u0ba4 / TA icon-e continue button. Tap panna meendum pesalam,
+   pudhu text pazhaya text-oda append aagum. Long-press language change. */
+(function(){
+  var btn=$("vttLang"),timer=0,long=false;
+  btn.addEventListener("pointerdown",function(){long=false;clearTimeout(timer);timer=setTimeout(function(){long=true;
+    stopVoiceToText();vttLang=vttLang==="en-IN"?"ta-IN":vttLang==="ta-IN"?"tanglish":"en-IN";
+    try{localStorage.setItem("moontalkVttLang",vttLang)}catch(e){}
+    vttLangLabel();toast("Voice to text language: "+vttLangName()+" \u2014 tap "+btn.textContent+" to speak");
+  },550)});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){btn.addEventListener(ev,function(){clearTimeout(timer)})});
+  btn.addEventListener("contextmenu",function(e){e.preventDefault()});
+  btn.onclick=function(){if(long){long=false;return}startVoiceToText()};
+})();
 function tamilToTanglish(txt){
   var words={"டூட்":"dude","போட்டோ":"photo","ஃபோட்டோ":"photo","ரெடி":"ready","ஸ்டூடியோ":"studio","ஓகே":"ok","சூப்பர்":"super","தேங்க்ஸ்":"thanks","ஹாய்":"hi","ப்ளீஸ்":"please","வாட்ஸ்அப்":"WhatsApp","நாளைக்கு":"naalaiku","இன்னைக்கு":"innaiku","நேத்து":"nethu","எப்படி":"eppadi","இருக்க":"iruka","இருக்கீங்க":"irukeenga","ஆகிடும்":"aagidum","ஆயிடும்":"aayidum","வேணும்":"venum","வேண்டாம்":"vendam","பண்ணு":"pannu","பண்ணுங்க":"pannunga","சொல்லு":"sollu","சொல்லுங்க":"sollunga","பாரு":"paaru","பாருங்க":"paarunga","வா":"vaa","வாங்க":"vaanga","போ":"po","போங்க":"ponga","நான்":"naan","நீ":"nee","நீங்க":"neenga","எனக்கு":"enakku","உனக்கு":"unakku","அவன்":"avan","அவள்":"aval","இது":"idhu","அது":"adhu","என்ன":"enna","எங்க":"enga","எப்போ":"eppo","ஏன்":"yen","ஆமா":"aama","இல்ல":"illa","சரி":"sari","கொஞ்சம்":"konjam","ரொம்ப":"romba","நல்லா":"nalla","வீடு":"veedu","கடை":"kadai","வேலை":"velai","பணம்":"panam","சாப்பாடு":"saapadu","தண்ணி":"thanni","காபி":"coffee","டீ":"tea","போன்":"phone","வீடியோ":"video","கால்":"call","மெசேஜ்":"message","அனுப்பு":"anupu","அனுப்புங்க":"anupunga"};
   txt=String(txt||"");
@@ -6011,12 +6086,12 @@ function startVoiceNote(){
       var blob=new Blob(recChunks,{type:mr.mimeType||"audio/webm"});
       if(rec===mr)rec=null; /* adutha voice note fresh-a start aagum */
       st.getTracks().forEach(function(t){t.stop()});
-      $("micBtn").classList.remove("rec");$("micBtn").innerHTML=icon("mic");
+      $("micBtn").classList.remove("rec");$("micBtn").innerHTML=icon("mic");mtComposerMode();
       toast("Sending voice note\u2026");
       try{await sendMediaB64("audio",blob.type,await blobToB64(blob),recRoom);toast("Voice note sent")}
       catch(e){toast("Could not send the voice note")}
     };
-    mr.start();startRecViz(st);$("micBtn").classList.add("rec");$("micBtn").innerHTML=icon("stop");
+    mr.start();startRecViz(st);$("micBtn").classList.add("rec");$("micBtn").innerHTML=icon("stop");mtComposerMode();
   }).catch(function(e){vnStarting=false;if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))showPermPanel("mic",function(){startVoiceNote()});else toast("Please allow microphone permission to send a voice note")});
 }
 /* v87 bridge names: web pazhaya startVoiceText, APK v3 startVoiceToText —
@@ -6058,7 +6133,7 @@ window.mtApkVoiceText=function(text,lang,isFinal,base){
     vttApkBase=String(base);box.value=vttApkBase+t5;vttApkLast=box.value;
     box.style.height="auto";box.style.height=Math.min(100,box.scrollHeight)+"px";
     try{noteTyping()}catch(e){}
-    vttApkActive=!isFinal;$("micBtn").classList.toggle("listening",!isFinal);
+    vttApkActive=!isFinal;$("micBtn").classList.toggle("listening",!isFinal);mtComposerMode();
     box.placeholder=isFinal?"Message":"Listening\u2026 speak now";
     if(isFinal&&box.value.trim())box.focus();
     return;
@@ -6076,13 +6151,13 @@ window.mtApkVoiceText=function(text,lang,isFinal,base){
   vttApkActive=true;$("micBtn").classList.add("listening");box.placeholder="Listening\u2026 speak now";
   if(isFinal){
     vttApkBase=vttBaseFromBox(box);vttApkLast=box.value;
-    vttApkActive=false;$("micBtn").classList.remove("listening");box.placeholder="Message";
+    vttApkActive=false;$("micBtn").classList.remove("listening");box.placeholder="Message";mtComposerMode();
     if(box.value.trim())box.focus();
   }
 };
 window.mtApkVoiceEnd=function(){
   vttApkBase=null;vttApkLast=null;vttApkActive=false;
-  $("micBtn").classList.remove("listening");$("textBox").placeholder="Message";
+  $("micBtn").classList.remove("listening");$("textBox").placeholder="Message";mtComposerMode();
 };
 /* v89/APK v5: user composer clear/edit pannita native-kum sollanum —
    clear-na clearVoiceText() (native base reset), edit-na clear + pudhu
@@ -6112,7 +6187,7 @@ function startVoiceToText(){
   if(mtVoiceBridgeHas()){
     try{
       if(vttApkActive){mtVoiceBridgeStop();window.mtApkVoiceEnd();return}
-      vttApkBase=vttBaseFromBox($("textBox"));vttApkLast=$("textBox").value;vttApkActive=true;$("micBtn").classList.add("listening");
+      vttApkBase=vttBaseFromBox($("textBox"));vttApkLast=$("textBox").value;vttApkActive=true;$("micBtn").classList.add("listening");mtComposerMode();
       $("textBox").placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now");
       if(mtVoiceBridgeStart(vttLang,vttApkBase))return;
       window.mtApkVoiceEnd();
@@ -6124,14 +6199,14 @@ function startVoiceToText(){
   var box=$("textBox");vttBase=vttBaseFromBox(box);vttLast=box.value;
   var r=new SR();vttRec=r;
   r.lang=vttLang==="tanglish"?"ta-IN":vttLang;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-  r.onstart=function(){$("micBtn").classList.add("listening");box.placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now")};
+  r.onstart=function(){$("micBtn").classList.add("listening");box.placeholder="Listening\u2026 speak now";toast("Listening\u2026 speak now");mtComposerMode()};
   r.onresult=function(e){
     var txt="";
     for(var i=0;i<e.results.length;i++)txt+=e.results[i][0].transcript;
     if(vttLast!==null&&box.value!==vttLast)vttBase=vttBaseFromBox(box); /* clear/edit -> fresh base */
     box.value=vttBase+(vttLang==="tanglish"?tamilToTanglish(txt):txt);vttLast=box.value;
     box.style.height="auto";box.style.height=Math.min(100,box.scrollHeight)+"px";
-    noteTyping();
+    noteTyping();mtComposerMode();
   };
   r.onerror=function(e){
     if(e.error==="not-allowed"||e.error==="service-not-allowed")showPermPanel("mic",function(){startVoiceToText()});
@@ -6142,7 +6217,7 @@ function startVoiceToText(){
     else if(e.error!=="aborted")toast("Voice to text stopped \u2014 tap the mic to try again");
   };
   r.onend=function(){
-    vttRec=null;vttLast=null;$("micBtn").classList.remove("listening");box.placeholder="Message";
+    vttRec=null;vttLast=null;$("micBtn").classList.remove("listening");box.placeholder="Message";mtComposerMode();
     if(box.value.trim())box.focus();
   };
   try{r.start()}catch(e){vttRec=null;toast("Voice to text could not start")}
@@ -7028,7 +7103,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=120").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=121").then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
