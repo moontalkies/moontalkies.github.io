@@ -2905,19 +2905,62 @@ function showChatList(){
   if(typeof mtSyncAllClearStates==="function")mtSyncAllClearStates();
   if(isAdmin)loadChatList();else renderChatList(true); /* v119 user list first paint instant */
 }
+/* ===== v128 never-blank chat open =====
+   Karthik: Mano chat open panna blank. Root causes fixed:
+   1) back slide-out timer (315ms) mudiyuradhukulla marupadiyum chat
+      open panna, pazhaya timer pudhu chat-a close panni list-ku
+      thallidum (hash chat, screen list/blank).
+   2) openRoom/render-la edhavadhu throw aana slide pre-position
+      translate3d(102%) apdiye ninnu full chat screen-ku veliya
+      blank-a theriyum.
+   3) oru bad cached/media message render throw aana full chat blank.
+   Fix: open-la pazhaya slide cancel, per-message guard, watchdog
+   force-visible. Quota outage-layum header+note+composer varum. */
+function mtForceChatVisible(){
+  try{
+    if(!currentRoom)return;
+    var app=$("app");if(app&&entered)app.style.display="flex";
+    document.body.classList.remove("adminListMode");document.body.classList.remove("userListMode");
+    var cl=$("chatList");if(cl)cl.style.display="none";
+    var hd=document.querySelector("#app > header");
+    [hd,$("msgs"),$("bar")].forEach(function(el){
+      if(!el)return;el.style.display="flex";el.style.visibility="visible";
+      el.style.opacity="1";el.style.transform="";el.classList.remove("mtSlidePart")});
+    var box=$("msgs");
+    if(box&&!box.querySelector(".row,.sys,#emptyMsg,#mtOutageNote")){
+      var em=document.createElement("div");em.id="emptyMsg";
+      em.textContent=(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode&&typeof mtOutageText==="function")?mtOutageText():"No messages yet — say hello!";
+      box.appendChild(em)}
+    try{$("textBox").disabled=false;$("sendBtn").disabled=false;$("micBtn").disabled=false}catch(e){}
+    if(typeof mtPaintOutageNote==="function")mtPaintOutageNote();
+  }catch(e){}
+}
+function mtChatWatchdog(room){
+  [350,900].forEach(function(ms){setTimeout(function(){
+    try{
+      if(!entered||!currentRoom||currentRoom!==room)return;
+      var box=$("msgs"),bar=$("bar"),hd=document.querySelector("#app > header");
+      var bad=function(el){if(!el)return true;var b=el.getBoundingClientRect();
+        return getComputedStyle(el).display==="none"||b.width<50||b.x>window.innerWidth-40||b.x+b.width<40};
+      if(bad(box)||bad(bar)||bad(hd))mtForceChatVisible();
+      else if(box&&!box.querySelector(".row,.sys,#emptyMsg,#mtOutageNote"))mtForceChatVisible();
+    }catch(e){mtForceChatVisible()}
+  },ms)});
+}
 function openRoom(ownerName,focus,ownerKey){
   closeUserProfile();window.__mtRoomOpenedAt=Date.now();
   noteActivity();currentPeerName=isAdmin?ownerName:"";currentPeerKey=isAdmin?(ownerKey||userKey(ownerName)):"";
   var _oa=currentPeerKey?accountByKey[currentPeerKey]:null;
   currentPeerId=_oa?normUserId(_oa.userId||""):"";
   currentRoom="user:"+(isAdmin?(ownerKey||userKey(ownerName)):meKey());currentRoomName=ownerName;
-  loadRoomWallpaper(ownerName);
-  if(isAdmin)$("chatTitle").textContent=(_oa&&_oa.userName)||ownerName;else $("chatTitle").innerHTML=((typeof adminInfo==="function"&&adminInfo().name)||"Admin")+verifiedTick();paintPeerUserLine();
-  setHeaderDp();
-  refreshPresenceUI();
+  try{loadRoomWallpaper(ownerName)}catch(e){}
+  if(isAdmin)$("chatTitle").textContent=(_oa&&_oa.userName)||ownerName;else $("chatTitle").innerHTML=((typeof adminInfo==="function"&&adminInfo().name)||"Admin")+verifiedTick();try{paintPeerUserLine()}catch(e){}
+  try{setHeaderDp()}catch(e){}
+  try{refreshPresenceUI()}catch(e){}
   setChatChrome(true);
-  mtLoadCachedRoom(currentRoom);
-  renderRoomMessages();
+  try{mtLoadCachedRoom(currentRoom)}catch(e){}
+  try{renderRoomMessages()}catch(e){mtForceChatVisible()}
+  mtChatWatchdog(currentRoom);
   try{$("textBox").disabled=false;$("sendBtn").disabled=false;$("micBtn").disabled=false}catch(e){}
   if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode&&typeof mtAwFallbackRoom==="function")mtAwFallbackRoom(currentRoom);else if(typeof mtAwDisplayRoomAppwrite==="function"&&!mtAwMergeDone)mtAwDisplayRoomAppwrite(currentRoom);
   if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);if(typeof mtCheckRoomClear==="function")mtCheckRoomClear(currentRoom);
@@ -2933,9 +2976,12 @@ function openDm(peerName,peerId,focus,peerKey){
   currentPeerKey=peerKey||(_pa?_pa.nameLower:userKey(peerName));
   currentPeerId=normUserId(peerId||(_pa?_pa.userId:"")||"");
   currentRoom=dmRoomId(meKey(),currentPeerKey);currentRoomName=currentPeerName;
-  loadRoomWallpaper(peerName);
-  $("chatTitle").textContent=currentPeerName;paintPeerUserLine();
-  setHeaderDp();refreshPresenceUI();setChatChrome(true);mtLoadCachedRoom(currentRoom);renderRoomMessages();if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode&&typeof mtAwFallbackRoom==="function")mtAwFallbackRoom(currentRoom);else if(typeof mtAwDisplayRoomAppwrite==="function"&&!mtAwMergeDone)mtAwDisplayRoomAppwrite(currentRoom);if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);if(typeof mtCheckRoomClear==="function")mtCheckRoomClear(currentRoom);try{sendPresence(true)}catch(e){}markRoomRead();
+  try{loadRoomWallpaper(peerName)}catch(e){}
+  $("chatTitle").textContent=currentPeerName;try{paintPeerUserLine()}catch(e){}
+  try{setHeaderDp()}catch(e){}try{refreshPresenceUI()}catch(e){}setChatChrome(true);
+  try{mtLoadCachedRoom(currentRoom)}catch(e){}
+  try{renderRoomMessages()}catch(e){mtForceChatVisible()}
+  mtChatWatchdog(currentRoom);if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode&&typeof mtAwFallbackRoom==="function")mtAwFallbackRoom(currentRoom);else if(typeof mtAwDisplayRoomAppwrite==="function"&&!mtAwMergeDone)mtAwDisplayRoomAppwrite(currentRoom);if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);if(typeof mtCheckRoomClear==="function")mtCheckRoomClear(currentRoom);try{sendPresence(true)}catch(e){}markRoomRead();
   if(focus!==false&&window.innerWidth>768)$("textBox").focus();
 }
 /* v76 instant paint: latest room messages localStorage cache (heavy data strip).
@@ -3051,7 +3097,7 @@ function mtLoadOlder(force){
   while(chunk.length&&chunk[0][1].albumId&&chunk[0][1].albumIdx>0&&_mtOlderQueue.length)chunk.unshift(_mtOlderQueue.pop());
   chunk.forEach(function(it){_mtQueuedIds.delete(it[0])});
   var frag=document.createDocumentFragment();_mtFrag=frag;window.__mtBulkRender=true;
-  try{chunk.forEach(function(it){if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])})}
+  try{chunk.forEach(function(it){try{if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])}catch(e){try{rendered.delete(it[0])}catch(_e){}}})}
   finally{window.__mtBulkRender=false;if(_mtFrag===frag)_mtFrag=null}
   if(box){var h0=box.scrollHeight,t0=box.scrollTop;box.insertBefore(frag,box.firstChild);box.scrollTop=t0+(box.scrollHeight-h0)}
   _mtOlderBusy=false;
@@ -3069,7 +3115,7 @@ function renderRoomMessages(){
   items=items.slice(-300); /* v102: memory-la 300, DOM-la window mattum */
   var _renderInto=function(list,frag){
     _mtFrag=frag;window.__mtBulkRender=true;
-    try{list.forEach(function(it){if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])})}
+    try{list.forEach(function(it){try{if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])}catch(e){try{rendered.delete(it[0])}catch(_e){}}})}
     finally{window.__mtBulkRender=false;if(_mtFrag===frag)_mtFrag=null}
   };
   var _finishScroll=function(){
@@ -7396,7 +7442,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=127").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=128").then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
@@ -8552,9 +8598,15 @@ window.__mtSlideWcChatOut=function(done){
    Already andha chat-la irundha (re-render/notification same room) slide illa. */
 (function(){
   var _or=openRoom;
-  openRoom=function(a,b,c){var same=!!currentRoom;if(!same)_mtPreSlide(_mtChatParts(),$("chatList"));_or(a,b,c);if(!same&&currentRoom)_mtSlideChatIn();else if(!currentRoom)_mtSlideCleanup(undefined)};
+  openRoom=function(a,b,c){var same=!!currentRoom;_mtSlideSeq++;clearTimeout(_mtSlideTimer); /* v128 pazhaya slide-out timer pudhu chat-a close pannaadhu */
+    if(!same)_mtPreSlide(_mtChatParts(),$("chatList"));
+    try{_or(a,b,c)}catch(e){_mtSlideCleanup("none");if(typeof mtForceChatVisible==="function")mtForceChatVisible();return}
+    if(!same&&currentRoom)_mtSlideChatIn();else{_mtSlideCleanup("none");if(currentRoom&&typeof mtForceChatVisible==="function")mtForceChatVisible()}};
   var _od=openDm;
-  openDm=function(a,b,c,d){var same=!!currentRoom;if(!same)_mtPreSlide(_mtChatParts(),$("chatList"));_od(a,b,c,d);if(!same&&currentRoom)_mtSlideChatIn();else if(!currentRoom)_mtSlideCleanup(undefined)};
+  openDm=function(a,b,c,d){var same=!!currentRoom;_mtSlideSeq++;clearTimeout(_mtSlideTimer);
+    if(!same)_mtPreSlide(_mtChatParts(),$("chatList"));
+    try{_od(a,b,c,d)}catch(e){_mtSlideCleanup("none");if(typeof mtForceChatVisible==="function")mtForceChatVisible();return}
+    if(!same&&currentRoom)_mtSlideChatIn();else{_mtSlideCleanup("none");if(currentRoom&&typeof mtForceChatVisible==="function")mtForceChatVisible()}};
   var _wc=wcOpenChat;
   wcOpenChat=function(sid){var same=(typeof wcView!=="undefined"&&wcView==="chat"&&wcCurrent===sid);
     var fromList=(typeof wcView!=="undefined"&&wcView==="list");
@@ -8687,7 +8739,9 @@ window.__mtSlideWcChatOut=function(done){
       }
       if(r==="#/list"){
         if(currentRoom&&window.__mtSlideChatOut){
+          var _roomAtBack=currentRoom;
           window.__mtSlideChatOut(function(){
+            if(route()!=="#/list"||currentRoom!==_roomAtBack)return; /* v128 reopen aana chat-a pazhaya timer close pannaadhu */
             if(typeof wcHide==="function")wcHide();_showChatList()});
         }else{
           if(typeof wcHide==="function")wcHide();
