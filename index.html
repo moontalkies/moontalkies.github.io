@@ -493,7 +493,7 @@ header .t span{opacity:1}
 #gridEmoji button{font-size:28px;padding:6px 0}
 
 /* admin list Option 2 Midnight Moon */
-body.adminListMode header{display:none}
+body.adminListMode header,body.userListMode header{display:none!important}
 #chatList{position:relative;}
 .alTop{display:flex;align-items:center;position:relative;z-index:5}
 #alMenuBtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none}
@@ -512,8 +512,6 @@ body.adminListMode header{display:none}
 #alSearch svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
 #alSearchInput{flex:1;min-width:0;background:none;border:none;outline:none;font-size:15px;padding:11px 0;font-family:inherit}
 
-.alChips{display:flex;gap:8px;padding:0 14px 12px}
-.alChips button{font-size:13px;font-weight:600;padding:6px 13px;border-radius:999px;cursor:pointer;font-family:inherit}
 
 #chatListHead{padding:2px 18px 8px;font-size:12px;letter-spacing:1px}
 #chatRows{padding-bottom:28px}
@@ -745,8 +743,6 @@ header .t span{color:rgba(204,251,241,.75)}
 
 #alSearch{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #alSearchInput{color:#fff}#alSearchInput::placeholder{color:rgba(255,255,255,.5)}
-.alChips button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85)}
-.alChips button.on{background:linear-gradient(90deg,#f97316,#ec4899);color:#fff;border-color:transparent}
 #chatListHead{color:#ccfbf1}
 .chatSectionHead{color:#ccfbf1;padding:14px 18px 8px;font-size:12px;font-weight:700;letter-spacing:1px}
 #chatList .chatRow{border:1px solid rgba(255,255,255,.22);border-radius:24px;color:#fff}
@@ -812,8 +808,6 @@ header .t span{color:rgba(204,251,241,.75)}
 #cpErr{display:none;color:#fda4af;font-size:13px;margin:10px 0 0;font-weight:600}
 
 /* user chat list (Admin only) + composer icon fixes */
-body.userListMode header{display:none}
-body.userListMode .alChips{display:none}
 .ulNote{text-align:center;color:rgba(255,255,255,.65);font-size:13.5px;line-height:1.65;padding:16px 30px 30px}
 #emojiBtn,#attachBtn,#attachCameraOpt{background:transparent!important;border:none!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center}
 #sendBtn{padding:0!important;display:flex;align-items:center;justify-content:center}
@@ -1423,7 +1417,6 @@ header,#wcHead{background:rgba(10,28,42,.72)}
   <div id="chatList">
     <div class="alTop"><div class="alBrandWrap"><img class="alBrandLogo" src="moontalkies-logo.png" alt="MoonTalkies"><span class="alBrand">MoonTalk</span><span id="alOnlineDot" class="alOnlineDot" role="img" aria-label="Online"></span></div><div class="alTopBtns"><button id="alSearchBtn" type="button" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button id="alMenuBtn" type="button" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
     <div id="alSearch" style="display:none"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="alSearchInput" placeholder="Search chats" autocomplete="off" maxlength="40"></div>
-    <div class="alChips"><button type="button" data-alf="all" class="on">All</button><button type="button" data-alf="unread">Unread</button><button type="button" data-alf="online">Online</button></div>
     <div id="chatListHead">Private Chat</div><div id="chatRows"></div>
     <div id="alScrim"></div>
     <aside id="alDrawer">
@@ -2859,6 +2852,7 @@ document.addEventListener("visibilitychange",function(){
 function setChatChrome(inRoom){
   document.body.classList.toggle("adminListMode",!!(!inRoom&&isAdmin));
   document.body.classList.toggle("userListMode",!!(!inRoom&&!isAdmin));
+  var _hd=document.querySelector("#app > header");if(_hd)_hd.style.display=inRoom?"flex":"none"; /* v129 main list-la top Moontalk/Chats header venda, logo+MoonTalk header mattum */
   if(inRoom)closeAlDrawer();
   $("chatList").style.display=inRoom?"none":"block";
   $("msgs").style.display=inRoom?"flex":"none";if(!inRoom)$("msgs").style.visibility="";
@@ -3194,7 +3188,7 @@ async function loadChatList(){
   startDirectoryListening();
   if(!directoryReady){try{applyDirectory(await fetchUsers())}catch(e){}}
 }
-var alFilter="all",alQuery="";
+var alQuery="";
 function unreadFor(nameLower){
   var n=0;
   allMsgs.forEach(function(m){
@@ -3744,8 +3738,6 @@ function renderChatListNow(){
   refreshAdminProfile(list.length);
   list.forEach(function(u){u.unread=unreadFor(u.nameLower);u.online=isOnlineName(u.nameLower)});
   var visible=list.filter(function(u){
-    if(alFilter==="unread"&&!u.unread)return false;
-    if(alFilter==="online"&&!u.online)return false;
     if(alQuery&&u.name.toLowerCase().indexOf(alQuery)<0&&(u.userId||"").indexOf(alQuery.replace(/^@+/,""))<0)return false;
     return true;
   });
@@ -3799,11 +3791,6 @@ $("alCallRelayBtn").onclick=function(){closeAlDrawer();if(isAdmin)openDevPanel("
 $("alLogOffBtn").onclick=function(){closeAlDrawer();logOff()};
 if($("alDpWrap"))$("alDpWrap").onclick=function(){openDpViewer(myDp||"",myName||"Admin",true)};
 $("alSearchInput").addEventListener("input",function(){alQuery=this.value.trim().toLowerCase();renderChatList()});
-document.querySelectorAll("[data-alf]").forEach(function(b){b.onclick=function(){
-  alFilter=b.dataset.alf;
-  document.querySelectorAll("[data-alf]").forEach(function(x){x.classList.toggle("on",x===b)});
-  renderChatList();
-}});
 /* ---------- messages ---------- */
 var mediaParts=new Map(),mediaState=new Map(),rendered=new Set(),msgMeta=new Map();
 var deletedForMe=new Set();
@@ -7442,7 +7429,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=128").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=129").then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
@@ -8270,10 +8257,8 @@ function wcNotifyIncoming(id,m){
 /* admin chat list-la mela Website Chats entry (unread badge total) */
 function wcAdminRow(){
   if(!isAdmin)return null;
-  if(alFilter==="online")return null;
   if(alQuery&&"website chats".indexOf(alQuery)<0)return null;
   var total=wcUnreadTotal();
-  if(alFilter==="unread"&&!total)return null;
   var sessions=wcSortedSessions(),last=sessions.length?sessions[0].s:null;
   var row=document.createElement("button");row.type="button";row.className="chatRow wcEntryRow";
   var av=document.createElement("div");av.className="cav";av.innerHTML=WC_GLOBE;
@@ -9226,7 +9211,7 @@ html.mtScrolling *{animation-play-state:paused!important}
 *{box-shadow:none!important;text-shadow:none!important}
 #gateHero img,.verifiedBadge,#reactBgFx .rbfBig,#mtPrivacy img{filter:none!important}
 /* v106 main top bar: MoonTalk left, search + 3-dot right */
-.alTop{justify-content:space-between;padding:14px 14px 8px}
+.alTop{justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 14px 4px}
 .alBrand{position:static;transform:none;font-size:22px;font-weight:800;letter-spacing:.2px}
 .alTopBtns{display:flex;align-items:center;gap:2px;margin-left:auto}
 #alSearchBtn,#alMenuBtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:transparent;border:none;cursor:pointer;backdrop-filter:none;-webkit-backdrop-filter:none}
