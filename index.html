@@ -2918,6 +2918,7 @@ function openRoom(ownerName,focus,ownerKey){
   setChatChrome(true);
   mtLoadCachedRoom(currentRoom);
   renderRoomMessages();
+  try{$("textBox").disabled=false;$("sendBtn").disabled=false;$("micBtn").disabled=false}catch(e){}
   if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode&&typeof mtAwFallbackRoom==="function")mtAwFallbackRoom(currentRoom);else if(typeof mtAwDisplayRoomAppwrite==="function"&&!mtAwMergeDone)mtAwDisplayRoomAppwrite(currentRoom);
   if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);if(typeof mtCheckRoomClear==="function")mtCheckRoomClear(currentRoom);
   try{sendPresence(true)}catch(e){}
@@ -2987,12 +2988,66 @@ function mtHookOlderScroll(){
     requestAnimationFrame(function(){tick=false;if(box.scrollTop<350)mtLoadOlder()});
   },{passive:true});
 }
+var _mtOlderExhausted={},_mtOlderFetching=false;
+function mtOldestKnownTs(room){
+  var best=0;
+  _mtOlderQueue.forEach(function(it){var t=tsMs(it[1].ts);if(t&&(!best||t<best))best=t});
+  if(!best)allMsgs.forEach(function(m){if(m.room===room&&MSG_KINDS.indexOf(m.kind)>=0){var t=tsMs(m.ts);if(t&&(!best||t<best))best=t}});
+  return best;
+}
+async function mtFetchOlder(room){
+  /* v127: queue mudinja server-la irundhu adutha pazhaya 30 (Firebase +
+     Appwrite merge, dedupe id). History delete illa. Fail aanalum UI
+     freeze aagadhu, composer apdiye. */
+  if(!room||_mtOlderFetching||_mtOlderExhausted[room])return 0;
+  var before=mtOldestKnownTs(room);if(!before)return 0;
+  _mtOlderFetching=true;var added=[];
+  try{
+    if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode){
+      var rows=await mtAwFetchRows([{method:"equal",attribute:"room_key",values:[room]},
+        {method:"lessThan",attribute:"ts",values:[before]},
+        {method:"orderDesc",attribute:"ts"},{method:"limit",values:[30]}]);
+      rows.forEach(function(row){var id=row.message_key||row.$id;if(!id||allMsgs.has(id))return;
+        var m=mtAwRowToMsg(row);if(m.type==="website-msg"||m.room!==room||MSG_KINDS.indexOf(m.kind)<0||mtIsClearedMsg(m))return;
+        allMsgs.set(id,m);added.push([id,m])});
+    }else{
+      try{
+        await ensureDb();
+        var q=FB.query(msgsCol,FB.where("room","==",room),FB.where("kind","in",MSG_KINDS),
+          FB.where("ts","<",FB.Timestamp.fromMillis(before)),FB.orderBy("ts","desc"),FB.limit(30));
+        var snap=await FB.getDocs(q);
+        snap.docs.forEach(function(doc){var m=doc.data();if(!m||allMsgs.has(doc.id)||mtIsClearedMsg(m))return;
+          allMsgs.set(doc.id,m);added.push([doc.id,m])});
+      }catch(e){try{mtAwSetFallback(true)}catch(_e){}}
+      try{
+        var rows2=await mtAwFetchRows([{method:"equal",attribute:"room_key",values:[room]},
+          {method:"lessThan",attribute:"ts",values:[before]},
+          {method:"orderDesc",attribute:"ts"},{method:"limit",values:[30]}]);
+        rows2.forEach(function(row){if(row.source==="merged")return;var id=row.message_key||row.$id;
+          if(!id||allMsgs.has(id))return;var m=mtAwRowToMsg(row);
+          if(m.type==="website-msg"||m.room!==room||MSG_KINDS.indexOf(m.kind)<0||mtIsClearedMsg(m))return;
+          allMsgs.set(id,m);added.push([id,m])});
+      }catch(e){}
+    }
+  }catch(e){}
+  _mtOlderFetching=false;
+  if(!added.length){_mtOlderExhausted[room]=true;return 0}
+  added.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
+  added.forEach(function(it){if(!_mtQueuedIds.has(it[0])){_mtOlderQueue.push(it);_mtQueuedIds.add(it[0])}});
+  _mtOlderQueue.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
+  _mtOlderRoom=room;
+  return added.length;
+}
 function mtLoadOlder(force){
-  if(_mtOlderBusy||!_mtOlderQueue.length||_mtOlderRoom!==currentRoom)return false;
+  if(_mtOlderBusy||_mtOlderRoom!==currentRoom)return false;
+  if(!_mtOlderQueue.length){
+    if(currentRoom&&!_mtOlderExhausted[currentRoom])mtFetchOlder(currentRoom).then(function(n){if(n)mtLoadOlder(true)});
+    return false;
+  }
   if(window.__mtSliding&&!force)return false;
   _mtOlderBusy=true;
   var box=$("msgs");
-  var chunk=_mtOlderQueue.splice(Math.max(0,_mtOlderQueue.length-20)); /* v103 chinna prepend, jump kammi */
+  var chunk=_mtOlderQueue.splice(Math.max(0,_mtOlderQueue.length-30)); /* v127 older 30-30 batch */
   while(chunk.length&&chunk[0][1].albumId&&chunk[0][1].albumIdx>0&&_mtOlderQueue.length)chunk.unshift(_mtOlderQueue.pop());
   chunk.forEach(function(it){_mtQueuedIds.delete(it[0])});
   var frag=document.createDocumentFragment();_mtFrag=frag;window.__mtBulkRender=true;
@@ -4124,7 +4179,7 @@ async function mtAwFallbackRoom(room){
   try{
     var rows=await mtAwFetchRows([
       {method:"equal",attribute:"room_key",values:[room]},
-      {method:"orderDesc",attribute:"ts"},{method:"limit",values:[50]}]);
+      {method:"orderDesc",attribute:"ts"},{method:"limit",values:[30]}]);
     var fresh=0;
     rows.slice().reverse().forEach(function(row){
       var id=row.message_key||row.$id;if(!id)return;
@@ -4135,7 +4190,7 @@ async function mtAwFallbackRoom(room){
       if(!old||old._cached){allMsgs.set(id,m);fresh++}
       else if(old._awFallback)allMsgs.set(id,m);
     });
-    if(currentRoom===room&&typeof renderRoomMessages==="function")renderRoomMessages(); /* v124 fresh 0 aanalum Loading-la nikkadhu */
+    if(currentRoom===room&&typeof renderRoomMessages==="function"&&(fresh>0||!document.querySelector("#msgs .row")))renderRoomMessages(); /* v127 poll full re-render illa; fresh/empty mattum */
     if(fresh&&entered&&!currentRoom&&typeof renderChatList==="function")renderChatList();
     mtPaintOutageNote();
     return fresh;
@@ -4164,6 +4219,25 @@ async function mtAwFallbackWebsite(){
       else if(wcView==="chat"&&typeof wcRenderMsgs==="function")wcRenderMsgs(false);
       else if(entered&&!currentRoom&&typeof renderChatList==="function")renderChatList();
     }
+    return fresh;
+  }catch(e){return 0}
+}
+async function mtAwFallbackRecent(){
+  /* v127 outage receive: list-la irundhaalum pudhu Appwrite msg theriyum,
+     manual refresh venda. Latest 30 mattum, Appwrite quota-conscious. */
+  try{
+    var rows=await mtAwFetchRows([{method:"orderDesc",attribute:"ts"},{method:"limit",values:[30]}]);
+    var fresh=0;
+    rows.slice().reverse().forEach(function(row){
+      var id=row.message_key||row.$id;if(!id)return;
+      var m=mtAwRowToMsg(row);
+      if(m.type==="website-msg"||!m.room||MSG_KINDS.indexOf(m.kind)<0)return;
+      if(typeof mtIsClearedMsg==="function"&&mtIsClearedMsg(m))return;
+      var old=allMsgs.get(id);
+      if(!old||old._cached||old._awFallback){if(!old||old.ts!==m.ts||old.text!==m.text)fresh++;allMsgs.set(id,m)}
+    });
+    if(fresh&&entered&&!currentRoom&&typeof renderChatList==="function")renderChatList();
+    if(fresh&&currentRoom&&typeof renderRoomMessages==="function")renderRoomMessages();
     return fresh;
   }catch(e){return 0}
 }
@@ -4278,7 +4352,7 @@ async function mtAwDisplayRoomAppwrite(room){
   try{
     var rows=await mtAwFetchRows([
       {method:"equal",attribute:"room_key",values:[room]},
-      {method:"orderDesc",attribute:"ts"},{method:"limit",values:[200]}]);
+      {method:"orderDesc",attribute:"ts"},{method:"limit",values:[30]}]);
     var shown=0;
     rows.slice().reverse().forEach(function(row){
       if(!row||row.source==="merged")return;
@@ -4375,9 +4449,18 @@ function mtAwSetFallback(on){
     mtAwFallbackMode=true;
     var tick=function(){
       if(!mtAwFallbackMode)return;
+      if(document.visibilityState==="hidden")return; /* quota save; visible aanadhum tick */
       if(currentRoom)mtAwFallbackRoom(currentRoom);
+      else if(typeof mtAwFallbackRecent==="function")mtAwFallbackRecent();
       if(isAdmin)mtAwFallbackWebsite();
     };
+    if(!window.__mtAwVisHook){window.__mtAwVisHook=true;
+      document.addEventListener("visibilitychange",function(){
+        if(document.visibilityState==="visible"&&mtAwFallbackMode){
+          if(currentRoom)mtAwFallbackRoom(currentRoom);
+          else if(typeof mtAwFallbackRecent==="function")mtAwFallbackRecent();
+          if(isAdmin)mtAwFallbackWebsite();
+        }});}
     tick();mtAwPollTimer=setInterval(tick,8000);mtPaintOutageNote();
   }else{
     var _wasFallback=mtAwFallbackMode;
@@ -7313,7 +7396,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=126").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=127").then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
