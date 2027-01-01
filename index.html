@@ -1446,7 +1446,7 @@ header,#wcHead{background:rgba(10,28,42,.72)}
       <div id="wcAvatar"></div>
       <div class="wcTitleWrap"><b id="wcTitle">Website Chats</b><span id="wcSub"></span></div>
       <button id="wcMenuBtn" type="button" title="More options" style="display:none"><svg class="icn"><use href="#i-dots"/></svg></button>
-      <div id="wcMenu"><button id="wcDeleteBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg><span>Delete chat</span></button><button id="wcBlockBtn" type="button"><svg class="icn"><use href="#i-ban"/></svg><span id="wcBlockLbl">Block customer</span></button></div>
+      <div id="wcMenu"><button id="wcClearBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg><span>Clear chat</span></button><button id="wcDeleteBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg><span>Delete chat</span></button><button id="wcBlockBtn" type="button"><svg class="icn"><use href="#i-ban"/></svg><span id="wcBlockLbl">Block customer</span></button></div>
     </div>
     <div id="wcList"></div>
     <div id="wcMsgsWrap"><div id="wcMsgs" style="display:none"></div></div>
@@ -2957,7 +2957,7 @@ function openRoom(ownerName,focus,ownerKey){
   mtChatWatchdog(currentRoom);
   try{$("textBox").disabled=false;$("sendBtn").disabled=false;$("micBtn").disabled=false}catch(e){}
   if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode&&typeof mtAwFallbackRoom==="function")mtAwFallbackRoom(currentRoom);else if(typeof mtAwDisplayRoomAppwrite==="function"&&!mtAwMergeDone)mtAwDisplayRoomAppwrite(currentRoom);
-  if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);if(typeof mtCheckRoomClear==="function")mtCheckRoomClear(currentRoom);
+  if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);if(typeof mtCheckRoomClear==="function")mtCheckRoomClear(currentRoom);setTimeout(function(){if(typeof mtRetain30==="function")mtRetain30(currentRoom)},1200);
   try{sendPresence(true)}catch(e){}
   markRoomRead();
   if(focus!==false&&window.innerWidth>768)$("textBox").focus();
@@ -2975,7 +2975,7 @@ function openDm(peerName,peerId,focus,peerKey){
   try{setHeaderDp()}catch(e){}try{refreshPresenceUI()}catch(e){}setChatChrome(true);
   try{mtLoadCachedRoom(currentRoom)}catch(e){}
   try{renderRoomMessages()}catch(e){mtForceChatVisible()}
-  mtChatWatchdog(currentRoom);if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode&&typeof mtAwFallbackRoom==="function")mtAwFallbackRoom(currentRoom);else if(typeof mtAwDisplayRoomAppwrite==="function"&&!mtAwMergeDone)mtAwDisplayRoomAppwrite(currentRoom);if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);if(typeof mtCheckRoomClear==="function")mtCheckRoomClear(currentRoom);try{sendPresence(true)}catch(e){}markRoomRead();
+  mtChatWatchdog(currentRoom);if(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode&&typeof mtAwFallbackRoom==="function")mtAwFallbackRoom(currentRoom);else if(typeof mtAwDisplayRoomAppwrite==="function"&&!mtAwMergeDone)mtAwDisplayRoomAppwrite(currentRoom);if(window.__mtPriorityRoomFetch)window.__mtPriorityRoomFetch(currentRoom);if(typeof mtCheckRoomClear==="function")mtCheckRoomClear(currentRoom);setTimeout(function(){if(typeof mtRetain30==="function")mtRetain30(currentRoom)},1200);try{sendPresence(true)}catch(e){}markRoomRead();
   if(focus!==false&&window.innerWidth>768)$("textBox").focus();
 }
 /* v76 instant paint: latest room messages localStorage cache (heavy data strip).
@@ -3004,14 +3004,15 @@ function mtCacheRoomNow(room){
       var _have={};items.forEach(function(it){_have[it[0]]=1});
       _old.forEach(function(it){if(it&&it[0]&&it[1]&&!_have[it[0]]&&!mtIsClearedMsg(it[1]))items.push(it)});}catch(e){}
     items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
-    localStorage.setItem("moontalkRoomCache:"+room,JSON.stringify(items.slice(-60)));
+    localStorage.setItem("moontalkRoomCache:"+room,JSON.stringify(items.slice(-30))); /* v130 last30 retention */
   }catch(e){}
 }
 function mtLoadCachedRoom(room){
   try{
     var raw=localStorage.getItem("moontalkRoomCache:"+room);if(!raw)return 0;
     var items=JSON.parse(raw)||[],n=0;
-    items.forEach(function(it){if(it&&it[0]&&it[1]&&!mtIsClearedMsg(it[1])&&!allMsgs.has(it[0])){allMsgs.set(it[0],it[1]);n++}});
+    items=items.filter(function(it){return it&&it[0]&&it[1]}).sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)}).slice(-30); /* v130 */
+    items.forEach(function(it){if(it&&it[0]&&it[1]&&!mtIsClearedMsg(it[1])&&!(typeof mtIsDeletedId==="function"&&mtIsDeletedId(it[0]))&&!allMsgs.has(it[0])){allMsgs.set(it[0],it[1]);n++}});
     return n;
   }catch(e){return 0}
 }
@@ -3036,9 +3037,9 @@ function mtOldestKnownTs(room){
   return best;
 }
 async function mtFetchOlder(room){
-  /* v127: queue mudinja server-la irundhu adutha pazhaya 30 (Firebase +
-     Appwrite merge, dedupe id). History delete illa. Fail aanalum UI
-     freeze aagadhu, composer apdiye. */
+  /* v130: last30 retention — adhuku pazhasu auto-delete, older load illa. */
+  if(room)_mtOlderExhausted[room]=true;return 0;
+  /* v127 pazhaya code unreachable */
   if(!room||_mtOlderFetching||_mtOlderExhausted[room])return 0;
   var before=mtOldestKnownTs(room);if(!before)return 0;
   _mtOlderFetching=true;var added=[];
@@ -3106,7 +3107,7 @@ function renderRoomMessages(){
   var items=[];
   allMsgs.forEach(function(m,id){if(m.type!=="website-chat"&&m.type!=="website-msg"&&m.room===currentRoom&&!mtIsClearedMsg(m)&&(m.kind==="text"||m.kind==="gif-url"||m.kind==="image"||m.kind==="video"||m.kind==="gif"||m.kind==="audio"||m.kind==="file"||m.kind==="emotion"||(isAdmin&&m.kind==="capture-alert")))items.push([id,m])});
   items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
-  items=items.slice(-300); /* v102: memory-la 300, DOM-la window mattum */
+  items=items.slice(-30); /* v130 last30 mattum, pazhasu auto-delete */
   var _renderInto=function(list,frag){
     _mtFrag=frag;window.__mtBulkRender=true;
     try{list.forEach(function(it){try{if(it[1].kind==="capture-alert")renderCaptureAlert(it[0],it[1],true);else renderMessage(it[0],it[1])}catch(e){try{rendered.delete(it[0])}catch(_e){}}})}
@@ -4217,6 +4218,8 @@ async function mtAwFallbackRoom(room){
     rows.slice().reverse().forEach(function(row){
       var id=row.message_key||row.$id;if(!id)return;
       var m=mtAwRowToMsg(row);
+      if(row.msg_type==="chat-clear"||m.kind==="chat-clear"){if(typeof mtNoteClearMarker==="function")mtNoteClearMarker(id,m);return}
+      if(typeof mtIsDeletedId==="function"&&mtIsDeletedId(id))return;
       if(m.type==="website-msg"||m.room!==room||MSG_KINDS.indexOf(m.kind)<0)return;
       if(typeof mtIsClearedMsg==="function"&&mtIsClearedMsg(m))return;
       var old=allMsgs.get(id);
@@ -4360,6 +4363,7 @@ function mtAwMarkMerged(row){
   }catch(e){return Promise.resolve(false)}
 }
 function mtAwDisplayMerge(id,m){
+  if(typeof mtIsDeletedId==="function"&&mtIsDeletedId(id))return false;
   /* copy mudiyura varaikum / fail aanalum / cap mudinjalum chat-la theriyum */
   if(m.type==="website-msg"){
     if(!isAdmin||!m.sessionId)return false;
@@ -4505,6 +4509,115 @@ function mtAwSetFallback(on){
        first open) once-per-session merge check nadakum. */
     if(typeof mtAwMergeToFirebase==="function")mtAwMergeToFirebase(_wasFallback);
   }
+}
+
+/* ===== v130 last30 retention + admin clear both sides (web only) =====
+   Oru chat-la newest 30 messages mattum. Adhuku pazhasu Firebase +
+   Appwrite + media parts + local cache-la irundhu auto-delete.
+   Small batch (max 20/run), quota error-na stop + later retry,
+   UI freeze/blank aagadhu. Reply quote embedded, deleted original-ku
+   jump panna onnum aagadhu; reactions message-oda delete aagum. */
+var mtRetainBusy={},mtRetainAt={},mtRetainRetryAt={};
+var mtDeletedIds=null;
+function mtLoadDeletedIds(){if(mtDeletedIds)return mtDeletedIds;try{mtDeletedIds=new Set(JSON.parse(localStorage.getItem("moontalkDeletedIds")||"[]"))}catch(e){mtDeletedIds=new Set()}return mtDeletedIds}
+function mtIsDeletedId(id){return mtLoadDeletedIds().has(id)}
+function mtNoteDeleted(ids){var set=mtLoadDeletedIds();(ids||[]).forEach(function(id){set.add(id)});try{localStorage.setItem("moontalkDeletedIds",JSON.stringify(Array.from(set).slice(-300)))}catch(e){}}
+function mtAwDeleteRow(rid){
+  return fetch(MT_AW_ENDPOINT+"/tablesdb/moontalk/tables/messages/rows/"+encodeURIComponent(rid),
+    {method:"DELETE",headers:{"X-Appwrite-Project":MT_AW_PROJECT}})
+    .then(function(r){return !!(r&&(r.ok||r.status===404))}).catch(function(){return false});
+}
+async function mtDeleteFbIds(ids){
+  if(!ids||!ids.length)return 0;
+  await ensureDb();
+  var batch=FB.writeBatch(db),n=0;
+  for(var i=0;i<ids.length;i++){
+    try{var parts=await FB.getDocs(FB.query(msgsCol,FB.where("partOf","==",ids[i])));
+      parts.docs.forEach(function(doc){batch.delete(doc.ref);n++});}catch(e){if(mtAwIsQuotaError(e))throw e}
+    batch.delete(FB.doc(msgsCol,ids[i]));n++;
+  }
+  await batch.commit();return n;
+}
+function mtTrimLocalRoom(room){
+  var items=[];
+  allMsgs.forEach(function(m,id){if(m.room===room&&MSG_KINDS.indexOf(m.kind)>=0&&!mtIsClearedMsg(m))items.push([id,m])});
+  items.sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)});
+  var excess=items.slice(0,Math.max(0,items.length-30)),keep=items.slice(-30);
+  mtNoteDeleted(excess.map(function(it){return it[0]}));excess.forEach(function(it){allMsgs.delete(it[0]);rendered.delete(it[0]);msgMeta.delete(it[0]);
+    mediaParts.delete(it[0]);var st=mediaState.get(it[0]);if(st&&st.url)try{URL.revokeObjectURL(st.url)}catch(e){}
+    mediaState.delete(it[0]);removeRow(it[0])});
+  try{var raw=JSON.parse(localStorage.getItem("moontalkRoomCache:"+room)||"[]")||[];
+    raw=raw.filter(function(it){return it&&it[1]}).sort(function(a,b){return tsMs(a[1].ts)-tsMs(b[1].ts)}).slice(-30);
+    if(raw.length)localStorage.setItem("moontalkRoomCache:"+room,JSON.stringify(raw));
+    else localStorage.removeItem("moontalkRoomCache:"+room);}catch(e){}
+  if(excess.length&&room===currentRoom)renderRoomMessages();
+  return {excess:excess,keep:keep};
+}
+async function mtRetain30(room,force){
+  if(!room)return 0;
+  var local=mtTrimLocalRoom(room); /* quota/busy aanalum local last30, freeze illa */
+  if(mtRetainBusy[room]||Date.now()<(mtRetainRetryAt[room]||0))return 0;
+  mtRetainBusy[room]=true;var deleted=0;
+  try{
+    var excessIds=local.excess.map(function(it){return it[0]});
+    if(excessIds.length){
+      try{await mtDeleteFbIds(excessIds.slice(0,20));deleted+=Math.min(20,excessIds.length)}
+      catch(e){if(mtAwIsQuotaError(e)){mtRetainRetryAt[room]=Date.now()+3600000;try{mtAwSetFallback(true)}catch(_e){}}}
+      for(var ai=0;ai<Math.min(20,excessIds.length);ai++)await mtAwDeleteRow(mtAwRowId(excessIds[ai]));
+    }
+    var now=Date.now();
+    if(!force&&now-(mtRetainAt[room]||0)<600000){mtRetainBusy[room]=false;return deleted}
+    mtRetainAt[room]=now;
+    var keep=local.keep,cutoff=keep.length?tsMs(keep[0][1].ts):0;
+    /* Appwrite sweep: newest 30-ku apram irukardhu delete, batch 20 */
+    try{
+      var rows=await mtAwFetchRows([{method:"equal",attribute:"room_key",values:[room]},
+        {method:"orderDesc",attribute:"ts"},{method:"limit",values:[50]}]);
+      rows=rows.filter(function(r){return r&&r.msg_type!=="chat-clear"});
+      var awExcess=rows.slice(30,50);
+      if(!awExcess.length&&rows.length>=30&&cutoff){
+        awExcess=await mtAwFetchRows([{method:"equal",attribute:"room_key",values:[room]},
+          {method:"lessThan",attribute:"ts",values:[cutoff]},
+          {method:"orderDesc",attribute:"ts"},{method:"limit",values:[20]}]);
+        awExcess=awExcess.filter(function(r){return r&&r.msg_type!=="chat-clear"});
+      }
+      for(var ri=0;ri<awExcess.length;ri++){if(await mtAwDeleteRow(awExcess[ri].$id||mtAwRowId(awExcess[ri].message_key)))deleted++}
+    }catch(e){}
+    /* Firebase sweep: cutoff-ku pazhasu, batch 20, quota-na stop */
+    if(cutoff&&!(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode)){
+      try{
+        await ensureDb();
+        var snap=await FB.getDocs(FB.query(msgsCol,FB.where("room","==",room),
+          FB.where("kind","in",MSG_KINDS),FB.where("ts","<",FB.Timestamp.fromMillis(cutoff)),
+          FB.orderBy("ts","desc"),FB.limit(20)));
+        var ids=snap.docs.map(function(doc){return doc.id});
+        if(ids.length){await mtDeleteFbIds(ids);deleted+=ids.length;
+          ids.forEach(function(id){allMsgs.delete(id);removeRow(id)})}
+      }catch(e){if(mtAwIsQuotaError(e)){mtRetainRetryAt[room]=Date.now()+3600000;try{mtAwSetFallback(true)}catch(_e){}}}
+    }
+    mtCacheRoom(room);
+  }catch(e){if(mtAwIsQuotaError(e))mtRetainRetryAt[room]=Date.now()+3600000}
+  mtRetainBusy[room]=false;return deleted;
+}
+async function mtAwClearRoom(room,clearAt){
+  var deleted=0;
+  for(var round=0;round<5;round++){
+    var rows=await mtAwFetchRows([{method:"equal",attribute:"room_key",values:[room]},
+      {method:"limit",values:[100]}]);
+    rows=rows.filter(function(r){return r&&r.msg_type!=="chat-clear"});
+    if(!rows.length)break;
+    for(var i=0;i<rows.length;i++){if(await mtAwDeleteRow(rows[i].$id||mtAwRowId(rows[i].message_key)))deleted++}
+    if(rows.length<100)break;
+  }
+  /* tombstone: other side next open/online-la cache clear aagum */
+  var rid=mtAwRowId("clear-"+room),base=MT_AW_ENDPOINT+"/tablesdb/moontalk/tables/messages/rows";
+  var data={message_key:"clear-"+room,room_key:room,sender_key:"admin",sender_name:myName||"Admin",
+    msg_type:"chat-clear",text:"",caption:"",media_file_id:"",media_data:"",ts:clearAt,
+    source:"web-clear",payload:JSON.stringify({kind:"chat-clear",room:room,clearAt:clearAt,ts:clearAt,fromAdmin:true})};
+  var hdr={"X-Appwrite-Project":MT_AW_PROJECT,"Content-Type":"application/json"};
+  var r=await fetch(base,{method:"POST",headers:hdr,body:JSON.stringify({rowId:rid,data:data})}).catch(function(){return null});
+  if(r&&r.status===409)await fetch(base+"/"+encodeURIComponent(rid),{method:"PATCH",headers:hdr,body:JSON.stringify({data:data})}).catch(function(){});
+  return deleted;
 }
 function isReceiverOf(m){
   if(!m||MSG_KINDS.indexOf(m.kind)<0)return false;
@@ -5101,20 +5214,30 @@ $("wallInput").onchange=function(e){var f=e.target.files[0];e.target.value="";if
   img.src=url};
 
 async function mtClearRoomEverywhere(_room){
-  await ensureDb();
-  var _clearAt=Date.now();
-  await FB.setDoc(FB.doc(msgsCol,mtClearStateId(_room)),
-    {kind:"chat-clear",room:_room,clearAt:_clearAt,name:myName,fromAdmin:true,senderKey:meKey(),ts:FB.serverTimestamp()});
-  var marker=await postDoc({kind:"chat-clear",clearAt:_clearAt,room:_room});
-  applyClear(marker.id,{room:_room,clearAt:_clearAt});
+  /* v130 admin only: full clear both sides incl media. Firebase quota
+     aanalum Appwrite tombstone + local clear nadakum, freeze illa. */
+  if(!isAdmin)throw new Error("admin-only");
+  var _clearAt=Date.now(),fbOk=false,awOk=false;
   try{
+    await ensureDb();
+    await FB.setDoc(FB.doc(msgsCol,mtClearStateId(_room)),
+      {kind:"chat-clear",room:_room,clearAt:_clearAt,name:myName,fromAdmin:true,senderKey:meKey(),ts:FB.serverTimestamp()});
+    var marker=await postDoc({kind:"chat-clear",clearAt:_clearAt,room:_room});
     var snap=await FB.getDocs(FB.query(msgsCol,FB.where("room","==",_room))),docs=snap.docs.filter(function(d){return d.id!==marker.id&&d.id!==mtClearStateId(_room)&&d.data().kind!=="room-wallpaper"&&d.data().kind!=="chat-room-state"});
     for(var i=0;i<docs.length;i+=400){
       var batch=FB.writeBatch(db);
       docs.slice(i,i+400).forEach(function(d){batch.delete(d.ref)});
       await batch.commit();
     }
-  }catch(delErr){/* marker already cleared the chat on every phone */}
+    fbOk=true;
+  }catch(e){if(mtAwIsQuotaError(e))try{mtAwSetFallback(true)}catch(_e){}}
+  try{await mtAwClearRoom(_room,_clearAt);awOk=true}catch(e){}
+  applyClear("clear-"+_room,{room:_room,clearAt:_clearAt});
+  var _rm=[];allMsgs.forEach(function(mm,id){if(mm.room===_room&&MSG_KINDS.indexOf(mm.kind)>=0)_rm.push(id)});
+  _rm.forEach(function(id){allMsgs.delete(id);rendered.delete(id);msgMeta.delete(id);mediaParts.delete(id);mediaState.delete(id);removeRow(id)});
+  if(_room===currentRoom)renderRoomMessages();
+  try{localStorage.removeItem("moontalkRoomCache:"+_room)}catch(e){}
+  return {firebase:fbOk,appwrite:awOk,clearAt:_clearAt};
 }
 /* v82 admin chat list delete: confirm -> rendu side-um clear + list-la irundhu
    pogum. User account delete aagadhu; pudhu msg vandha thirumba varum. */
@@ -5338,6 +5461,7 @@ async function sendTextMsg(text,extra){
   scrollDown();
   cancelReply();
   mtQueueSend(id);
+  setTimeout(function(){if(typeof mtRetain30==="function")mtRetain30(o.room,true)},800); /* v130 */
 }
 /* v121 WhatsApp composer: text illa-na veliya mic circle, type panna
    adhe circle send icon-ah maarum. Recording/listening time-la mic-e
@@ -5840,6 +5964,7 @@ async function sendMediaB64(kind,mime,b64,room,opts){
     return mtAwUpsert(mo,ref.id,"web-fallback").then(function(ok){if(ok)mtAwSetFallback(true);else toast("Send failed — check your internet connection and try again.")});
   });
   triggerPush();
+  setTimeout(function(){if(typeof mtRetain30==="function")mtRetain30(room,true)},1200); /* v130 media */
   return ref;
 }
 async function handleFile(file,room,caption,album){
@@ -7429,7 +7554,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=129").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=130").then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
@@ -8340,7 +8465,7 @@ function wcOpenChat(sid){
   $("wcList").style.display="none";$("wcMsgs").style.display="flex";$("wcMsgsWrap").style.display="flex";
   $("wcBar").style.display="flex";$("wcMenuBtn").style.display="grid";
   $("wcMenu").classList.remove("show");
-  wcPaintChatHead();wcRenderMsgs(true);wcMaybeMarkRead();
+  wcPaintChatHead();wcRenderMsgs(true);wcMaybeMarkRead();setTimeout(function(){wcRetain30(sid)},1200);
   [60,300,900,2000].forEach(function(t){setTimeout(function(){if(wcView==="chat"){var b=$("wcMsgs");if(b)b.scrollTop=b.scrollHeight}},t)});
 }
 function wcPaintChatHead(){
@@ -8417,6 +8542,7 @@ async function wcSend(){
     _wref=await FB.addDoc(msgsCol,_wobj);
     await FB.updateDoc(FB.doc(msgsCol,wcDocId(sid)),
       {lastMsg:t,lastAt:_wobj.ts,typingAdminAt:0,readByAdminAt:_wobj.ts,unreadAdmin:0});
+    setTimeout(function(){wcRetain30(sid,true)},800);
   }catch(e){
     if(_wref)return; /* msg poachu, session update mattum fail: duplicate venda */
     /* v108 fallback: Appwrite-only, local bubble udane */
@@ -8426,7 +8552,7 @@ async function wcSend(){
       if(!wcMsgs.has(sid))wcMsgs.set(sid,new Map());
       wcMsgs.get(sid).set(_fid,Object.assign({},_wobj,{_awFallback:true}));
       var _ws=wcSessions.get(sid);if(_ws){_ws.lastMsg=t;_ws.lastAt=_wobj.ts}
-      wcRenderMsgs(true);
+      wcRenderMsgs(true);setTimeout(function(){wcRetain30(sid,true)},800);
       return;
     }
     $("wcText").value=t;
@@ -8472,6 +8598,65 @@ document.addEventListener("click",function(e){
 });
 /* v82 website chat delete (admin only): confirm -> session + ella msg-um
    delete. Customer thirumba msg anupuna pudhu chat-a varum. */
+
+/* v130 website last30 + admin clear both sides incl media */
+var wcRetainBusy={};
+async function wcRetain30(sid,force){
+  if(!isAdmin||!sid||wcRetainBusy[sid])return 0;
+  wcRetainBusy[sid]=true;var deleted=0;
+  try{
+    var map=wcMsgs.get(sid),items=map?Array.from(map.entries()):[];
+    items.sort(function(a,b){return (wcTime(a[1].ts)||0)-(wcTime(b[1].ts)||0)});
+    var excess=items.slice(0,Math.max(0,items.length-30)),keep=items.slice(-30);
+    mtNoteDeleted(excess.map(function(it){return it[0]}));excess.forEach(function(it){if(map)map.delete(it[0])});
+    if(excess.length&&wcView==="chat"&&wcCurrent===sid)wcRenderMsgs(false);
+    var cutoff=keep.length?(wcTime(keep[0][1].ts)||0):0;
+    try{
+      var rows=await mtAwFetchRows([{method:"equal",attribute:"room_key",values:["website:"+sid]},
+        {method:"orderDesc",attribute:"ts"},{method:"limit",values:[50]}]);
+      var awExcess=rows.slice(30,50);
+      if(!awExcess.length&&rows.length>=30&&cutoff)awExcess=await mtAwFetchRows([
+        {method:"equal",attribute:"room_key",values:["website:"+sid]},
+        {method:"lessThan",attribute:"ts",values:[cutoff]},
+        {method:"orderDesc",attribute:"ts"},{method:"limit",values:[20]}]);
+      for(var ri=0;ri<awExcess.length;ri++)if(await mtAwDeleteRow(awExcess[ri].$id||mtAwRowId(awExcess[ri].message_key)))deleted++;
+    }catch(e){}
+    if(cutoff&&!(typeof mtAwFallbackMode!=="undefined"&&mtAwFallbackMode)){
+      try{
+        await ensureDb();
+        var snap=await FB.getDocs(FB.query(msgsCol,FB.where("sessionId","==",sid),
+          FB.where("type","==","website-msg"),FB.where("ts","<",cutoff),FB.limit(20)));
+        var ids=snap.docs.map(function(doc){return doc.id});
+        /* excess local ids-um server-la delete */
+        excess.slice(0,20).forEach(function(it){if(ids.indexOf(it[0])<0)ids.push(it[0])});
+        if(ids.length){await mtDeleteFbIds(ids.slice(0,20));deleted+=Math.min(20,ids.length)}
+      }catch(e){if(mtAwIsQuotaError(e))try{mtAwSetFallback(true)}catch(_e){}}
+    }
+  }catch(e){}
+  wcRetainBusy[sid]=false;return deleted;
+}
+async function wcClearChat(sid,name){
+  if(!isAdmin||!sid)return;
+  if(!confirm("Clear this website chat for both sides?\\n\\nAll messages including media will be deleted. The chat entry will remain."))return;
+  $("wcMenu").classList.remove("show");toast("Clearing chat…");
+  var clearAt=Date.now(),fbOk=false,awOk=false;
+  try{
+    await ensureDb();
+    var snap=await FB.getDocs(FB.query(msgsCol,FB.where("sessionId","==",sid)));
+    var docs=snap.docs.filter(function(d){var m=d.data();return m&&m.type==="website-msg"});
+    for(var i=0;i<docs.length;i+=400){var batch=FB.writeBatch(db);
+      docs.slice(i,i+400).forEach(function(d){batch.delete(d.ref)});await batch.commit()}
+    try{await FB.updateDoc(FB.doc(msgsCol,wcDocId(sid)),
+      {lastMsg:"",unreadAdmin:0,clearAt:clearAt,readByAdminAt:clearAt})}catch(e){}
+    fbOk=true;
+  }catch(e){if(mtAwIsQuotaError(e))try{mtAwSetFallback(true)}catch(_e){}}
+  try{await mtAwClearRoom("website:"+sid,clearAt);awOk=true}catch(e){}
+  if(wcMsgs.has(sid))wcMsgs.get(sid).clear();
+  var s=wcSessions.get(sid);if(s){s.lastMsg="";s.unreadAdmin=0;s.clearAt=clearAt}
+  if(wcView==="chat"&&wcCurrent===sid)wcRenderMsgs(true);
+  else if(wcView==="list")wcRenderList();
+  toast(fbOk||awOk?"Chat cleared for both sides":"Chat cleared on this device — server will retry later");
+}
 async function wcDeleteChat(sid,name){
   if(!isAdmin||!sid)return;
   if(!confirm("Clear chats and Delete website chat with "+(name||"this customer")+"?\n\nThis chat and its messages will be deleted."))return;
@@ -8494,6 +8679,7 @@ async function wcDeleteChat(sid,name){
     else if(entered&&!currentRoom)renderChatList();
   }catch(e){toast("Delete failed — check your internet connection and try again.")}
 }
+$("wcClearBtn").onclick=function(){if(!isAdmin||wcView!=="chat"||!wcCurrent)return;var s=wcSessions.get(wcCurrent)||{};wcClearChat(wcCurrent,s.name||"Website customer")};
 $("wcBlockBtn").onclick=wcToggleBlock;
 $("wcDeleteBtn").onclick=function(){
   if(!isAdmin||wcView!=="chat"||!wcCurrent)return;
