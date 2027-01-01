@@ -2856,6 +2856,7 @@ function refreshPresenceUI(){
 function logOff(){
   $("adminMenu").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode");document.body.classList.remove("userListMode");
   if(!entered)return;
+  if(!isAdmin&&typeof mtSaveUserListCache==="function"&&mtLastUserItems)try{mtSaveUserListCache(mtLastUserItems,true)}catch(e){} /* v120 log off munnadi cache save */
   if(typeof wcStopListening==="function")wcStopListening();
   sendPresence(false);
   stopPresenceTimers();
@@ -2875,7 +2876,7 @@ function logOff(){
   toast("Logged off");
 }
 $("logOffBtn").onclick=logOff;
-window.addEventListener("pagehide",function(){if(entered)sendPresence(false)});
+window.addEventListener("pagehide",function(){if(entered){sendPresence(false);if(!isAdmin&&typeof mtSaveUserListCache==="function"&&mtLastUserItems)try{mtSaveUserListCache(mtLastUserItems,true)}catch(e){}}}); /* v120 close munnadi user list cache */
 document.addEventListener("visibilitychange",function(){
   if(!entered)return;
   if(document.visibilityState==="visible"&&!window.__mtLocked){noteActivity();sendPresence(true);refreshPresenceUI();markRoomRead()}
@@ -3352,18 +3353,53 @@ function mtSeedUserDmRooms(dmRooms){
     }
   }catch(e){}
 }
-function mtSaveUserListCache(items){
-  /* main snapshot vandha apram mattum exact save — partial/fast-lane
-     render cache-a shrink pannaadhu */
-  if(!mtMainSnapSeen||Date.now()-mtUserListSaveAt<1000)return;
+var mtLastUserItems=null;
+function mtSaveUserListCache(items,force){
+  /* v120: main snapshot gate remove — quota time-la snapshot varama
+     cache save-e aagama, adutha open-layum peers late aachu. Ipa endha
+     render-layum peer items irundha merge-save: pazhaya cache-oda union,
+     room-ku latest last wins, partial render cache-a shrink pannaadhu,
+     cleared chat thirumba varadhu. */
+  if(!items||!items.length)return;
+  if(!force&&Date.now()-mtUserListSaveAt<500)return;
+  var byRoom={};
+  mtLoadUserListCache().forEach(function(it){
+    if(it&&it.room&&(it.last||it.badge))byRoom[it.room]=it;
+  });
+  var _hasPeer=false;
+  items.forEach(function(u){
+    if(!u.room||(!u.last&&!u.badge))return;
+    if(!u.badge)_hasPeer=true;
+    var nu={room:u.room,peerKey:u.peerKey||"",peerName:u.name||"",peerId:u.peerId||"",badge:!!u.badge,
+      dp:(u.dp&&u.dp.length<12000)?u.dp:"",unread:u.unread||0,last:mtSlimLast(u.last)};
+    var old=byRoom[u.room];
+    if(!old){byRoom[u.room]=nu;return}
+    var nt=nu.last?tsMs(nu.last.ts):0,ot=old.last?tsMs(old.last.ts):0;
+    if(nt>=ot){if(!nu.dp&&old.dp)nu.dp=old.dp;byRoom[u.room]=nu}
+    else{if(nu.dp)old.dp=nu.dp;if(nu.peerName)old.peerName=nu.peerName;if(nu.peerId)old.peerId=nu.peerId}
+  });
+  if(!_hasPeer&&!Object.keys(byRoom).some(function(r){return !byRoom[r].badge}))return;
   mtUserListSaveAt=Date.now();
   try{
-    var out=items.slice(0,60).map(function(u){
-      return {room:u.room||"",peerKey:u.peerKey||"",peerName:u.name||"",peerId:u.peerId||"",badge:!!u.badge,
-        dp:(u.dp&&u.dp.length<60000)?u.dp:"",unread:u.unread||0,last:mtSlimLast(u.last)};
-    }).filter(function(u){return u.last||u.badge});
+    var out=Object.keys(byRoom).map(function(r){return byRoom[r]}).filter(function(u){
+      return !(u.last&&typeof mtClearCutoff==="function"&&tsMs(u.last.ts)<=mtClearCutoff(u.room));
+    }).sort(function(a,b){
+      var ta=a.last?tsMs(a.last.ts):0,tb=b.last?tsMs(b.last.ts):0;return tb-ta;
+    }).slice(0,60);
     try{localStorage.setItem(mtUserListKey(),JSON.stringify(out))}
-    catch(e){out.forEach(function(u){u.dp=""});localStorage.setItem(mtUserListKey(),JSON.stringify(out))}
+    catch(e){
+      out.forEach(function(u){u.dp=""});
+      try{localStorage.setItem(mtUserListKey(),JSON.stringify(out))}
+      catch(e2){
+        /* storage full-na regenerable room cache evict panni retry —
+           summary cache dhaan instant list-ku mukkiyam */
+        try{
+          var _ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||"";if(k.indexOf("moontalkRoomCache:")===0)_ks.push(k)}
+          _ks.slice(0,20).forEach(function(k){localStorage.removeItem(k)});
+          localStorage.setItem(mtUserListKey(),JSON.stringify(out));
+        }catch(e3){}
+      }
+    }
   }catch(e){}
 }
 function renderUserChatList(){
@@ -3411,7 +3447,8 @@ function renderUserChatList(){
     items.push({name:peerName,dp:dp,last:d.last,unread:_un,online:isOnlineName(d.peerKey),badge:false,room:room,peerKey:d.peerKey,peerId:d.peerId,
       open:(function(pn,pid,pk){return function(){openDm(pn,pid,false,pk)}})(peerName,d.peerId,d.peerKey)});
   });
-  mtSaveUserListCache(items); /* v119 next open instant */
+  mtLastUserItems=items;
+  mtSaveUserListCache(items); /* v120 next open instant, snapshot gate illa */
   items.sort(function(a,b){var ta=a.last?tsMs(a.last.ts):0,tb=b.last?tsMs(b.last.ts):0;if(tb!==ta)return tb-ta;return a.badge?-1:(b.badge?1:0)});
   var visible=items.filter(function(u){return !alQuery||u.name.toLowerCase().indexOf(alQuery)>=0});
   if(!visible.length){
@@ -4591,8 +4628,8 @@ async function startListening(){
         if(_bulk){try{refreshPresenceUI()}catch(e){}}
         var empty=$("emptyMsg");
         if(empty&&!rendered.size&&currentRoom)empty.textContent="No messages yet — say hello!";
-        mtMainSnapSeen=true; /* v119 user list cache exact save ipa dhaan */
-        if(entered&&!currentRoom)renderChatList();
+        mtMainSnapSeen=true;
+        if(entered&&!currentRoom)renderChatList(!isAdmin); /* v120 user list force paint + cache save */
       }finally{ /* error vandhalum queue stuck aagadhu */
         _mtSnapBusy=false;
         if(_mtSnapQueue.length){var _nextSnap=_mtSnapQueue.shift();setTimeout(function(){_mtMainSnap(_nextSnap)},0)}
@@ -4605,6 +4642,8 @@ async function startListening(){
       var _slice=function(){
         var _end=Math.min(_ci+25,_changes.length);
         for(;_ci<_end;_ci++){try{_processOne(_changes[_ci])}catch(e){}}
+        /* v120 user peers slice mudiyum bodhe display, full snapshot wait venda */
+        if(!isAdmin&&entered&&!currentRoom)renderChatList();
         if(_ci<_changes.length)setTimeout(_slice,0);else _finishSnap();
       };
       _slice();
@@ -4615,7 +4654,7 @@ async function startListening(){
   },function(){
     try{mtAwSetFallback(true)}catch(e){} /* v108 fallback */
     var empty=$("emptyMsg");if(empty&&!(typeof rendered!=="undefined"&&rendered.size))empty.textContent="Could not connect. Check your internet connection and try again.";
-  });},isAdmin?1500:300); /* v79 defer cache/fast-lane first paint; v119 user peer list seekiram varanum, admin registry cache instant */
+  });},isAdmin?1500:0); /* v79 defer cache/fast-lane first paint; v120 user peer list defer illa, admin registry cache instant */
   /* v78 fast lane: latest 20 docs mattum thani listener. Pudhu msg vandha
      main 600-doc snapshot process mudiyura varaikum wait pannama udane
      render + notify. Dedup: rendered set + notifySeen. */
@@ -6989,7 +7028,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=119").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=120").then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
