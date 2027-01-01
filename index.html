@@ -5,7 +5,7 @@
 <meta name="description" content="Moontalk — private chat">
 <meta name="theme-color" content="#04121e">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" as="image" href="splash-anime.jpg">
+<link rel="preload" as="image" href="moontalkies-logo.png">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=moonicon2">
@@ -1156,28 +1156,30 @@ body.userListMode #newChatFab{display:grid}
 #mtLock.shake .mtCard{animation:mtShake .35s}
 @keyframes mtShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 
-/* v64 splash: 3D anime girl boy handshake, 1 sec, fresh open mattum */
-#mtSplash{position:fixed;inset:0;overflow:hidden;z-index:100000;background:#17365d;transition:opacity .3s;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
-#mtSplash .bg{position:absolute;inset:-4%;background:url(splash-anime.jpg) center/cover no-repeat;animation:mtSpZoom 1s ease both}
-#mtSplash .glow{position:absolute;left:50%;top:54%;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,225,140,.95),rgba(255,170,60,.35) 42%,transparent 70%);transform:translate(-50%,-50%) scale(.35);animation:mtSpGlow 1s ease both;mix-blend-mode:screen}
-#mtSplash .bub{position:absolute;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;gap:5px;animation:mtSpFloat 1s ease both}
-#mtSplash .bub i{width:8px;height:8px;border-radius:50%;background:#fff}
-#mtSplash .b1{left:9%;top:17%;width:82px;height:58px;border-radius:22px 22px 22px 7px}
-#mtSplash .b2{right:9%;top:22%;width:82px;height:58px;border-radius:22px 22px 7px 22px;animation-delay:.08s}
-#mtSplash .heart{position:absolute;left:50%;top:31%;width:22px;height:22px;background:#ff5c8a;transform:translateX(-50%) rotate(45deg) scale(0);animation:mtSpHeart 1s ease both;box-shadow:0 0 26px rgba(255,92,138,.85)}
-#mtSplash .heart:before,#mtSplash .heart:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#ff5c8a}
-#mtSplash .heart:before{left:-11px}#mtSplash .heart:after{top:-11px}
-#mtSplash .txt{position:absolute;left:0;right:0;bottom:58px;text-align:center;padding:0 24px;color:#fff}
-#mtSplash .txt h1{margin:0;font-size:46px;text-shadow:0 4px 24px rgba(0,0,0,.45);animation:mtSpUp 1s ease both}
-#mtSplash .txt p{margin:8px 0 0;color:rgba(255,255,255,.94);font-size:15px;animation:mtSpUp 1s .1s ease both}
-#mtSplash .bar{width:150px;height:5px;background:rgba(255,255,255,.3);border-radius:99px;margin:22px auto 0;overflow:hidden}
-#mtSplash .bar i{display:block;height:100%;background:linear-gradient(90deg,#19e3c2,#ffd166,#ff8a3d);transform-origin:left;animation:mtSpBar 1s linear both}
-@keyframes mtSpZoom{from{transform:scale(1.14) translateY(18px)}to{transform:scale(1.02) translateY(0)}}
-@keyframes mtSpGlow{0%,45%{transform:translate(-50%,-50%) scale(.35);opacity:0}78%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:.85}}
-@keyframes mtSpFloat{from{transform:translateY(34px) scale(.75);opacity:0}to{transform:translateY(-12px) scale(1);opacity:1}}
-@keyframes mtSpHeart{0%,52%{transform:translateX(-50%) rotate(45deg) scale(0);opacity:0}82%{transform:translateX(-50%) rotate(45deg) scale(1.25);opacity:1}100%{transform:translateX(-50%) rotate(45deg) scale(1)}}
-@keyframes mtSpUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
-@keyframes mtSpBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* v110 splash: MoonTalkies logo loading, galaxy bg, 1.8 sec, fresh open mattum */
+#mtSplash{position:fixed;inset:0;overflow:hidden;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse 90% 55% at 78% 8%,rgba(147,51,234,.62),transparent 60%),radial-gradient(ellipse 80% 50% at 12% 88%,rgba(37,99,235,.55),transparent 60%),radial-gradient(ellipse 60% 40% at 50% 55%,rgba(217,70,239,.30),transparent 65%),linear-gradient(180deg,#0b0630 0%,#07031f 55%,#0a0528 100%);transition:opacity .3s;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+#mtSplash .mtSpStar{position:absolute;border-radius:50%;background:#fff;opacity:.25;animation:mtSpTwinkle 1.6s ease-in-out infinite alternate}
+@keyframes mtSpTwinkle{from{opacity:.12;transform:scale(.7)}to{opacity:.95;transform:scale(1.25)}}
+#mtSplash .mtSpMoon{position:absolute;top:7%;right:9%;width:54px;height:54px;border-radius:50%;background:#fde68a;opacity:.9;transform:rotate(-18deg);-webkit-mask-image:radial-gradient(circle at 68% 30%,transparent 57%,#000 60%);mask-image:radial-gradient(circle at 68% 30%,transparent 57%,#000 60%);animation:mtSpMoonIn 1.2s ease both}
+@keyframes mtSpMoonIn{from{opacity:0;transform:rotate(-18deg) translateY(-14px)}to{opacity:.9;transform:rotate(-18deg) translateY(0)}}
+#mtSplash .mtSpLogoWrap{position:relative;width:min(82vw,430px);animation:mtSpLogoLoad 1.55s cubic-bezier(.22,1,.36,1) both}
+#mtSplash .mtSpLogoWrap::before{content:"";position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(ellipse,rgba(217,70,239,.42),rgba(249,115,22,.18) 55%,transparent 72%);filter:blur(26px);animation:mtSpGlow 1.55s ease both}
+#mtSplash .mtSpLogo{position:relative;width:100%;display:block;filter:drop-shadow(0 14px 34px rgba(147,51,234,.45))}
+#mtSplash .mtSpShine{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#mtSplash .mtSpShine::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-45%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);transform:skewX(-18deg);animation:mtSpShine 1.1s .75s ease both}
+@keyframes mtSpLogoLoad{0%{opacity:0;transform:scale(.78) translateY(22px);filter:blur(14px)}55%{opacity:1;filter:blur(0)}78%{transform:scale(1.035) translateY(0)}100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
+@keyframes mtSpGlow{0%{opacity:0;transform:scale(.7)}60%{opacity:1}100%{opacity:.75;transform:scale(1.08)}}
+@keyframes mtSpShine{from{left:-45%}to{left:125%}}
+#mtSplash .mtSpBar{margin-top:34px;width:min(46vw,210px);height:5px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;animation:mtSpFadeIn .4s .35s both}
+#mtSplash .mtSpBar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#a855f7,#ec4899,#f97316);animation:mtSpFill 1.55s cubic-bezier(.4,0,.2,1) .25s both}
+@keyframes mtSpFill{0%{width:0}55%{width:68%}100%{width:100%}}
+#mtSplash .mtSpDots{margin-top:18px;display:flex;gap:9px;animation:mtSpFadeIn .4s .45s both}
+#mtSplash .mtSpDots span{width:9px;height:9px;border-radius:50%;background:#fff;animation:mtSpBounce .72s ease-in-out infinite}
+#mtSplash .mtSpDots span:nth-child(2){animation-delay:.14s;background:#f0abfc}
+#mtSplash .mtSpDots span:nth-child(3){animation-delay:.28s;background:#fdba74}
+@keyframes mtSpBounce{0%,100%{transform:translateY(0);opacity:.45}45%{transform:translateY(-8px);opacity:1}}
+@keyframes mtSpFadeIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#mtSplash .mtSpStar,#mtSplash .mtSpMoon,#mtSplash .mtSpLogoWrap,#mtSplash .mtSpLogoWrap::before,#mtSplash .mtSpShine::after,#mtSplash .mtSpBar,#mtSplash .mtSpBar i,#mtSplash .mtSpDots,#mtSplash .mtSpDots span{animation-duration:.01s!important}}
 
 /* ===== v75 Website Chats (admin only): website customers inside Moontalk.
    Normal users never see this screen; every render/handler guards isAdmin. ===== */
@@ -1307,18 +1309,19 @@ header,#wcHead{background:rgba(10,28,42,.72)}
 #mtWall{position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:#0a1c28}
 #msgs{position:relative;z-index:1;background:transparent!important}
 </style></head><body>
-<div id="mtSplash"><div class="bg"></div><div class="bub b1"><i></i><i></i><i></i></div><div class="bub b2"><i></i><i></i><i></i></div><div class="heart"></div><div class="glow"></div><div class="txt"><h1>Moontalk</h1><p>Connecting every conversation</p><div class="bar"><i></i></div></div></div>
+<div id="mtSplash"><div class="mtSpMoon"></div><div class="mtSpLogoWrap"><img class="mtSpLogo" src="moontalkies-logo.png" alt="MoonTalkies" fetchpriority="high"><div class="mtSpShine"></div></div><div class="mtSpBar"><i></i></div><div class="mtSpDots"><span></span><span></span><span></span></div></div>
 <script>
-/* v64 splash: fresh open/close-reopen mattum 1 sec, apram password gate.
+/* v110 splash: fresh open/close-reopen mattum 1.8 sec, apram password gate.
    Background return / inactivity unlock-la splash varadhu (overlay remove
    aagidum; bfcache restore-na udane hide). */
 (function(){
   var sp=document.getElementById("mtSplash");if(!sp)return;
   /* v72: notification tap-la splash delay venda, password gate udane */
   try{if(new URLSearchParams(location.search).get("notifyTag")){sp.parentNode.removeChild(sp);return}}catch(e){}
+  for(var i=0;i<70;i++){var d=document.createElement("i");d.className="mtSpStar";var z=(Math.random()*2.2+1).toFixed(1);d.style.cssText="left:"+(Math.random()*100)+"%;top:"+(Math.random()*100)+"%;width:"+z+"px;height:"+z+"px;animation-delay:"+(Math.random()*1.4).toFixed(2)+"s";sp.insertBefore(d,sp.firstChild)}
   function hide(){if(sp.parentNode)sp.parentNode.removeChild(sp)}
   window.addEventListener("pageshow",function(e){if(e.persisted)hide()});
-  setTimeout(function(){sp.style.opacity="0";setTimeout(hide,320)},1000);
+  setTimeout(function(){sp.style.opacity="0";setTimeout(hide,320)},1800);
 })();
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
