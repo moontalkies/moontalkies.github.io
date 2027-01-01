@@ -1,8 +1,15 @@
 /* Moontalk service worker: app shell cache + notification click */
-var CACHE="moontalk-v136";
+var CACHE="moontalk-v137";
 var SHELL=["./","index.html","manifest.webmanifest","icon-192.png?v=moonicon2","icon-512.png?v=moonicon2","icon-maskable-512.png?v=moonicon2","apple-touch-icon.png?v=moonicon2","favicon.png?v=moonicon2","moontalkies-logo.png","moontalk-doodle-wallpaper.jpg"];
 self.addEventListener("install",function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL)}).then(function(){return self.skipWaiting()}));
+  /* v137: cache:"reload" — HTTP cache-la iruka pazhaya shell pudhu cache-ku varakoodadhu */
+  e.waitUntil(caches.open(CACHE).then(function(c){
+    return Promise.all(SHELL.map(function(u){
+      return fetch(new Request(u,{cache:"reload"})).then(function(res){
+        if(res&&res.ok)return c.put(u,res);
+      }).catch(function(){});
+    }));
+  }).then(function(){return self.skipWaiting()}));
 });
 self.addEventListener("activate",function(e){
   e.waitUntil(caches.keys().then(function(keys){
@@ -15,16 +22,20 @@ self.addEventListener("fetch",function(e){
   var url=new URL(req.url);
   if(url.origin!==self.location.origin)return; /* Firebase / GIF providers: network only */
   if(req.mode==="navigate"||url.pathname.endsWith("/")||url.pathname.endsWith("index.html")){
-    /* v79 cache-first: cached shell udane paint, network background update.
-       Notification tap-la HTML download wait-e illa. */
+    /* v137 network-first: pudhu version open pannumbodhe varum.
+       Network slow/offline-na 2.5s-la cache shell. Cache problem root fix. */
     e.respondWith(caches.open(CACHE).then(function(c){
-      var net=fetch(req).then(function(res){
+      var net=fetch(new Request(req,{cache:"no-cache"})).then(function(res){
         try{c.put("index.html",res.clone())}catch(err){}
         return res;
       }).catch(function(){return null});
-      return c.match("index.html").then(function(hit){
-        if(hit){e.waitUntil(net);return hit}
-        return net.then(function(res){return res||c.match("index.html")});
+      var timeout=new Promise(function(resolve){setTimeout(function(){resolve(null)},2500)});
+      return Promise.race([net,timeout]).then(function(res){
+        if(res)return res;
+        return c.match("index.html").then(function(hit){
+          if(hit){e.waitUntil(net);return hit}
+          return net;
+        });
       });
     }));
     return;
