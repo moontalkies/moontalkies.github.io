@@ -1310,34 +1310,12 @@ header,#wcHead{background:rgba(10,28,42,.72)}
 .row{content-visibility:visible;contain-intrinsic-block-size:none}
 #app{isolation:isolate}
 #mtWall{position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:#05060f}
-/* v114 default wallpaper: animated galaxy (preview approved). Light
-   transform/opacity animation mattum, heavy blur/canvas illa.
-   Per-chat custom wallpaper (preset/image) idha override pannum;
-   Remove/Default thirumba animated galaxy-ku varum. Admin+user same. */
-:root{--mt-galaxy:radial-gradient(120% 70% at 80% -10%,#1b1440 0%,transparent 55%),radial-gradient(100% 60% at 0% 110%,#0a1f33 0%,transparent 55%),linear-gradient(180deg,#0a0b24 0%,#070818 45%,#05060f 100%)}
-#mtWall{overflow:hidden}
-.mtGalaxy{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--mt-galaxy)}
-.mtNeb{position:absolute;border-radius:50%;pointer-events:none;will-change:transform}
-.mtNebP{width:340px;height:340px;top:-110px;left:-90px;background:radial-gradient(circle,rgba(139,92,246,.42) 0%,rgba(109,40,217,.18) 42%,transparent 68%);animation:mtDriftA 26s ease-in-out infinite alternate}
-.mtNebPk{width:300px;height:300px;top:26%;right:-130px;background:radial-gradient(circle,rgba(236,72,153,.30) 0%,rgba(219,39,119,.12) 45%,transparent 68%);animation:mtDriftB 32s ease-in-out infinite alternate}
-.mtNebT{width:320px;height:320px;bottom:-120px;left:-70px;background:radial-gradient(circle,rgba(45,212,191,.26) 0%,rgba(13,148,136,.10) 45%,transparent 68%);animation:mtDriftC 30s ease-in-out infinite alternate}
-.mtNebO{width:210px;height:210px;bottom:12%;right:-60px;background:radial-gradient(circle,rgba(251,146,60,.20) 0%,rgba(249,115,22,.07) 45%,transparent 68%);animation:mtDriftA 38s ease-in-out infinite alternate-reverse}
-@keyframes mtDriftA{from{transform:translate(0,0) scale(1)}to{transform:translate(34px,26px) scale(1.08)}}
-@keyframes mtDriftB{from{transform:translate(0,0) scale(1.05)}to{transform:translate(-30px,38px) scale(.96)}}
-@keyframes mtDriftC{from{transform:translate(0,0) scale(.97)}to{transform:translate(40px,-28px) scale(1.07)}}
-.mtStars{position:absolute;inset:0;pointer-events:none}
-.mtStar{position:absolute;border-radius:50%;background:#fff;animation:mtTwinkle ease-in-out infinite alternate}
-.mtStar.warm{background:#fde68a}.mtStar.cool{background:#bae6fd}
-@keyframes mtTwinkle{from{opacity:.28}to{opacity:1}}
-.mtMoon{position:absolute;top:76px;right:26px;width:42px;height:42px;pointer-events:none;animation:mtFloat 7s ease-in-out infinite alternate;will-change:transform}
-@keyframes mtFloat{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(9px) rotate(2deg)}}
-.mtShoot{position:absolute;top:120px;left:58%;width:92px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95));transform:rotate(-32deg);opacity:0;pointer-events:none;animation:mtShoot 9s ease-in infinite;will-change:transform,opacity}
-.mtShoot.second{top:210px;left:72%;animation-delay:5.5s;animation-duration:13s}
-@keyframes mtShoot{0%,82%{opacity:0;transform:rotate(-32deg) translateX(0)}85%{opacity:1}92%,100%{opacity:0;transform:rotate(-32deg) translateX(-190px)}}
-#wcMsgsWrap{flex:1;min-height:0;position:relative;display:none;flex-direction:column;overflow:hidden;background:#05060f}
+/* v122 default chat wallpaper: user anupina doodle image apdiye
+   (moontalk-doodle-wallpaper.jpg, compress mattum, crop/redraw illa).
+   Per-chat custom wallpaper override pannum; Remove/Default doodle-ku
+   thirumba varum. Admin+user same. Animated galaxy remove aachu. */
+#wcMsgsWrap{flex:1;min-height:0;position:relative;display:none;flex-direction:column;overflow:hidden;background-color:#0d0618;background-image:url("moontalk-doodle-wallpaper.jpg");background-size:cover;background-position:center;background-repeat:no-repeat}
 #wcMsgs{position:relative;z-index:1}
-@media (prefers-reduced-motion:reduce){.mtNeb,.mtStar,.mtMoon{animation:none!important}.mtShoot{animation:none!important;opacity:0}.mtStar{opacity:.75}}
-
 #msgs{position:relative;z-index:1;background:transparent!important}
 </style></head><body>
 <div id="mtSplash"><div class="mtSpMoon"></div><div class="mtSpLogoWrap"><img class="mtSpLogo" src="moontalkies-logo.png" alt="MoonTalkies" fetchpriority="high"><div class="mtSpShine"></div></div><div class="mtSpBar"><i></i></div><div class="mtSpDots"><span></span><span></span><span></span></div></div>
@@ -2010,7 +1988,7 @@ function setHeaderDp(){
 function setDpUI(){var gn=entered?myName:(($("nameInput")&&$("nameInput").value.trim())||myName);$("dpImg").innerHTML=dpHtml(myDp,gn);setHeaderDp();if(typeof refreshAdminProfile==="function")refreshAdminProfile();refreshBubbleDps()}
 
 var WALL_PRESETS=[
- {id:"default",label:"Galaxy",css:""},
+ {id:"default",label:"Doodle",css:""},
  {id:"mint",label:"Mint",css:"linear-gradient(160deg,#d9f2e3,#bfe8d2)"},
  {id:"sky",label:"Sky",css:"linear-gradient(160deg,#d7ecfb,#b3d9f2)"},
  {id:"rose",label:"Rose",css:"linear-gradient(160deg,#fbe3e8,#f6c6d3)"},
@@ -2019,24 +1997,6 @@ var WALL_PRESETS=[
  {id:"night",label:"Night",css:"linear-gradient(160deg,#1f2c34,#0b141a)"},
  {id:"dots",label:"Dots",css:"radial-gradient(rgba(0,128,105,.28) 1.6px,transparent 2px)",size:"22px 22px",color:"#e7f3ee"}
 ];
-function mtBuildGalaxy(){
-  var g=document.createElement("div");g.className="mtGalaxy";g.setAttribute("aria-hidden","true");
-  ["mtNeb mtNebP","mtNeb mtNebPk","mtNeb mtNebT","mtNeb mtNebO"].forEach(function(c){var n=document.createElement("div");n.className=c;g.appendChild(n)});
-  var wrap=document.createElement("div");wrap.className="mtStars";
-  var seed=42;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
-  for(var i=0;i<60;i++){var st=document.createElement("span");var r=rnd();
-    st.className="mtStar"+(r<0.16?" warm":r<0.34?" cool":"");
-    var sz=(1.3+rnd()*1.9).toFixed(1);st.style.width=sz+"px";st.style.height=sz+"px";
-    st.style.left=(rnd()*98).toFixed(1)+"%";st.style.top=(rnd()*98).toFixed(1)+"%";
-    st.style.animationDuration=(1.8+rnd()*2.8).toFixed(2)+"s";
-    st.style.animationDelay=(-rnd()*4).toFixed(2)+"s";wrap.appendChild(st)}
-  g.appendChild(wrap);
-  var moon=document.createElement("div");moon.className="mtMoon";
-  moon.innerHTML='<svg viewBox="0 0 48 48" width="42" height="42"><path d="M34.5 31.5A17 17 0 1 1 16.5 8.5a13.5 13.5 0 1 0 18 23Z" fill="#fde68a"/><circle cx="38" cy="10" r="1.8" fill="#fff"/><circle cx="43" cy="18" r="1.2" fill="#bae6fd"/></svg>';
-  g.appendChild(moon);
-  ["mtShoot","mtShoot second"].forEach(function(c){var sh=document.createElement("div");sh.className=c;g.appendChild(sh)});
-  return g;
-}
 function applyWallpaper(){
   /* v103: wallpaper fixed layer-la; scroll panna background repaint illa,
      msg mattum move aagum (WhatsApp madhri). */
@@ -2045,9 +2005,6 @@ function applyWallpaper(){
   var _msgs=$("msgs");if(_msgs){_msgs.style.backgroundImage="none";_msgs.style.backgroundColor="transparent"}
   m.style.display=currentRoom?"block":"none"; /* list-la wallpaper venda */
   m.style.backgroundImage="";m.style.backgroundColor="";m.style.backgroundSize="";m.style.backgroundPosition="";m.style.backgroundRepeat="";
-  var _gal=m.querySelector(".mtGalaxy");
-  var _wcWrap=$("wcMsgsWrap");
-  if(_wcWrap&&!_wcWrap.querySelector(".mtGalaxy"))_wcWrap.insertBefore(mtBuildGalaxy(),_wcWrap.firstChild);
   if(myWall&&myWall.type==="css"&&myWall.css){
     m.style.backgroundImage=myWall.css;
     m.style.backgroundColor=myWall.color||"#0b141a";
@@ -2058,13 +2015,12 @@ function applyWallpaper(){
     m.style.backgroundSize="cover";m.style.backgroundPosition="center";m.style.backgroundRepeat="no-repeat";
     m.style.backgroundColor="#0b141a";
   }else{
-    /* v114 default: animated galaxy. User customize (preset/image)
-       override pannum; Remove/Default thirumba galaxy-ku varum. */
-    if(!_gal){_gal=mtBuildGalaxy();m.appendChild(_gal)}
-    _gal.style.display="block";
-    m.style.backgroundColor="#05060f";
+    /* v122 default: user doodle image. Customize override pannum;
+       Remove/Default thirumba doodle-ku varum. */
+    m.style.backgroundImage='url("moontalk-doodle-wallpaper.jpg")';
+    m.style.backgroundSize="cover";m.style.backgroundPosition="center";m.style.backgroundRepeat="no-repeat";
+    m.style.backgroundColor="#0d0618";
   }
-  if(myWall&&_gal)_gal.style.display="none";
   document.querySelectorAll(".wallOpt").forEach(function(b){
     var on=(!myWall&&b.dataset.wall==="default")||(myWall&&myWall.type==="css"&&myWall.id===b.dataset.wall);
     b.classList.toggle("on",!!on)});
@@ -2076,7 +2032,7 @@ function buildWallGrid(){
   WALL_PRESETS.forEach(function(pr){
     var b=document.createElement("button");b.type="button";b.className="wallOpt";b.dataset.wall=pr.id;
     b.title=pr.label;
-    if(pr.id==="default"){b.style.backgroundColor="#05060f";b.style.backgroundImage="var(--mt-galaxy)";b.style.backgroundSize="cover"}else b.style.background=pr.css+(pr.color?" "+pr.color:"");
+    if(pr.id==="default"){b.style.backgroundColor="#0d0618";b.style.backgroundImage='url("moontalk-doodle-wallpaper.jpg")';b.style.backgroundSize="cover";b.style.backgroundPosition="center"}else b.style.background=pr.css+(pr.color?" "+pr.color:"");
     if(pr.size)b.style.backgroundSize=pr.size;
     b.innerHTML="<span>"+pr.label+"</span>";
     b.onclick=function(){
@@ -5102,7 +5058,9 @@ function emojiPick(e){
     var zwj=e.indexOf("\u200d");
     out=zwj>0?e.slice(0,zwj)+emojiTone+e.slice(zwj):e+emojiTone;
   }
-  $("textBox").value+=out;panelKeepOpen=true;$("textBox").focus();setTimeout(function(){panelKeepOpen=false},50);
+  $("textBox").value+=out;panelKeepOpen=true;
+  if(!window.matchMedia||!window.matchMedia("(pointer:coarse)").matches)$("textBox").focus();
+  setTimeout(function(){panelKeepOpen=false},50);
   $("textBox").dispatchEvent(new Event("input"));
   var r=emojiRecent().filter(function(x){return x!==out});r.unshift(out);r=r.slice(0,48);
   try{localStorage.setItem("moontalkRecentEmoji",JSON.stringify(r))}catch(err){}
@@ -5259,7 +5217,20 @@ function mtPanelShow(show){
   $("emojiBtn").title=show?"Keyboard":"Emoji / Sticker / GIF";
   if(show)scrollDown();
 }
-$("emojiBtn").onclick=function(){ensureMyStickers();mtPanelShow($("panel").style.display!=="block")};
+$("emojiBtn").onclick=function(){
+  ensureMyStickers();
+  var open=$("panel").style.display==="block",box=$("textBox");
+  if(open){
+    /* v122 keyboard icon: panel close + adhe tap-laye textbox focus,
+       illana focus button-laye ninnu keyboard varadhu. */
+    mtPanelShow(false);
+    box.focus({preventScroll:true});
+    try{var n=box.value.length;box.setSelectionRange(n,n)}catch(e){}
+  }else{
+    if(document.activeElement===box)box.blur(); /* keyboard hide, panel theriyum */
+    mtPanelShow(true);
+  }
+};
 var panelKeepOpen=false;
 function closePanelOnType(){if(!panelKeepOpen)mtPanelShow(false)}
 $("textBox").addEventListener("focus",closePanelOnType);
@@ -7103,7 +7074,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=121").then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=122").then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
@@ -8975,9 +8946,10 @@ html.mtScrolling *{animation-play-state:paused!important}
 .alOnlineDot.is-off{background:#f87171}
 .alOnlineDot.is-hidden{background:transparent;border-color:#9ca3af}
 
-/* v115 main page background: exact realistic moon image user sent.
-   Admin + user same. Veil readability-kaga mattum. */
-#chatList{background-color:#05070f;background-image:linear-gradient(180deg,rgba(2,6,16,.44) 0%,rgba(2,6,16,.14) 36%,rgba(2,6,16,.26) 70%,rgba(2,6,16,.46) 100%),url("moontalk-main-bg.jpg");background-size:cover;background-position:center 30%;background-repeat:no-repeat}
+/* v122 main page background: theme colour mattum (Midnight Navy,
+   native Option 1 same smooth linear gradient, moon pic remove).
+   Admin + user same. */
+#chatList{background-color:#050d1a;background-image:linear-gradient(180deg,#0a1a33 0%,#071426 42%,#050d1a 100%);background-size:cover;background-repeat:no-repeat}
 #chatList .chatRow{background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.09) 55%,rgba(255,255,255,.13));background-color:rgba(8,16,30,.52);border-color:rgba(255,255,255,.28);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%)}
 #chatList .chatRow:active{background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.13) 55%,rgba(255,255,255,.18));background-color:rgba(8,16,30,.58)}
 </style>
