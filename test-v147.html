@@ -1884,13 +1884,16 @@ function sendChat(id,obj){var msg=enrich(obj);
  return queueOffline(id,msg).then(function(r){r.route=viaP2P?"p2p+server":r.route;try{if(r.message&&typeof allMsgs!=="undefined"){var mm=allMsgs.get(String(id));if(mm){mm.seq=r.message.seq;mm.cfId=r.message.id;applyPeerRead()}}}catch(e){}return r})}
 function sendChatFromPostDoc(obj){
  var id=obj._docId||("mt"+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
- return sendChat(id,obj).then(function(res){return{id:id,route:res.route}})}
+ /* optimistic: spinner wait venda, single tick udane; fail-na outbox retry */
+ sendChat(id,obj).then(function(){setTimeout(function(){pollOnce()},250)}).catch(function(){});
+ return Promise.resolve({id:id,route:"optimistic"})}
 function receive(id,m,via){if(!id||!m||ROUTES.chat.kinds.indexOf(m.kind)<0)return false;
  var key=m.room+"|"+id;
  try{if(typeof allMsgs!=="undefined"&&allMsgs.has(id)&&!allMsgs.get(id)._cached)return false}catch(e){}
  if(state.recvSeen.has(key))return false;state.recvSeen.add(key);
  try{if(typeof allMsgs!=="undefined")allMsgs.set(id,m);
-  if(window.currentRoom&&m.room===window.currentRoom&&typeof renderMessage==="function")renderMessage(id,m);
+  if(window.currentRoom&&m.room===window.currentRoom&&typeof renderMessage==="function"){renderMessage(id,m);
+    setTimeout(function(){pollOnce()},60)} /* read pointer udane */
   else if(window.entered&&!window.currentRoom&&typeof renderChatList==="function")renderChatList();
   if(typeof notifyIncoming==="function")notifyIncoming(id,m);
   if(m.room&&typeof mtCacheRoom==="function")mtCacheRoom(m.room)}catch(e){}
@@ -1907,6 +1910,9 @@ function prepareIceServers(){if(_iceCache)return Promise.resolve(_iceCache);
   return crypto.subtle.importKey("raw",new TextEncoder().encode("openrelayprojectsecret"),{name:"HMAC",hash:"SHA-1"},false,["sign"])
    .then(function(key){return crypto.subtle.sign("HMAC",key,new TextEncoder().encode(username))})
    .then(function(sig){var credential=btoa(String.fromCharCode.apply(null,new Uint8Array(sig)));
+     list.push({urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443",
+      "turn:openrelay.metered.ca:80?transport=tcp","turn:openrelay.metered.ca:443?transport=tcp"],
+      username:"openrelayproject",credential:"openrelayproject"});
     ["turn:staticauth.openrelay.metered.ca:80","turn:staticauth.openrelay.metered.ca:443",
      "turn:staticauth.openrelay.metered.ca:80?transport=tcp","turn:staticauth.openrelay.metered.ca:443?transport=tcp",
      "turns:staticauth.openrelay.metered.ca:443?transport=tcp"]
@@ -1922,7 +1928,7 @@ function bindChannel(ch){state.channel=ch;
  ch.onerror=function(){setP2P(false,"channel error")};
  ch.onmessage=function(ev){try{var d=JSON.parse(ev.data||"{}");
   if(d&&d.type==="chat")receive(d.id,d.message,"p2p")}catch(e){}}}
-function newPeer(){var relayOnly=state.attemptMode%2===1;var pc=new RTCPeerConnection({iceServers:iceServers(),iceCandidatePoolSize:4,bundlePolicy:"max-bundle",iceTransportPolicy:relayOnly?"relay":"all"});state.pc=pc;state.cand={};state.pcBornAt=Date.now();if(state.connTimer)clearTimeout(state.connTimer);state.connTimer=setTimeout(function(){ if(state.p2p||state.pc!==pc)return; if(["connected","completed"].indexOf(pc.iceConnectionState)>=0)return; /* conn connecting-laye stuck: 12s timeout, mode maathi fresh attempt */ state.attemptMode++;why("ICE timeout retry "+state.attemptMode); try{if(state.channel)state.channel.close()}catch(e){} try{pc.close()}catch(e){} if(state.pc===pc){state.pc=null;state.channel=null} if(state.p2pRole==="offerer"&&state._attempt)state._attempt(); else sendSignal("accept",{p2pReady:true,retry:state.attemptMode});},12000);
+function newPeer(){var relayOnly=state.attemptMode%2===1;var pc=new RTCPeerConnection({iceServers:iceServers(),iceCandidatePoolSize:4,bundlePolicy:"max-bundle",iceTransportPolicy:relayOnly?"relay":"all"});state.pc=pc;state.cand={};state.pcBornAt=Date.now();if(state.connTimer)clearTimeout(state.connTimer);state.connTimer=setTimeout(function(){ if(state.p2p||state.pc!==pc)return; if(["connected","completed"].indexOf(pc.iceConnectionState)>=0)return; /* conn connecting-laye stuck: 12s timeout, mode maathi fresh attempt */ state.attemptMode++;why("ICE timeout retry "+state.attemptMode); try{if(state.channel)state.channel.close()}catch(e){} try{pc.close()}catch(e){} if(state.pc===pc){state.pc=null;state.channel=null} if(state.p2pRole==="offerer"&&state._attempt)state._attempt(); else sendSignal("accept",{p2pReady:true,retry:state.attemptMode});},7000);
  pc.onicecandidate=function(ev){if(ev.candidate){var t=(/ typ (\w+)/.exec(ev.candidate.candidate||"")||[])[1]||"?";state.cand[t]=(state.cand[t]||0)+1;paintPill();
   sendSignal("ice",ev.candidate.toJSON?ev.candidate.toJSON():ev.candidate)}
   else if(!state.cand.relay&&!state.cand.srflx)why("no relay/srflx (network)");else if(!state.p2p)why("ICE checking")};
@@ -1930,6 +1936,17 @@ function newPeer(){var relayOnly=state.attemptMode%2===1;var pc=new RTCPeerConne
  pc.onconnectionstatechange=function(){if(!state.p2p)why("conn "+pc.connectionState);
   if(["failed","closed"].indexOf(pc.connectionState)>=0){setP2P(false,"ICE "+pc.connectionState); if(state.p2pRole==="offerer"&&state._attempt)setTimeout(function(){if(!state.p2p)state._attempt()},800); else sendSignal("accept",{p2pReady:true})}};
  pc.ondatachannel=function(ev){bindChannel(ev.channel)};return pc}
+
+function waitIceGather(pc){
+ return new Promise(function(res){
+  if(pc.iceGatheringState==="complete")return res();
+  var done=false,finish=function(){if(!done){done=true;res()}};
+  var iv=setInterval(function(){
+   if(pc.iceGatheringState==="complete"){clearInterval(iv);finish()}
+   else if(state.cand&&(state.cand.relay||state.cand.srflx)){clearInterval(iv);setTimeout(finish,350)}
+  },120);
+  setTimeout(function(){clearInterval(iv);finish()},2800);
+ })}
 function connectP2P(clientRoom,peerKey){
  if(!token()||!clientRoom||typeof RTCPeerConnection==="undefined")return Promise.resolve(false);
  return ensureRoom(clientRoom,peerKey).then(function(info){
@@ -1940,12 +1957,12 @@ function connectP2P(clientRoom,peerKey){
   state.p2pRole=initiator?"offerer":"answerer";
   if(!initiator){why("waiting offer");
    if(!state.readyTimer){var ping=function(){if(state.p2p||state.room!==clientRoom){clearInterval(state.readyTimer);state.readyTimer=null;return}sendSignal("accept",{p2pReady:true})};
-    ping();state.readyTimer=setInterval(ping,5000)}
+    ping();state.readyTimer=setInterval(ping,2000)}
    return false}
   if(state.p2pTimer)return false;
   var attempt=function(){
    if(state.p2p||state.room!==clientRoom){clearInterval(state.p2pTimer);state.p2pTimer=null;return}
-   if(state.pc&&state.pc.connectionState==="connecting"&&Date.now()-(state.p2pAttemptAt||0)<12000)return;if(state.pc&&state.p2pAttempt>0)state.attemptMode++;
+   if(state.pc&&["failed","closed"].indexOf(state.pc.connectionState)<0&&Date.now()-(state.p2pAttemptAt||0)<12000)return;if(state.pc&&state.p2pAttempt>0)state.attemptMode++;
    state.p2pAttemptAt=Date.now();
    state.p2pAttempt++;
    try{if(state.channel)state.channel.close()}catch(e){}
@@ -1954,9 +1971,10 @@ function connectP2P(clientRoom,peerKey){
    state.callId="p2p-"+[meUsername(),info.peer].sort().join("-")+"-"+Date.now().toString(36)+state.p2pAttempt;
    var pc=newPeer();bindChannel(pc.createDataChannel("moontalk-chat"));
    pc.createOffer().then(function(o){return pc.setLocalDescription(o)})
+    .then(function(){return waitIceGather(pc)})
     .then(function(){why("offer sent");return sendSignal("offer",{type:pc.localDescription.type,sdp:pc.localDescription.sdp,mode:state.attemptMode})})
     .catch(function(){})};
-  state._attempt=attempt;prepareIceServers().then(attempt);state.p2pTimer=setInterval(attempt,6000);return true
+  state._attempt=attempt;prepareIceServers().then(attempt);state.p2pTimer=setInterval(attempt,4000);return true
  }).catch(function(){setP2P(false);return false})}
 function flushIce(pc){var q=state.iceQueue.splice(0);var chain=Promise.resolve();
  q.forEach(function(c){chain=chain.then(function(){return pc.addIceCandidate(c).catch(function(){})})});return chain}
@@ -1978,6 +1996,7 @@ function handleSignal(sig){
   return pc.setRemoteDescription(payload).then(function(){return flushIce(pc)})
    .then(function(){return pc.createAnswer()})
    .then(function(a){return pc.setLocalDescription(a)})
+   .then(function(){return waitIceGather(pc)})
    .then(function(){return sendSignal("answer",{type:pc.localDescription.type,sdp:pc.localDescription.sdp})})
    .then(function(){return true})}).catch(function(){return false})}
  if(sig.call_id&&state.callId&&sig.call_id!==state.callId)return Promise.resolve(false);
@@ -2086,35 +2105,51 @@ function pollOnce(){
      if(!mine&&receive(wm.client_msg_id||wm.id,m,"server"))counts.messages++;
      else if(mine){try{if(typeof allMsgs!=="undefined"){var ex=allMsgs.get(wm.client_msg_id||wm.id);
        if(ex){ex.seq=wm.seq;ex.cfId=wm.id}else allMsgs.set(wm.client_msg_id||wm.id,m)}}catch(e){}}
-    });return (counts.messages||state.pollTick%3===0)?syncReadState(info,clientRoom):null})}).catch(function(){}));
- jobs.push(api("/signals?since="+state.lastSignalId).then(function(j){
+    });return syncReadState(info,clientRoom)})}).catch(function(){}));
+ return Promise.all(jobs).then(function(){return done(counts)},function(){return done(counts)})}
+
+function pollSignals(){
+ if(!token()||state.sigBusy)return Promise.resolve(0);
+ state.sigBusy=true;
+ return api("/signals?since="+state.lastSignalId).then(function(j){
   var sigs=(j.signals||[]).filter(function(sig){return !state.signalSeen[sig.id]});
   sigs.forEach(function(sig){state.signalSeen[sig.id]=1;
    if(sig.id>state.lastSignalId)state.lastSignalId=sig.id});
   try{localStorage.setItem("mtSigCursorV147",String(state.lastSignalId))}catch(e){}
-  /* pazhaya offer replay dhaan pc-a close pannitu irundhudhu:
-     latest offer mattum, adhu call_id ice/answer mattum */
   var offers=sigs.filter(function(x){return x.kind==="offer"});
   var keepCall=offers.length?offers[offers.length-1].call_id:null;
   if(keepCall)sigs=sigs.filter(function(x){
    return x.kind==="accept"||x.call_id===keepCall||x.id>offers[offers.length-1].id});
-  counts.signals=sigs.length;
   var chain=Promise.resolve();
   sigs.forEach(function(sig){chain=chain.then(function(){return handleSignal(sig)})});
-  return chain}).catch(function(){}));
- return Promise.all(jobs).then(function(){return done(counts)},function(){return done(counts)})}
+  return chain.then(function(){state.sigBusy=false;return sigs.length});
+ }).catch(function(){state.sigBusy=false;return 0})}
 function startPoll(){if(state.pollTimer||!token())return false;
  if(!state.lastSignalId){try{state.lastSignalId=Number(localStorage.getItem("mtSigCursorV147")||0)||0}catch(e){}}
  flushOutbox();listSync();pollOnce();
  state.pollTimer=setInterval(function(){
-  if(document.visibilityState==="hidden")return;pollOnce()},1200);return true}
-function stopPoll(){if(state.pollTimer)clearInterval(state.pollTimer);state.pollTimer=null}
+  if(document.visibilityState==="hidden")return;pollOnce()},500);
+ if(!state.sigTimer)state.sigTimer=setInterval(function(){
+  if(document.visibilityState==="hidden")return;pollSignals()},400);
+ return true}
+function stopPoll(){if(state.pollTimer)clearInterval(state.pollTimer);state.pollTimer=null;if(state.sigTimer)clearInterval(state.sigTimer);state.sigTimer=null}
 function onRoomOpen(clientRoom,peerKey){paintPill();
  if(!token()||!clientRoom)return false;
  if(state.room!==clientRoom){state.lastSeq=0;state.peerReadSeq=0;state.peerDeliveredSeq=0;state.lastReadPosted=0;disconnectP2P()}
  state.room=clientRoom;state.peerKey=peerUsernameFor(clientRoom,peerKey);
- startPoll();connectP2P(clientRoom,peerKey);return true}
-function startPrivateSync(){startPoll();
+ startPoll();pollOnce();connectP2P(clientRoom,peerKey);return true}
+
+function mtAskNotifyPerm(){
+ try{
+  if(!("Notification" in window)||Notification.permission!=="default")return;
+  if(document.getElementById("mtNotifyPermBtn"))return;
+  var b=document.createElement("button");b.id="mtNotifyPermBtn";
+  b.textContent="Enable notifications";
+  b.style.cssText="position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:99998;background:#0aa;color:#fff;border:0;padding:11px 20px;border-radius:999px;font:700 14px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.4)";
+  b.onclick=function(){Notification.requestPermission().then(function(){b.remove()}).catch(function(){b.remove()})};
+  document.body.appendChild(b);
+ }catch(e){}}
+function startPrivateSync(){startPoll();mtAskNotifyPerm();
  api("/presence",{method:"POST",body:{status:"online"}}).catch(function(){});
  if(!state.syncTimer)state.syncTimer=setInterval(function(){
   if(document.visibilityState==="hidden"||!token())return;
@@ -4521,7 +4556,7 @@ function paintViewer(){
   else{toast("Photo is still loading — please wait a moment");
     var _t=setInterval(function(){var s2=mediaState.get(id);
       if(s2&&s2.url){clearInterval(_t);if(viewerId===id)$("viewerImg").src=s2.url}},400);
-    setTimeout(function(){clearInterval(_t)},12000);}
+    setTimeout(function(){clearInterval(_t)},7000);}
   var meta=msgMeta.get(id)||{};$("viewerName").textContent=meta.name||"Photo";$("viewerSave").style.display="";
   $("viewerNav").classList.toggle("show",viewerAlbum.length>1);
   $("viewerCount").textContent=viewerAlbum.length>1?((viewerIdx+1)+" / "+viewerAlbum.length):"";
@@ -7804,7 +7839,7 @@ function handleInvite(docId,m){
   else if(!isAdmin&&m.room!==roomIdFor(myName))return;
   else if(isAdmin&&(!m.room||m.room.indexOf("user:")!==0))return;
   seenInvites.add(docId);
-  var ts=m.ts&&m.ts.toDate?m.ts.toDate().getTime():0;
+  var ts=m.ts&&m.ts.toDate?m.ts.toDate().getTime():(typeof m.ts==="number"?m.ts:0);
   if(!ts||ts<enteredAt-5000||Date.now()-ts>60000)return;
   if(callId)return;
   pendingInvite=m;
@@ -8366,7 +8401,18 @@ function notifyIncoming(id,m){
   if(!notifyPrefs.on){if(entered&&!currentRoom)renderChatList();return} /* v90 master OFF: user msg alert illa, badge mattum */
   playNotifySound(chatToneFor(m.room));
   if(navigator.vibrate)navigator.vibrate(120);
-  if(document.visibilityState==="visible"&&!window.__mtLocked){if(entered&&!currentRoom)renderChatList();return} /* app open: banner venda, sound+badge podhum */
+  if(document.visibilityState==="visible"&&!window.__mtLocked){
+    /* v147: vera chat/list-la irundha in-app popup+sound */
+    try{var _nb=document.getElementById("mtNotifyBanner");
+      if(!_nb){_nb=document.createElement("div");_nb.id="mtNotifyBanner";
+        _nb.style.cssText="position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99999;background:#123;color:#fff;padding:12px 18px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:88vw;font:600 14px system-ui;cursor:pointer";
+        document.body.appendChild(_nb)}
+      var _txt=m.kind==="text"?(m.text||"New message"):m.kind==="audio"?"Voice note":m.kind==="video"?"Video":(m.kind==="gif"||m.kind==="gif-url")?"GIF":"Photo";
+      _nb.textContent=(m.name||"Moontalk")+": "+_txt;_nb.style.display="block";
+      _nb.onclick=function(){_nb.style.display="none";try{if(typeof openChat==="function")openChat(m.room)}catch(e){}};
+      clearTimeout(_nb._t);_nb._t=setTimeout(function(){_nb.style.display="none"},4500);
+    }catch(e){}
+    if(entered&&!currentRoom)renderChatList();return}
   var body=m.kind==="text"?(m.text||"New message"):
     m.kind==="audio"?"Voice note":
     m.kind==="video"?"Video":
