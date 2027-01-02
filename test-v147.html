@@ -2688,7 +2688,7 @@ $("createBtn").onclick=async function(){
     myUserId=_j.user.username;myKey=_j.user.username;myBio=_j.user.bio||"";
     myAccountId=_j.user.id;
     if(myDp){pendingDp=true;saveSavedDp(n,myDp,Date.now())}
-    rememberUserName(n,nl,uid,""); /* saved from now on: log off / close -> Welcome back, password only */
+    rememberUserName(n,myKey,uid,""); /* saved from now on: log off / close -> Welcome back, password only */
     enterChat(n,false,myKey);
     toast("Welcome, "+n);
   }catch(e){gateFail(e.status===409?"This User ID is already taken. Log in instead.":("Could not create the account — "+e.message))}
