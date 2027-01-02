@@ -1,5 +1,5 @@
 /* Moontalk service worker: app shell cache + notification click */
-var CACHE="moontalk-v145";
+var CACHE="moontalk-v146";
 var SHELL=["./","index.html","manifest.webmanifest","icon-192.png?v=moonicon2","icon-512.png?v=moonicon2","icon-maskable-512.png?v=moonicon2","apple-touch-icon.png?v=moonicon2","favicon.png?v=moonicon2","moontalkies-logo.png","moontalk-doodle-wallpaper.jpg"];
 self.addEventListener("install",function(e){
   /* v144: cache:"reload" — HTTP cache-la iruka pazhaya shell pudhu cache-ku varakoodadhu */
