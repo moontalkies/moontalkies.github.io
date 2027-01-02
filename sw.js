@@ -1,6 +1,6 @@
 /* Moontalk service worker: app shell cache + notification click */
-var CACHE="moontalk-v146";
-var SHELL=["./","index.html","manifest.webmanifest","icon-192.png?v=moonicon2","icon-512.png?v=moonicon2","icon-maskable-512.png?v=moonicon2","apple-touch-icon.png?v=moonicon2","favicon.png?v=moonicon2","moontalkies-logo.png","moontalk-doodle-wallpaper.jpg"];
+var CACHE="moontalk-v147";
+var SHELL=["./","index.html","manifest.webmanifest","icon-192.png?v=moonv2","icon-512.png?v=moonv2","icon-maskable-512.png?v=moonv2","apple-touch-icon.png?v=moonv2","favicon.png?v=moonv2","moontalkies-logo.png?v=moonv2","moontalk-doodle-wallpaper.jpg","moontalk-splash-v2.jpg?v=moonv2"];
 self.addEventListener("install",function(e){
   /* v144: cache:"reload" — HTTP cache-la iruka pazhaya shell pudhu cache-ku varakoodadhu */
   e.waitUntil(caches.open(CACHE).then(function(c){
@@ -82,7 +82,7 @@ self.addEventListener("push",function(e){
   if(!tag)tag="moontalk";
   function show(){
     return self.registration.showNotification(d.title||"Moontalk",{
-      body:d.body||"New message",icon:"icon-192.png?v=moonicon2",badge:"icon-192.png?v=moonicon2",
+      body:d.body||"New message",icon:"icon-192.png?v=moonv2",badge:"icon-192.png?v=moonv2",
       tag:tag,renotify:true,silent:false,vibrate:[120,60,120],data:{url:d.url||"./",tag:tag}
     });
   }
