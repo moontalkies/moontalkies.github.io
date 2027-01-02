@@ -1740,7 +1740,7 @@ var cfg={serverEndpoint:ROUTES.server.endpoint,mediaEndpoint:ROUTES.media.endpoi
  mediaProject:ROUTES.media.project,mediaBucketId:ROUTES.media.bucketId};
 var state={p2p:false,room:"",peerKey:"",cfRoom:"",pc:null,channel:null,pollTimer:null,
  lastSeq:0,lastSignalId:0,signalSeen:{},notifySeen:new Set(),recvSeen:new Set(),
- roomCache:{},peerByCfRoom:{},callId:"",syncTimer:null,lastSyncSeq:0,iceQueue:[],p2pTimer:null,p2pAttempt:0,peerReadSeq:0,peerDeliveredSeq:0,lastReadPosted:0};
+ roomCache:{},peerByCfRoom:{},callId:"",syncTimer:null,lastSyncSeq:0,iceQueue:[],p2pTimer:null,p2pAttempt:0,peerReadSeq:0,peerDeliveredSeq:0,lastReadPosted:0,p2pWhy:"waiting",p2pRole:"",cand:{},lastSigAt:0,pollBusy:false,pollTick:0,readyTimer:null};
 function lsGet(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
 function lsSet(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
 function token(){return lsGet("mtCfTokenV147")}
@@ -1833,11 +1833,13 @@ function fromWorkerMsg(m,clientRoom){
  if(m.reactions&&m.reactions.length){o.reactions={};
   m.reactions.forEach(function(r){o.reactions[r.user_id]={emoji:r.emoji}})}
  return o}
-function paintPill(){var label=state.p2p?"P2P Connected":"Server Mode";
+function paintPill(){var label=state.p2p?"P2P Connected":"Server Mode"+(state.p2pWhy?" \u00b7 "+state.p2pWhy:"");
  document.querySelectorAll(".mtRoutePill").forEach(function(p){
-  p.dataset.state=state.p2p?"p2p":"server";
+  p.dataset.state=state.p2p?"p2p":"server";p.title="P2P: "+(state.p2pWhy||"")+" role:"+(state.p2pRole||"-")+" cand:"+JSON.stringify(state.cand);
+  if(!p._dbg){p._dbg=1;p.style.cursor="pointer";p.addEventListener("click",function(){alert("P2P debug\nstate: "+(state.p2p?"connected":"server")+"\nreason: "+state.p2pWhy+"\nrole: "+(state.p2pRole||"-")+"\ncandidates: "+JSON.stringify(state.cand)+"\nice: "+(state.pc?state.pc.iceConnectionState:"-")+"\nconn: "+(state.pc?state.pc.connectionState:"-")+"\nsignal: "+(state.pc?state.pc.signalingState:"-"))})}
   var lab=p.querySelector(".mtRouteLbl");if(lab)lab.textContent=label});return label}
-function setP2P(on){state.p2p=!!on;paintPill();return state.p2p}
+function setP2P(on,why){state.p2p=!!on;if(why)state.p2pWhy=why;if(on)state.p2pWhy="direct";paintPill();return state.p2p}
+function why(w){state.p2pWhy=w;paintPill()}
 function notifyOnce(key){if(!key)return true;
  if(state.notifySeen.has(key))return false;state.notifySeen.add(key);
  if(state.notifySeen.size>600){var it=state.notifySeen.values();
@@ -1916,15 +1918,17 @@ function sendSignal(kind,data){
  return api("/rooms/"+encodeURIComponent(state.cfRoom)+"/signals",
   {method:"POST",body:{kind:kind,call_id:state.callId,payload:data}}).catch(function(){return null})}
 function bindChannel(ch){state.channel=ch;
- ch.onopen=function(){setP2P(true)};ch.onclose=function(){setP2P(false)};
- ch.onerror=function(){setP2P(false)};
+ ch.onopen=function(){setP2P(true)};ch.onclose=function(){setP2P(false,"channel closed")};
+ ch.onerror=function(){setP2P(false,"channel error")};
  ch.onmessage=function(ev){try{var d=JSON.parse(ev.data||"{}");
   if(d&&d.type==="chat")receive(d.id,d.message,"p2p")}catch(e){}}}
-function newPeer(){var pc=new RTCPeerConnection({iceServers:iceServers()});state.pc=pc;
- pc.onicecandidate=function(ev){if(ev.candidate)
-  sendSignal("ice",ev.candidate.toJSON?ev.candidate.toJSON():ev.candidate)};
- pc.onconnectionstatechange=function(){
-  if(["failed","closed","disconnected"].indexOf(pc.connectionState)>=0)setP2P(false)};
+function newPeer(){var pc=new RTCPeerConnection({iceServers:iceServers(),iceCandidatePoolSize:4,bundlePolicy:"max-bundle"});state.pc=pc;state.cand={};
+ pc.onicecandidate=function(ev){if(ev.candidate){var t=(/ typ (\w+)/.exec(ev.candidate.candidate||"")||[])[1]||"?";state.cand[t]=(state.cand[t]||0)+1;paintPill();
+  sendSignal("ice",ev.candidate.toJSON?ev.candidate.toJSON():ev.candidate)}
+  else if(!state.cand.relay&&!state.cand.srflx)why("no relay/srflx (network)");else if(!state.p2p)why("ICE checking")};
+ pc.oniceconnectionstatechange=function(){if(!state.p2p)why("ICE "+pc.iceConnectionState)};
+ pc.onconnectionstatechange=function(){if(!state.p2p)why("conn "+pc.connectionState);
+  if(["failed","closed","disconnected"].indexOf(pc.connectionState)>=0)setP2P(false,"ICE "+pc.connectionState)};
  pc.ondatachannel=function(ev){bindChannel(ev.channel)};return pc}
 function connectP2P(clientRoom,peerKey){
  if(!token()||!clientRoom||typeof RTCPeerConnection==="undefined")return Promise.resolve(false);
@@ -1933,11 +1937,15 @@ function connectP2P(clientRoom,peerKey){
   if(state.room!==clientRoom||state.cfRoom!==info.cfRoom){disconnectP2P();state.room=clientRoom;state.cfRoom=info.cfRoom;state.peerKey=info.peer}
   startPoll();
   var initiator=String(meUsername())<String(info.peer);
-  if(!initiator)return false; /* peer offer-ku wait; offer varalana peer retry pannum */
+  state.p2pRole=initiator?"offerer":"answerer";
+  if(!initiator){why("waiting offer");
+   if(!state.readyTimer){var ping=function(){if(state.p2p||state.room!==clientRoom){clearInterval(state.readyTimer);state.readyTimer=null;return}sendSignal("accept",{p2pReady:true})};
+    ping();state.readyTimer=setInterval(ping,5000)}
+   return false}
   if(state.p2pTimer)return false;
   var attempt=function(){
    if(state.p2p||state.room!==clientRoom){clearInterval(state.p2pTimer);state.p2pTimer=null;return}
-   if(state.pc&&state.pc.connectionState==="connecting"&&Date.now()-(state.p2pAttemptAt||0)<30000)return;
+   if(state.pc&&state.pc.connectionState==="connecting"&&Date.now()-(state.p2pAttemptAt||0)<20000)return;
    state.p2pAttemptAt=Date.now();
    state.p2pAttempt++;
    try{if(state.channel)state.channel.close()}catch(e){}
@@ -1946,16 +1954,19 @@ function connectP2P(clientRoom,peerKey){
    state.callId="p2p-"+[meUsername(),info.peer].sort().join("-")+"-"+Date.now().toString(36)+state.p2pAttempt;
    var pc=newPeer();bindChannel(pc.createDataChannel("moontalk-chat"));
    pc.createOffer().then(function(o){return pc.setLocalDescription(o)})
-    .then(function(){return sendSignal("offer",{type:pc.localDescription.type,sdp:pc.localDescription.sdp})})
+    .then(function(){why("offer sent");return sendSignal("offer",{type:pc.localDescription.type,sdp:pc.localDescription.sdp})})
     .catch(function(){})};
-  prepareIceServers().then(attempt);state.p2pTimer=setInterval(attempt,10000);return true
+  state._attempt=attempt;prepareIceServers().then(attempt);state.p2pTimer=setInterval(attempt,6000);return true
  }).catch(function(){setP2P(false);return false})}
 function flushIce(pc){var q=state.iceQueue.splice(0);var chain=Promise.resolve();
  q.forEach(function(c){chain=chain.then(function(){return pc.addIceCandidate(c).catch(function(){})})});return chain}
 function handleSignal(sig){
  var kind=sig.kind||sig.type,payload=sig.payload||sig.data;
+ if(kind==="accept"&&payload&&payload.p2pReady){state.lastSigAt=Date.now();
+   if(state.p2pRole==="offerer"&&!state.p2p&&state._attempt&&(!state.pc||["failed","closed","disconnected"].indexOf(state.pc.connectionState)>=0||Date.now()-(state.p2pAttemptAt||0)>20000))state._attempt();
+   return Promise.resolve(true)}
  if(!kind||["offer","answer","ice"].indexOf(kind)<0)return Promise.resolve(false);
- if(sig.created_at&&Date.now()-sig.created_at>55000)return Promise.resolve(false); /* stale offer replay venda */
+ if(sig.created_at&&Date.now()-sig.created_at>20000)return Promise.resolve(false); /* stale offer replay venda */
  if(sig.room_id&&!state.cfRoom)state.cfRoom=sig.room_id;
  if(kind==="offer"){
   if(sig.call_id&&sig.call_id===state.callId&&state.pc)return Promise.resolve(false);
@@ -1963,7 +1974,7 @@ function handleSignal(sig){
   try{if(state.channel)state.channel.close()}catch(e){}
   try{if(state.pc)state.pc.close()}catch(e){}
   state.callId=sig.call_id||state.callId;state.iceQueue=state.iceQueue.filter(function(c){return c._call===sig.call_id});
-  return prepareIceServers().then(function(){var pc=newPeer();
+  why("answering");return prepareIceServers().then(function(){var pc=newPeer();
   return pc.setRemoteDescription(payload).then(function(){return flushIce(pc)})
    .then(function(){return pc.createAnswer()})
    .then(function(a){return pc.setLocalDescription(a)})
@@ -1978,6 +1989,7 @@ function handleSignal(sig){
   return pc2.addIceCandidate(payload).then(function(){return true}).catch(function(){return false})}
  return Promise.resolve(false)}
 function disconnectP2P(){if(state.p2pTimer){clearInterval(state.p2pTimer);state.p2pTimer=null}
+ if(state.readyTimer){clearInterval(state.readyTimer);state.readyTimer=null}state._attempt=null;why("waiting")
  try{if(state.channel)state.channel.close()}catch(e){}
  try{if(state.pc)state.pc.close()}catch(e){}
  state.channel=null;state.pc=null;state.iceQueue=[];setP2P(false)}
@@ -2001,7 +2013,9 @@ function syncReadState(info,clientRoom){
    return api("/rooms/"+encodeURIComponent(info.cfRoom)+"/read",{method:"POST",body:{seq:state.lastSeq}}).catch(function(){state.lastReadPosted=0})}
  }).catch(function(){})}
 function pollOnce(){
- if(!token())return Promise.resolve({messages:0,signals:0});
+ if(!token()||state.pollBusy)return Promise.resolve({messages:0,signals:0});
+ state.pollBusy=true;state.pollTick++;
+ var done=function(r){state.pollBusy=false;return r};
  var counts={messages:0,signals:0},jobs=[];
  var clientRoom=state.room||window.currentRoom||"";
  if(clientRoom)jobs.push(ensureRoom(clientRoom,state.peerKey).then(function(info){
@@ -2022,19 +2036,28 @@ function pollOnce(){
      if(!mine&&receive(wm.client_msg_id||wm.id,m,"server"))counts.messages++;
      else if(mine){try{if(typeof allMsgs!=="undefined"){var ex=allMsgs.get(wm.client_msg_id||wm.id);
        if(ex){ex.seq=wm.seq;ex.cfId=wm.id}else allMsgs.set(wm.client_msg_id||wm.id,m)}}catch(e){}}
-    });return syncReadState(info,clientRoom)})}).catch(function(){}));
+    });return (counts.messages||state.pollTick%3===0)?syncReadState(info,clientRoom):null})}).catch(function(){}));
  jobs.push(api("/signals?since="+state.lastSignalId).then(function(j){
+  var sigs=(j.signals||[]).filter(function(sig){return !state.signalSeen[sig.id]});
+  sigs.forEach(function(sig){state.signalSeen[sig.id]=1;
+   if(sig.id>state.lastSignalId)state.lastSignalId=sig.id});
+  try{localStorage.setItem("mtSigCursorV147",String(state.lastSignalId))}catch(e){}
+  /* pazhaya offer replay dhaan pc-a close pannitu irundhudhu:
+     latest offer mattum, adhu call_id ice/answer mattum */
+  var offers=sigs.filter(function(x){return x.kind==="offer"});
+  var keepCall=offers.length?offers[offers.length-1].call_id:null;
+  if(keepCall)sigs=sigs.filter(function(x){
+   return x.kind==="accept"||x.call_id===keepCall||x.id>offers[offers.length-1].id});
+  counts.signals=sigs.length;
   var chain=Promise.resolve();
-  (j.signals||[]).forEach(function(sig){
-   if(sig.id>state.lastSignalId)state.lastSignalId=sig.id;
-   if(state.signalSeen[sig.id])return;state.signalSeen[sig.id]=1;counts.signals++;
-   chain=chain.then(function(){return handleSignal(sig)})});
+  sigs.forEach(function(sig){chain=chain.then(function(){return handleSignal(sig)})});
   return chain}).catch(function(){}));
- return Promise.all(jobs).then(function(){return counts})}
+ return Promise.all(jobs).then(function(){return done(counts)},function(){return done(counts)})}
 function startPoll(){if(state.pollTimer||!token())return false;
+ if(!state.lastSignalId){try{state.lastSignalId=Number(localStorage.getItem("mtSigCursorV147")||0)||0}catch(e){}}
  flushOutbox();pollOnce();
  state.pollTimer=setInterval(function(){
-  if(document.visibilityState==="hidden")return;pollOnce()},3000);return true}
+  if(document.visibilityState==="hidden")return;pollOnce()},1200);return true}
 function stopPoll(){if(state.pollTimer)clearInterval(state.pollTimer);state.pollTimer=null}
 function onRoomOpen(clientRoom,peerKey){paintPill();
  if(!token()||!clientRoom)return false;
