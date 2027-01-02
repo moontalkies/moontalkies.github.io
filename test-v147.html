@@ -2149,7 +2149,27 @@ function mtAskNotifyPerm(){
   b.onclick=function(){Notification.requestPermission().then(function(){b.remove()}).catch(function(){b.remove()})};
   document.body.appendChild(b);
  }catch(e){}}
-function startPrivateSync(){startPoll();mtAskNotifyPerm();
+function preConnectP2P(){
+ /* login panna udane P2P activate: chat open panna vara wait venda.
+    Recent/active peer (last message room) oda pre-connect; chat open
+    panna adhe connection continue aagum. */
+ if(!token()||state.p2p||state.preBusy)return Promise.resolve(false);
+ state.preBusy=true;
+ return api("/rooms").then(function(j){
+  var rooms=(j.rooms||[]).filter(function(r){return r.peer&&r.peer.username});
+  rooms.sort(function(a,b){return ((b.last_message_at||b.updated_at||b.last_seq||0)-(a.last_message_at||a.updated_at||a.last_seq||0))});
+  var peer=rooms.length?rooms[0].peer.username:"";
+  if(!peer){var me=null;try{me=JSON.parse(lsGet("mtCfUserV147")||"null")}catch(e){}
+   if(me&&me.role!=="admin")peer="admin";else{state.preBusy=false;return false}}
+  var clientRoom=clientRoomFor(peer);
+  if(state.room&&state.room!==clientRoom&&window.currentRoom){state.preBusy=false;return false}
+  why("pre-connecting");
+  return connectP2P(clientRoom,peer).then(function(r){state.preBusy=false;return r});
+ }).catch(function(){state.preBusy=false;return false})}
+function startPrivateSync(){startPoll();mtAskNotifyPerm();preConnectP2P();
+ if(!state.preTimer)state.preTimer=setInterval(function(){
+  if(document.visibilityState==="hidden"||!token()||state.p2p)return;
+  if(!window.currentRoom)preConnectP2P()},15000);
  api("/presence",{method:"POST",body:{status:"online"}}).catch(function(){});
  if(!state.syncTimer)state.syncTimer=setInterval(function(){
   if(document.visibilityState==="hidden"||!token())return;
@@ -2176,7 +2196,7 @@ window.MT_SPLIT={routes:ROUTES,configure:configure,routeFor:routeFor,
  shouldRouteChat:shouldRouteChat,serverConfigured:serverConfigured,
  mediaConfigured:mediaConfigured,sendChat:sendChat,sendChatFromPostDoc:sendChatFromPostDoc,
  queueOffline:queueOffline,flushOutbox:flushOutbox,receive:receive,notifyOnce:notifyOnce,
- connectP2P:connectP2P,disconnectP2P:disconnectP2P,handleSignal:handleSignal,
+ connectP2P:connectP2P,disconnectP2P:disconnectP2P,handleSignal:handleSignal,preConnectP2P:preConnectP2P,
  pollOnce:pollOnce,listSync:listSync,startPoll:startPoll,stopPoll:stopPoll,onRoomOpen:onRoomOpen,
  mediaUpload:mediaUpload,mediaUrl:mediaUrl,paintPill:paintPill,setP2P:setP2P,
  state:state,config:function(){return Object.assign({},cfg)}};
