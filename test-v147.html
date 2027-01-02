@@ -1836,7 +1836,7 @@ function fromWorkerMsg(m,clientRoom){
 function paintPill(){var label=state.p2p?"P2P Connected":"Server Mode"+(state.p2pWhy?" \u00b7 "+state.p2pWhy:"");
  document.querySelectorAll(".mtRoutePill").forEach(function(p){
   p.dataset.state=state.p2p?"p2p":"server";p.title="P2P: "+(state.p2pWhy||"")+" role:"+(state.p2pRole||"-")+" cand:"+JSON.stringify(state.cand);
-  if(!p._dbg){p._dbg=1;p.style.cursor="pointer";p.addEventListener("click",function(){alert("P2P debug\nstate: "+(state.p2p?"connected":"server")+"\nreason: "+state.p2pWhy+"\nrole: "+(state.p2pRole||"-")+"\nlocal cand: "+JSON.stringify(state.cand)+"\nremote cand: "+JSON.stringify(state.remoteCand||{})+"\ngather: "+(state.pc?state.pc.iceGatheringState:"-")+"\nice servers: "+iceServers().length+"\nice: "+(state.pc?state.pc.iceConnectionState:"-")+"\nconn: "+(state.pc?state.pc.connectionState:"-")+"\nsignal: "+(state.pc?state.pc.signalingState:"-"))})}
+  if(!p._dbg){p._dbg=1;p.style.cursor="pointer";p.addEventListener("click",function(){alert("P2P debug\nstate: "+(state.p2p?"connected":"server")+"\nreason: "+state.p2pWhy+"\nrole: "+(state.p2pRole||"-")+"\nlocal cand: "+JSON.stringify(state.cand)+"\nremote cand: "+JSON.stringify(state.remoteCand||{})+"\ngather: "+(state.pc?state.pc.iceGatheringState:"-")+"\nice servers: "+iceServers().length+"\nice: "+(state.pc?state.pc.iceConnectionState:"-")+"\nconn: "+(state.pc?state.pc.connectionState:"-")+"\nsignal: "+(state.pc?state.pc.signalingState:"-")+"\ncf turn: "+(state.turnCf||0)+"\npolicy: "+(state.icePolicy||"all")+" mode:"+state.attemptMode+"\nice errors: "+((state.iceErr||[]).join(" | ")||"none"))})}
   var lab=p.querySelector(".mtRouteLbl");if(lab)lab.textContent=label});return label}
 function setP2P(on,why){state.p2p=!!on;if(why)state.p2pWhy=why;if(on)state.p2pWhy="direct";paintPill();return state.p2p}
 function why(w){state.p2pWhy=w;paintPill()}
@@ -1904,7 +1904,19 @@ function prepareIceServers(){
  /* live 1.46 call-oda adhe ICE/TURN config apdiye: prepareIce()+ICE_SERVERS.
     Dead openrelayproject static entry datachannel-la irundhadhu remove. */
  if(typeof prepareIce==="function"&&typeof ICE_SERVERS!=="undefined"){
-  return Promise.resolve(prepareIce()).then(function(){_iceCache=ICE_SERVERS.slice();return _iceCache})
+  return Promise.resolve(prepareIce()).then(function(){_iceCache=ICE_SERVERS.slice();
+  /* extra relay variants: explicit udp + legacy openrelay static (allocation
+     oru url-la fail aana innondru varalaam) */
+  var turnEntry=_iceCache.filter(function(e){return String(e.urls).indexOf("staticauth")>=0})[0];
+  if(turnEntry){["turn:staticauth.openrelay.metered.ca:80?transport=udp","turn:staticauth.openrelay.metered.ca:443?transport=udp"].forEach(function(u){_iceCache.push({urls:u,username:turnEntry.username,credential:turnEntry.credential})})}
+  _iceCache.push({urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"});
+  _iceCache.push({urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"});
+  _iceCache.push({urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"});
+  /* Cloudflare TURN creds Worker vazhiya (configured-na mattum varum) */
+  return api("/turn-credentials").then(function(j){
+    (j.iceServers||[]).forEach(function(e){_iceCache.unshift(e)});
+    state.turnCf=(j.iceServers||[]).length;return _iceCache
+  }).catch(function(){state.turnCf=0;return _iceCache})})
    .catch(function(){_iceCache=ICE_SERVERS.slice();return _iceCache})}
  _iceCache=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:stun2.l.google.com:19302"},{urls:"stun:stun3.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}];
  return Promise.resolve(_iceCache)}
@@ -1918,7 +1930,7 @@ function bindChannel(ch){state.channel=ch;
  ch.onerror=function(){setP2P(false,"channel error")};
  ch.onmessage=function(ev){try{var d=JSON.parse(ev.data||"{}");
   if(d&&d.type==="chat")receive(d.id,d.message,"p2p")}catch(e){}}}
-function newPeer(){var pc=new RTCPeerConnection({iceServers:iceServers(),iceCandidatePoolSize:4,bundlePolicy:"max-bundle",rtcpMuxPolicy:"require"});state.pc=pc;state.cand={};state.remoteCand={};state.pcBornAt=Date.now();if(state.connTimer)clearTimeout(state.connTimer);state.connTimer=setTimeout(function(){ if(state.p2p||state.pc!==pc)return; if(["connected","completed"].indexOf(pc.iceConnectionState)>=0)return; /* conn connecting-laye stuck: 12s timeout, mode maathi fresh attempt */ state.attemptMode++;why("ICE timeout retry "+state.attemptMode); try{if(state.channel)state.channel.close()}catch(e){} try{pc.close()}catch(e){} if(state.pc===pc){state.pc=null;state.channel=null} if(state.p2pRole==="offerer"&&state._attempt)state._attempt(); else sendSignal("accept",{p2pReady:true,retry:state.attemptMode});},20000);
+function newPeer(){var relayOnly=(state.attemptMode%3===1);state.icePolicy=relayOnly?"relay":"all";var pc=new RTCPeerConnection({iceServers:iceServers(),iceTransportPolicy:state.icePolicy,iceCandidatePoolSize:4,bundlePolicy:"max-bundle",rtcpMuxPolicy:"require"});state.pc=pc;state.cand={};state.remoteCand={};state.iceErr=[];pc.onicecandidateerror=function(ev){try{state.iceErr.push((ev.url||"")+" "+(ev.errorCode||"")+" "+(ev.errorText||""));if(state.iceErr.length>6)state.iceErr=state.iceErr.slice(-6)}catch(e){}};state.pcBornAt=Date.now();if(state.connTimer)clearTimeout(state.connTimer);state.connTimer=setTimeout(function(){ if(state.p2p||state.pc!==pc)return; if(["connected","completed"].indexOf(pc.iceConnectionState)>=0)return; /* conn connecting-laye stuck: 12s timeout, mode maathi fresh attempt */ state.attemptMode++;why("ICE timeout retry "+state.attemptMode); try{if(state.channel)state.channel.close()}catch(e){} try{pc.close()}catch(e){} if(state.pc===pc){state.pc=null;state.channel=null} if(state.p2pRole==="offerer"&&state._attempt)state._attempt(); else sendSignal("accept",{p2pReady:true,retry:state.attemptMode});},20000);
  pc.onicecandidate=function(ev){if(ev.candidate){var t=(/ typ (\w+)/.exec(ev.candidate.candidate||"")||[])[1]||"?";state.cand[t]=(state.cand[t]||0)+1;paintPill();
   sendSignal("ice",ev.candidate.toJSON?ev.candidate.toJSON():ev.candidate)}
   else if(!state.cand.relay&&!state.cand.srflx)why("no relay/srflx (network)");else if(!state.p2p)why("ICE checking")};
