@@ -1340,7 +1340,7 @@ header,#wcHead{background:rgba(10,28,42,.72)}
 #wcMsgsWrap{flex:1;min-height:0;position:relative;display:none;flex-direction:column;overflow:hidden;background-color:#0d0618;background-image:url("moontalk-doodle-wallpaper.jpg");background-size:cover;background-position:center;background-repeat:no-repeat}
 #wcMsgs{position:relative;z-index:1}
 #msgs{position:relative;z-index:1;background:transparent!important}
-</style></head><body>
+</style><link rel="preconnect" href="https://moontalk.karthik1703.workers.dev" crossorigin><link rel="preconnect" href="https://sgp.cloud.appwrite.io" crossorigin><link rel="dns-prefetch" href="https://moontalk.karthik1703.workers.dev"></head><body>
 <div id="mtSplash"><div class="mtSpMoon"></div><div class="mtSpLogoWrap"><img class="mtSpLogo" src="moontalkies-logo.png" alt="MoonTalkies" fetchpriority="high"><div class="mtSpShine"></div></div><div class="mtSpBar"><i></i></div><div class="mtSpDots"><span></span><span></span><span></span></div></div>
 <script>
 /* v110 splash: fresh open/close-reopen mattum 1.8 sec, apram password gate.
@@ -1730,7 +1730,7 @@ var ROUTES={version:"1.47",staged:true,liveSwitch:false,
 window.MT_ROUTES=ROUTES;window.ROUTES=ROUTES;
 var cfg={serverEndpoint:ROUTES.server.endpoint,mediaEndpoint:ROUTES.media.endpoint,
  mediaProject:ROUTES.media.project,mediaBucketId:ROUTES.media.bucketId};
-var state={room:"",peerKey:"",cfRoom:"",pollTimer:null,lastSeq:0,notifySeen:new Set(),recvSeen:new Set(),roomCache:{},peerByCfRoom:{},syncTimer:null,peerReadSeq:0,peerDeliveredSeq:0,lastReadPosted:0,pollBusy:false,pollTick:0,listSeq:{},listBusy:false,awProfileAt:0,awNotifySeen:""};
+var state={room:"",peerKey:"",cfRoom:"",pollTimer:null,lastSeq:0,notifySeen:new Set(),recvSeen:new Set(),roomCache:{},peerByCfRoom:{},syncTimer:null,peerReadSeq:0,peerDeliveredSeq:0,lastReadPosted:0,pollBusy:false,pollTick:0,pollInFlight:0,pollQueued:false,lastActivity:Date.now(),awNotifyAt:0,listSeq:{},listBusy:false,awProfileAt:0,awNotifySeen:""};
 function lsGet(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
 function lsSet(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
 function token(){return lsGet("mtCfTokenV147")}
@@ -1744,7 +1744,7 @@ function configure(o){o=o||{};
  if(o.mediaProject!==undefined)cfg.mediaProject=String(o.mediaProject||"");
  return{serverConfigured:serverConfigured(),mediaConfigured:mediaConfigured()}}
 function api(path,opts){opts=opts||{};
- var init={method:opts.method||"GET",headers:{}};
+ var init={method:opts.method||"GET",headers:{}};try{init.priority=opts.priority||"high"}catch(e){} if(opts.keepalive)init.keepalive=true;
  if(token()&&!opts.noAuth)init.headers["Authorization"]="Bearer "+token();
  if(opts.body!==undefined){init.headers["Content-Type"]="application/json";init.body=JSON.stringify(opts.body)}
  return fetch(cfg.serverEndpoint+path,init).then(function(r){
@@ -1857,21 +1857,23 @@ function flushOutbox(){var box=outboxRead();if(!box.length||!token())return Prom
   .then(function(j){if((j.results||[])[0]&&j.results[0].ok){sent++;
    outboxWrite(outboxRead().filter(function(x){return x.id!==item.id}))}}).catch(function(){})})},
   Promise.resolve()).then(function(){return sent})}
-function sendChat(id,obj){var msg=enrich(obj);
+function sendChat(id,obj){var msg=enrich(obj);state.lastActivity=Date.now();
+ awNotifyPeer(msg); /* parallel: server queue mudiyura vara wait venda */
  return queueOffline(id,msg).then(function(r){try{if(r.message&&typeof allMsgs!=="undefined"){var mm=allMsgs.get(String(id));if(mm){mm.seq=r.message.seq;mm.cfId=r.message.id;applyPeerRead()}}}catch(e){}
-  awNotifyPeer(msg);return r})}
+  pollOnce();return r})}
 function sendChatFromPostDoc(obj){
  var id=obj._docId||("mt"+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
  /* optimistic: spinner wait venda, single tick udane; fail-na outbox retry */
- sendChat(id,obj).then(function(){setTimeout(function(){pollOnce()},250)}).catch(function(){});
+ sendChat(id,obj).catch(function(){});
  return Promise.resolve({id:id,route:"optimistic"})}
 function receive(id,m,via){if(!id||!m||ROUTES.chat.kinds.indexOf(m.kind)<0)return false;
  var key=m.room+"|"+id;
  try{if(typeof allMsgs!=="undefined"&&allMsgs.has(id)&&!allMsgs.get(id)._cached)return false}catch(e){}
  if(state.recvSeen.has(key))return false;state.recvSeen.add(key);
  try{if(typeof allMsgs!=="undefined")allMsgs.set(id,m);
+  state.lastActivity=Date.now();
   if(window.currentRoom&&m.room===window.currentRoom&&typeof renderMessage==="function"){renderMessage(id,m);
-    setTimeout(function(){pollOnce()},60)} /* read pointer udane */
+    postReadPointer(m.room,m.seq)} /* read pointer udane, parallel */
   else if(window.entered&&!window.currentRoom&&typeof renderChatList==="function")renderChatList();
   if(typeof notifyIncoming==="function")notifyIncoming(id,m);
   if(m.room&&typeof mtCacheRoom==="function")mtCacheRoom(m.room)}catch(e){}
@@ -1906,7 +1908,7 @@ function awNotifyPeer(msg){
   awSet("notify:"+peer,peer,{from:meUsername(),name:window.myName||"",room:msg.room||"",kind:msg.kind||"text",
    text:String(msg.text||"").slice(0,200),at:Date.now(),id:String(msg._docId||Date.now())})}catch(e){}}
 function awCheckNotify(){
- if(!token())return;
+ if(!token()||Date.now()-state.awNotifyAt<2000)return;state.awNotifyAt=Date.now();
  awGet("notify:"+meUsername()).then(function(n){
   if(!n||!n.at||n.from===meUsername())return;
   var key=n.id+"|"+n.at;if(state.awNotifySeen===key)return;state.awNotifySeen=key;
@@ -1922,22 +1924,31 @@ function applyPeerRead(){try{if(typeof allMsgs==="undefined")return;
   if(m.seq<=state.peerDeliveredSeq&&!m.deliveredAt){m.deliveredAt=Date.now();changed=true}
   if(m.seq<=state.peerReadSeq&&!m.readAt){m.readAt=Date.now();m.readBy=state.peerKey;changed=true}
   if(changed&&typeof refreshTick==="function")refreshTick(id,m)})}catch(e){}}
-function syncReadState(info,clientRoom){
- return api("/rooms/"+encodeURIComponent(info.cfRoom)).then(function(j){
+function postReadPointer(clientRoom,seq){
+ /* Appwrite + Cloudflare rendu-me parallel, fire-and-forget, dedupe */
+ if(!seq||seq<=state.lastReadPosted)return;
+ if(window.currentRoom!==clientRoom||document.visibilityState!=="visible")return;
+ state.lastReadPosted=seq;
+ awSet("read:"+clientRoom+":"+meUsername(),meUsername(),{seq:seq,at:Date.now()});
+ var info=state.roomCache[clientRoom+"|"+state.peerKey]||state.peerByCfRoom[state.cfRoom];
+ if(info&&info.cfRoom)api("/rooms/"+encodeURIComponent(info.cfRoom)+"/read",
+  {method:"POST",body:{seq:seq},keepalive:true}).catch(function(){if(state.lastReadPosted===seq)state.lastReadPosted=0});
+}
+function fetchPeerRead(info,clientRoom){
+ /* messages-oda parallel-a odum, sequential wait venda */
+ var cf=api("/rooms/"+encodeURIComponent(info.cfRoom)).then(function(j){
   var me=null;try{me=JSON.parse(lsGet("mtCfUserV147")||"null")}catch(e){}
   (j.room&&j.room.reads||[]).forEach(function(r){
    if(me&&r.user_id!==me.id){state.peerReadSeq=Math.max(state.peerReadSeq,r.last_read_seq||0);
     state.peerDeliveredSeq=Math.max(state.peerDeliveredSeq,r.last_delivered_seq||0,r.last_read_seq||0)}});
-  applyPeerRead();
-  awGet("read:"+clientRoom+":"+info.peer).then(function(r){
-   if(r&&r.seq>state.peerReadSeq){state.peerReadSeq=r.seq;state.peerDeliveredSeq=Math.max(state.peerDeliveredSeq,r.seq);applyPeerRead()}});
-  /* naan indha chat active-a paakuren-na read pointer Appwrite + Cloudflare */
-  if(window.currentRoom===clientRoom&&document.visibilityState==="visible"&&state.lastSeq>state.lastReadPosted){
-   state.lastReadPosted=state.lastSeq;
-   awSet("read:"+clientRoom+":"+meUsername(),meUsername(),{seq:state.lastSeq,at:Date.now()});
-   return api("/rooms/"+encodeURIComponent(info.cfRoom)+"/read",{method:"POST",body:{seq:state.lastSeq}}).catch(function(){state.lastReadPosted=0})}
- }).catch(function(){})}
-
+  applyPeerRead()}).catch(function(){});
+ var aw=awGet("read:"+clientRoom+":"+info.peer).then(function(r){
+  if(r&&r.seq>state.peerReadSeq){state.peerReadSeq=r.seq;
+   state.peerDeliveredSeq=Math.max(state.peerDeliveredSeq,r.seq);applyPeerRead()}}).catch(function(){});
+ return Promise.all([cf,aw])}
+function syncReadState(info,clientRoom){
+ postReadPointer(clientRoom,state.lastSeq);
+ return fetchPeerRead(info,clientRoom)}
 function clientRoomFor(peerUsername){
  var me=meUsername();
  if(peerUsername==="admin")return "user:"+me;
@@ -1987,43 +1998,53 @@ function listSync(){
    return changed});
  }).catch(function(){state.listBusy=false;return 0})}
 function pollOnce(){
- if(!token()||state.pollBusy)return Promise.resolve({messages:0,signals:0});
- state.pollBusy=true;state.pollTick++;awCheckNotify();if(state.pollTick%60===0)awSyncProfiles();
- var done=function(r){state.pollBusy=false;return r};
+ if(!token())return Promise.resolve({messages:0,signals:0});
+ if(state.pollInFlight>=2){state.pollQueued=true;return Promise.resolve({messages:0,signals:0,queued:true})}
+ state.pollInFlight++;state.pollBusy=true;state.pollTick++;
+ awCheckNotify();if(state.pollTick%120===0)awSyncProfiles();
+ var done=function(r){state.pollInFlight--;state.pollBusy=state.pollInFlight>0;
+  if(state.pollQueued){state.pollQueued=false;setTimeout(pollOnce,0)}return r};
  var counts={messages:0,signals:0},jobs=[];
  var clientRoom=window.currentRoom||"";
- if(!clientRoom||state.pollTick%5===0)jobs.push(listSync());
+ if(!clientRoom||state.pollTick%20===0)jobs.push(listSync());
  if(clientRoom)jobs.push(ensureRoom(clientRoom,state.peerKey).then(function(info){
   state.cfRoom=info.cfRoom;
-  return api("/rooms/"+encodeURIComponent(info.cfRoom)+"/messages?after_seq="+state.lastSeq+"&limit=30")
-   .then(function(j){(j.messages||[]).forEach(function(wm){
+  /* messages + peer read state PARALLEL — blue tick messages mudiyura vara wait venda */
+  var readJob=fetchPeerRead(info,clientRoom);
+  var msgJob=api("/rooms/"+encodeURIComponent(info.cfRoom)+"/messages?after_seq="+state.lastSeq+"&limit=30")
+   .then(function(j){var fresh=0;(j.messages||[]).forEach(function(wm){
      if(wm.seq>state.lastSeq)state.lastSeq=wm.seq;
      var m=fromWorkerMsg(wm,clientRoom);
-     var sender=(state.peerByCfRoom[info.cfRoom]&&wm.sender_id);
-     m.senderKey=wm.client_msg_id&&String(wm.client_msg_id).indexOf("mt")===0?m.senderKey:m.senderKey;
-     /* sender username: peer illa naan — room peer info vechu mudivu */
      var me=null;try{me=JSON.parse(lsGet("mtCfUserV147")||"null")}catch(e){}
      var mine=me&&wm.sender_id===me.id;
      m.senderKey=mine?meUsername():info.peer;
      m.name=mine?(window.myName||""):(info.peerUser?info.peerUser.display_name:info.peer);
      m.fromAdmin=mine?!!window.isAdmin:(info.peer==="admin");
      m.senderUserId=m.senderKey;
-     if(!mine&&receive(wm.client_msg_id||wm.id,m,"server"))counts.messages++;
+     if(!mine&&receive(wm.client_msg_id||wm.id,m,"server")){counts.messages++;fresh++}
      else if(mine){try{if(typeof allMsgs!=="undefined"){var ex=allMsgs.get(wm.client_msg_id||wm.id);
-       if(ex){ex.seq=wm.seq;ex.cfId=wm.id}else allMsgs.set(wm.client_msg_id||wm.id,m)}}catch(e){}}
-    });return syncReadState(info,clientRoom)})}).catch(function(){}));
+       if(ex){ex.seq=wm.seq;ex.cfId=wm.id;applyPeerRead()}else allMsgs.set(wm.client_msg_id||wm.id,m)}}catch(e){}}
+    });
+    if(fresh)postReadPointer(clientRoom,state.lastSeq);
+    return counts});
+  return Promise.all([msgJob,readJob])}).catch(function(){}));
  return Promise.all(jobs).then(function(){return done(counts)},function(){return done(counts)})}
 
+function pollDelay(){
+ if(document.visibilityState==="hidden")return 3000;
+ var active=Date.now()-state.lastActivity<30000;
+ if(window.currentRoom)return active?250:700;
+ return active?400:1500}
 function startPoll(){if(state.pollTimer||!token())return false;
  flushOutbox();listSync();pollOnce();
- state.pollTimer=setInterval(function(){
-  if(document.visibilityState==="hidden")return;pollOnce()},500);
- return true}
-function stopPoll(){if(state.pollTimer)clearInterval(state.pollTimer);state.pollTimer=null;}
+ var loop=function(){state.pollTimer=setTimeout(function(){
+  if(document.visibilityState!=="hidden")pollOnce();loop()},pollDelay())};
+ loop();return true}
+function stopPoll(){if(state.pollTimer)clearTimeout(state.pollTimer);state.pollTimer=null;}
 function onRoomOpen(clientRoom,peerKey){
  if(!token()||!clientRoom)return false;
  if(state.room!==clientRoom){state.lastSeq=0;state.peerReadSeq=0;state.peerDeliveredSeq=0;state.lastReadPosted=0}
- state.room=clientRoom;state.peerKey=peerUsernameFor(clientRoom,peerKey);
+ state.room=clientRoom;state.peerKey=peerUsernameFor(clientRoom,peerKey);state.lastActivity=Date.now();
  startPoll();pollOnce();return true}
 
 function mtAskNotifyPerm(){
@@ -2066,8 +2087,7 @@ window.MT_SPLIT={routes:ROUTES,configure:configure,routeFor:routeFor,
  pollOnce:pollOnce,listSync:listSync,startPoll:startPoll,stopPoll:stopPoll,onRoomOpen:onRoomOpen,
  mediaUpload:mediaUpload,mediaUrl:mediaUrl,awSyncProfiles:awSyncProfiles,
  state:state,config:function(){return Object.assign({},cfg)}};
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",paintPill);
-else paintPill();
+/* no pill: full server */
 })();
 
 </script>
