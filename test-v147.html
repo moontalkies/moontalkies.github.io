@@ -1754,7 +1754,7 @@ function configure(o){o=o||{};
  if(o.mediaProject!==undefined)cfg.mediaProject=String(o.mediaProject||"");
  paintPill();return{serverConfigured:serverConfigured(),mediaConfigured:mediaConfigured()}}
 function api(path,opts){opts=opts||{};
- var init={method:opts.method||"GET",headers:{"X-Moontalk-Version":"1.47"}};
+ var init={method:opts.method||"GET",headers:{}};
  if(token()&&!opts.noAuth)init.headers["Authorization"]="Bearer "+token();
  if(opts.body!==undefined){init.headers["Content-Type"]="application/json";init.body=JSON.stringify(opts.body)}
  return fetch(cfg.serverEndpoint+path,init).then(function(r){
