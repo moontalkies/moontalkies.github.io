@@ -1459,7 +1459,7 @@ header,#wcHead{background:rgba(10,28,42,.72)}
       </div>
       <button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install App</button>
       <button class="alItem alDanger" id="alLogOffBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log off</button>
-      <div class="alFoot" id="alFoot"></div><div class="alVersion" id="alVersion">Version: 1.47</div>
+      <div class="alFoot" id="alFoot"></div><div class="alVersion" id="alVersion">Version: 1.47 · test18</div>
     </aside>
   </div>
   <button id="newChatFab" type="button" title="New chat" aria-label="New chat"><svg class="icn"><use href="#i-chat"/></svg></button>
@@ -1963,7 +1963,7 @@ function injectWorkerMsg(wm,clientRoom,peerUsername,peerUser,readPtr,silent){
  var id=wm.client_msg_id||wm.id;
  if(!mine&&!silent)return receive(id,m,"server-list");
  try{if(typeof allMsgs!=="undefined"){var ex=allMsgs.get(id);
-   if(ex){ex.seq=wm.seq;ex.cfId=wm.id;if(m.readAt&&!ex.readAt){ex.readAt=m.readAt;ex.readBy=m.readBy}}
+   if(ex){ex.room=clientRoom;ex.seq=wm.seq;ex.cfId=wm.id;if(m.readAt&&!ex.readAt){ex.readAt=m.readAt;ex.readBy=m.readBy}}
    else allMsgs.set(id,m)}}catch(e){}
  return true}
 function listSync(){
@@ -1976,6 +1976,7 @@ function listSync(){
    var peer=rm.peer.username,clientRoom=clientRoomFor(peer);
    var info={cfRoom:rm.id,peer:peer,peerUser:rm.peer,clientRoom:clientRoom};
    state.roomCache[clientRoom+"|"+peer]=info;state.peerByCfRoom[rm.id]=info;
+   normalizeRoomMsgs(clientRoom,peer);
    var readPtr=(window.currentRoom===clientRoom)?(rm.last_seq||0):Math.max(0,(rm.last_seq||0)-(rm.unread||0));
    /* read reconcile: chat open panni read aanadhu list-layum clear */
    try{if(typeof allMsgs!=="undefined")allMsgs.forEach(function(m){
@@ -2029,16 +2030,46 @@ function startPoll(){if(state.pollTimer||!token())return false;
   if(document.visibilityState==="hidden")return;pollOnce()},350);
  return true}
 function stopPoll(){if(state.pollTimer)clearInterval(state.pollTimer);state.pollTimer=null;}
+function normalizeRoomMsgs(clientRoom,peer){
+ /* room id mismatch fix: pazhaya room label-la irukra peer msgs-a
+    current clientRoom-ku migrate pannu (user:admin / dm admin / user:display) */
+ try{if(typeof allMsgs==="undefined")return 0;var n=0,me=meUsername();
+  allMsgs.forEach(function(m){if(!m||m.room===clientRoom)return;
+   var r=String(m.room||""),sk=m.senderKey||"";
+   var peerRoom=(r==="user:"+peer)||(r.indexOf("dm:")===0&&r.indexOf(peer)>=0);
+   var mineRoom=(peer==="admin"&&r.indexOf("user:")===0&&sk===me);
+   if(peerRoom||mineRoom){m.room=clientRoom;n++}});
+  return n}catch(e){return 0}}
+function forceRoomFetch(clientRoom,peerKey){
+ /* open-la eppovum server-la irundhu last30 fresh fetch: lastSeq/listSeq
+    stale-naalum messages load aaganum, unread clear aaganum */
+ return ensureRoom(clientRoom,peerKey).then(function(info){
+  state.cfRoom=info.cfRoom;normalizeRoomMsgs(clientRoom,info.peer);
+  return api("/rooms/"+encodeURIComponent(info.cfRoom)+"/messages?after_seq=0&limit=30")
+   .then(function(j){var maxSeq=0;
+    (j.messages||[]).forEach(function(wm){if(wm.seq>maxSeq)maxSeq=wm.seq;
+     injectWorkerMsg(wm,clientRoom,info.peer,info.peerUser,maxSeq,true)});
+    /* inject readPtr maxSeq theriyama first pass; ipa ellaam read mark */
+    try{if(typeof allMsgs!=="undefined")allMsgs.forEach(function(m){
+      if(m&&m.room===clientRoom&&m.senderKey!==meUsername()&&!m.readAt){m.readAt=Date.now();m.readBy=meUsername()}})}catch(e){}
+    state.lastSeq=Math.max(state.lastSeq,maxSeq);
+    state.listSeq[info.cfRoom]=maxSeq;
+    if(window.currentRoom===clientRoom&&typeof renderRoomMessages==="function")renderRoomMessages();
+    return syncReadState(info,clientRoom).then(function(){
+     if(window.currentRoom===clientRoom&&typeof renderRoomMessages==="function")renderRoomMessages();
+     return maxSeq})})}).catch(function(){return 0})}
 function onRoomOpen(clientRoom,peerKey){
  if(!token()||!clientRoom)return false;
  if(state.room!==clientRoom){state.lastSeq=0;state.peerReadSeq=0;state.peerDeliveredSeq=0;state.lastReadPosted=0}
  state.room=clientRoom;state.peerKey=peerUsernameFor(clientRoom,peerKey);
+ normalizeRoomMsgs(clientRoom,state.peerKey);
  try{if(typeof allMsgs!=="undefined")allMsgs.forEach(function(m){
    if(m&&m.room===clientRoom&&m.senderKey!==meUsername()&&!m.readAt){m.readAt=Date.now();m.readBy=meUsername()}
    if(m&&m.room===clientRoom&&m.seq>state.lastSeq)state.lastSeq=m.seq})}catch(e){}
  try{if(typeof renderRoomMessages==="function")renderRoomMessages()}catch(e){}
- startPoll();state.pollBusy=false;pollOnce();
- setTimeout(function(){try{if(window.currentRoom===clientRoom&&typeof renderRoomMessages==="function")renderRoomMessages()}catch(e){}},700);
+ startPoll();forceRoomFetch(clientRoom,peerKey);
+ setTimeout(function(){try{normalizeRoomMsgs(clientRoom,state.peerKey);if(window.currentRoom===clientRoom&&typeof renderRoomMessages==="function")renderRoomMessages()}catch(e){}},700);
+ setTimeout(function(){forceRoomFetch(clientRoom,peerKey)},1800);
  return true}
 
 function mtAskNotifyPerm(){
@@ -8095,7 +8126,7 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
      pudhu SW activate aanadhum ore reload (call nadandhutu irundha illa),
      app thirumba visible aanalum update check. Admin + user same. */
   var _mtHadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js?v=147",{updateViaCache:"none"}).then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=14718",{updateViaCache:"none"}).then(function(reg){
     if(reg.update)reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState==="visible"&&reg.update)reg.update().catch(function(){});
