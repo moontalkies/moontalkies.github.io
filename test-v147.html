@@ -1434,7 +1434,7 @@ header,#wcHead{background:rgba(10,28,42,.72)}
   <header>
     <button id="backBtn" type="button" title="Back to chats"><svg class="icn"><use href="#i-back"/></svg></button>
     <div id="myDp" title="DP">?</div>
-    <div class="t"><b id="chatTitle">Moontalk</b><span id="peerUserLine" style="display:none"></span><span id="members">Password protected</span></div><span class="mtRoutePill" data-state="server" role="status" aria-label="Chat route"><span class="mtRouteDot"></span><span class="mtRouteLbl">Server Mode</span></span>
+    <div class="t"><b id="chatTitle">Moontalk</b><span id="peerUserLine" style="display:none"></span><span id="members">Password protected</span></div>
     <button class="ic" id="magicBtn" type="button" title="Send emotion" style="display:none"><svg class="icn"><use href="#i-sparkle"/></svg></button><div id="magicMenu"><div class="mmHead">Send emotion</div><button type="button" data-emo="hug"><span class="mmEm">🤗</span>Hug<span class="mmSub">warm tone</span></button><button type="button" data-emo="poke"><span class="mmEm">👉</span>Poke<span class="mmSub">pop tone</span></button><button type="button" data-emo="kiss"><span class="mmEm">😘</span>Kiss<span class="mmSub">soft tone</span></button><button type="button" data-emo="wave"><span class="mmEm">👋</span>Wave<span class="mmSub">ding tone</span></button><button type="button" data-emo="highfive"><span class="mmEm">🙌</span>High-five<span class="mmSub">clap tone</span></button></div><button class="ic" id="callBtn" type="button" title="Call" style="display:none"><svg class="icn"><use href="#i-callboth"/></svg></button><div id="callMenu"><button type="button" id="voiceCallOpt"><svg class="icn"><use href="#i-phone"/></svg>Voice call</button><button type="button" id="videoCallOpt"><svg class="icn"><use href="#i-video"/></svg>Video call</button></div>
     <button class="ic" id="menuBtn" type="button" title="More options"><svg class="icn"><use href="#i-dots"/></svg></button>
     <div id="adminMenu"><button id="wallpaperMenuBtn" type="button"><svg class="icn"><use href="#i-image"/></svg>Wallpaper</button><button id="createUserMenuBtn" type="button"><svg class="icn"><use href="#i-userplus"/></svg>Create user</button><button id="clearChatBtn" type="button"><svg class="icn"><use href="#i-trash"/></svg>Clear chat</button><button id="changePassMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-key"/></svg>Change password</button><button id="privacyMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-shield"/></svg><span id="privacyMenuLbl">Privacy</span></button><button id="notifyMenuBtn" type="button"><svg class="icn"><use href="#i-bell"/></svg>Notification Settings</button><button id="installMenuBtn" type="button" style="display:none"><svg class="icn"><use href="#i-install"/></svg>Install app</button><button id="logOffBtn" type="button"><svg class="icn"><use href="#i-power"/></svg>Log off</button></div>
@@ -1442,7 +1442,7 @@ header,#wcHead{background:rgba(10,28,42,.72)}
   <div id="chatList">
     <div class="alTop"><div class="alBrandWrap"><img class="alBrandLogo" src="moontalkies-logo.png" alt="MoonTalkies"><span class="alBrand">MoonTalk</span><span id="alOnlineDot" class="alOnlineDot" role="img" aria-label="Online"></span></div><div class="alTopBtns"><button id="alSearchBtn" type="button" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button id="alMenuBtn" type="button" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
     <div id="alSearch" style="display:none"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="alSearchInput" placeholder="Search chats" autocomplete="off" maxlength="40"></div>
-    <div class="mtRouteRow"><span class="mtRoutePill" data-state="server" role="status" aria-label="Chat route"><span class="mtRouteDot"></span><span class="mtRouteLbl">Server Mode</span></span></div><div id="chatListHead">Private Chat</div><div id="chatRows"></div>
+    <div id="chatListHead">Private Chat</div><div id="chatRows"></div>
     <div id="alScrim"></div>
     <aside id="alDrawer">
       <div class="alDHead"><div id="alDrawerDp">A</div><b id="alDrawerName">Moontalk</b><span id="alDrawerSub"></span></div>
@@ -1459,7 +1459,7 @@ header,#wcHead{background:rgba(10,28,42,.72)}
       </div>
       <button class="alItem" id="alInstallBtn" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3.5v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Install App</button>
       <button class="alItem alDanger" id="alLogOffBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Log off</button>
-      <div class="alFoot" id="alFoot"></div><div class="mtRoutePillWrap"><span class="mtRoutePill" data-state="server" role="status" aria-label="Chat route"><span class="mtRouteDot"></span><span class="mtRouteLbl">Server Mode</span></span></div><div class="alVersion" id="alVersion">Version: 1.47</div>
+      <div class="alFoot" id="alFoot"></div><div class="alVersion" id="alVersion">Version: 1.47</div>
     </aside>
   </div>
   <button id="newChatFab" type="button" title="New chat" aria-label="New chat"><svg class="icn"><use href="#i-chat"/></svg></button>
@@ -1701,22 +1701,13 @@ header,#wcHead{background:rgba(10,28,42,.72)}
      Single config layer: ella route decision-um inga dhaan.
      Website visitor/livechat = Firebase permanent.
      Moontalk server = Cloudflare D1 Worker (endpoint placeholder).
-     Media = Appwrite Storage. Chat online = WebRTC datachannel
-     (signalling server vazhi), offline = server queue.
+     Chats = Cloudflare server. Profile/badge/read/notification =
+     Appwrite. Media = Appwrite Storage. Full server.
      Endpoint/bucket placeholder irukum varai private chat pazhaya
      v146 path-laye pogum (message loss venda); configure pannina
      mattum split route active aagum. Live switch idhu illa. -->
-<style id="mtSplitStyle">
-.mtRoutePill{display:inline-flex;align-items:center;gap:6px;flex:none;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.2px;line-height:1;border:1px solid rgba(125,211,252,.55);background:rgba(8,47,73,.72);color:#bae6fd;white-space:nowrap}
-.mtRoutePill .mtRouteDot{width:8px;height:8px;border-radius:50%;background:#38bdf8;flex:none}
-.mtRoutePill[data-state="p2p"]{border-color:rgba(74,222,128,.65);background:rgba(5,46,22,.78);color:#bbf7d0}
-.mtRoutePill[data-state="p2p"] .mtRouteDot{background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.9)}
-.mtRoutePillWrap{padding:8px 20px 0}
-.mtRouteRow{display:flex;justify-content:flex-end;padding:0 18px 6px}
-header .mtRoutePill{font-size:10.5px;padding:4px 8px}
-</style>
 <script id="mtSplitConfig">
-/* Moontalk v1.47 TEST adapter — Cloudflare Worker + Appwrite media + P2P.
+/* Moontalk v1.47 TEST adapter — Cloudflare chats + Appwrite profile/badge/read/notification/media, full server.
    Website visitor/Live Chat Firebase-laye (indha file touch pannaadhu).
    UI/menus/badges 1.46 apdiye; backend route mattum maarum. NOT LIVE. */
 (function(){
@@ -1726,21 +1717,20 @@ var ROUTES={version:"1.47",staged:true,liveSwitch:false,
   docTypes:["site-visitor","website-chat","website-msg"]},
  server:{provider:"cloudflare-d1-worker",
   endpoint:"https://moontalk.karthik1703.workers.dev",placeholder:false,
-  owns:["auth","private-chat","webrtc-signalling","offline-queue","presence","badges"],
+  owns:["auth","private-chat","offline-queue"],
   paths:{login:"/auth/login",register:"/auth/register",me:"/me",rooms:"/rooms",
    queue:"/sync/push",signals:"/signals",health:"/health"},auth:"worker-bearer-token"},
  media:{provider:"appwrite-storage",endpoint:"https://sgp.cloud.appwrite.io/v1",
   project:"6b373239002a3ddf0ba5",bucketId:"moontalk-media",placeholder:false,
   kinds:["image","video","gif","audio","file"]},
- chat:{online:"webrtc-datachannel",signalling:"cloudflare",offline:"cloudflare-queue",
+ chat:{provider:"cloudflare",offline:"cloudflare-queue",
   kinds:["text","gif-url","image","video","gif","audio","file","emotion","sticker"]},
- notifications:{singleChain:true,website:"firebase-listener-only"}};
+ profile:{provider:"appwrite",owns:["profile","badge","read","notification"]},
+ notifications:{provider:"appwrite",website:"firebase-listener-only"}};
 window.MT_ROUTES=ROUTES;window.ROUTES=ROUTES;
 var cfg={serverEndpoint:ROUTES.server.endpoint,mediaEndpoint:ROUTES.media.endpoint,
  mediaProject:ROUTES.media.project,mediaBucketId:ROUTES.media.bucketId};
-var state={p2p:false,room:"",peerKey:"",cfRoom:"",pc:null,channel:null,pollTimer:null,
- lastSeq:0,lastSignalId:0,signalSeen:{},notifySeen:new Set(),recvSeen:new Set(),
- roomCache:{},peerByCfRoom:{},callId:"",syncTimer:null,lastSyncSeq:0,iceQueue:[],p2pTimer:null,p2pAttempt:0,peerReadSeq:0,peerDeliveredSeq:0,lastReadPosted:0,p2pWhy:"waiting",p2pRole:"",cand:{},lastSigAt:0,pollBusy:false,pollTick:0,readyTimer:null,listSeq:{},listBusy:false,pcBornAt:0,connTimer:null,attemptMode:0};
+var state={room:"",peerKey:"",cfRoom:"",pollTimer:null,lastSeq:0,notifySeen:new Set(),recvSeen:new Set(),roomCache:{},peerByCfRoom:{},syncTimer:null,peerReadSeq:0,peerDeliveredSeq:0,lastReadPosted:0,pollBusy:false,pollTick:0,listSeq:{},listBusy:false,awProfileAt:0,awNotifySeen:""};
 function lsGet(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
 function lsSet(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
 function token(){return lsGet("mtCfTokenV147")}
@@ -1752,7 +1742,7 @@ function configure(o){o=o||{};
  if(o.mediaBucketId!==undefined)cfg.mediaBucketId=String(o.mediaBucketId||"");
  if(o.mediaEndpoint!==undefined)cfg.mediaEndpoint=String(o.mediaEndpoint||"").replace(/\/+$/,"");
  if(o.mediaProject!==undefined)cfg.mediaProject=String(o.mediaProject||"");
- paintPill();return{serverConfigured:serverConfigured(),mediaConfigured:mediaConfigured()}}
+ return{serverConfigured:serverConfigured(),mediaConfigured:mediaConfigured()}}
 function api(path,opts){opts=opts||{};
  var init={method:opts.method||"GET",headers:{}};
  if(token()&&!opts.noAuth)init.headers["Authorization"]="Bearer "+token();
@@ -1833,13 +1823,6 @@ function fromWorkerMsg(m,clientRoom){
  if(m.reactions&&m.reactions.length){o.reactions={};
   m.reactions.forEach(function(r){o.reactions[r.user_id]={emoji:r.emoji}})}
  return o}
-function paintPill(){var label=state.p2p?"P2P Connected":"Server Mode"+(state.p2pWhy?" \u00b7 "+state.p2pWhy:"");
- document.querySelectorAll(".mtRoutePill").forEach(function(p){
-  p.dataset.state=state.p2p?"p2p":"server";p.title="P2P: "+(state.p2pWhy||"")+" role:"+(state.p2pRole||"-")+" cand:"+JSON.stringify(state.cand);
-  if(!p._dbg){p._dbg=1;p.style.cursor="pointer";p.addEventListener("click",function(){alert("P2P debug\nstate: "+(state.p2p?"connected":"server")+"\nreason: "+state.p2pWhy+"\nrole: "+(state.p2pRole||"-")+"\nlocal cand: "+JSON.stringify(state.cand)+"\nremote cand: "+JSON.stringify(state.remoteCand||{})+"\ngather: "+(state.pc?state.pc.iceGatheringState:"-")+"\nice servers: "+iceServers().length+"\nice: "+(state.pc?state.pc.iceConnectionState:"-")+"\nconn: "+(state.pc?state.pc.connectionState:"-")+"\nsignal: "+(state.pc?state.pc.signalingState:"-")+"\ncf turn: "+(state.turnCf||0)+"\npolicy: "+(state.icePolicy||"all")+" mode:"+state.attemptMode+"\nice errors: "+((state.iceErr||[]).join(" | ")||"none"))})}
-  var lab=p.querySelector(".mtRouteLbl");if(lab)lab.textContent=label});return label}
-function setP2P(on,why){state.p2p=!!on;if(why)state.p2pWhy=why;if(on)state.p2pWhy="direct";paintPill();return state.p2p}
-function why(w){state.p2pWhy=w;paintPill()}
 function notifyOnce(key){if(!key)return true;
  if(state.notifySeen.has(key))return false;state.notifySeen.add(key);
  if(state.notifySeen.size>600){var it=state.notifySeen.values();
@@ -1847,7 +1830,7 @@ function notifyOnce(key){if(!key)return true;
 function routeFor(obj){if(!obj)return"server";
  if(obj.type==="site-visitor"||obj.type==="website-chat"||obj.type==="website-msg")return"firebase-website";
  if(ROUTES.media.kinds.indexOf(obj.kind)>=0)return"appwrite-storage+chat";
- if(ROUTES.chat.kinds.indexOf(obj.kind)>=0)return state.p2p?"p2p":"server-queue";
+ if(ROUTES.chat.kinds.indexOf(obj.kind)>=0)return "cloudflare-chat";
  return"legacy-firebase"}
 function shouldRouteChat(obj){return !!token()&&!!obj&&ROUTES.chat.kinds.indexOf(obj.kind)>=0&&obj.type!=="website-msg"}
 function enrich(obj){var o={};for(var k in obj)o[k]=obj[k];delete o._docId;
@@ -1875,13 +1858,8 @@ function flushOutbox(){var box=outboxRead();if(!box.length||!token())return Prom
    outboxWrite(outboxRead().filter(function(x){return x.id!==item.id}))}}).catch(function(){})})},
   Promise.resolve()).then(function(){return sent})}
 function sendChat(id,obj){var msg=enrich(obj);
- /* P2P direct + Cloudflare copy: offline/history/read-tick-kaga server copy-um
-    pogum (last-30). P2P fail aanalum message loss illa. */
- var viaP2P=false;
- if(state.p2p&&state.channel&&state.channel.readyState==="open"){
-  try{state.channel.send(JSON.stringify({type:"chat",id:String(id),message:msg}));viaP2P=true}
-  catch(e){setP2P(false)}}
- return queueOffline(id,msg).then(function(r){r.route=viaP2P?"p2p+server":r.route;try{if(r.message&&typeof allMsgs!=="undefined"){var mm=allMsgs.get(String(id));if(mm){mm.seq=r.message.seq;mm.cfId=r.message.id;applyPeerRead()}}}catch(e){}return r})}
+ return queueOffline(id,msg).then(function(r){try{if(r.message&&typeof allMsgs!=="undefined"){var mm=allMsgs.get(String(id));if(mm){mm.seq=r.message.seq;mm.cfId=r.message.id;applyPeerRead()}}}catch(e){}
+  awNotifyPeer(msg);return r})}
 function sendChatFromPostDoc(obj){
  var id=obj._docId||("mt"+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
  /* optimistic: spinner wait venda, single tick udane; fail-na outbox retry */
@@ -1898,128 +1876,45 @@ function receive(id,m,via){if(!id||!m||ROUTES.chat.kinds.indexOf(m.kind)<0)retur
   if(typeof notifyIncoming==="function")notifyIncoming(id,m);
   if(m.room&&typeof mtCacheRoom==="function")mtCacheRoom(m.room)}catch(e){}
  return true}
-var _iceCache=null;
-function iceServers(){return _iceCache||[{urls:"stun:stun.l.google.com:19302"}]}
-function prepareIceServers(){
- /* live 1.46 call-oda adhe ICE/TURN config apdiye: prepareIce()+ICE_SERVERS.
-    Dead openrelayproject static entry datachannel-la irundhadhu remove. */
- if(typeof prepareIce==="function"&&typeof ICE_SERVERS!=="undefined"){
-  return Promise.resolve(prepareIce()).then(function(){_iceCache=ICE_SERVERS.slice();
-  /* extra relay variants: explicit udp + legacy openrelay static (allocation
-     oru url-la fail aana innondru varalaam) */
-  var turnEntry=_iceCache.filter(function(e){return String(e.urls).indexOf("staticauth")>=0})[0];
-  if(turnEntry){["turn:staticauth.openrelay.metered.ca:80?transport=udp","turn:staticauth.openrelay.metered.ca:443?transport=udp"].forEach(function(u){_iceCache.push({urls:u,username:turnEntry.username,credential:turnEntry.credential})})}
-  _iceCache.push({urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"});
-  _iceCache.push({urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"});
-  _iceCache.push({urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"});
-  /* Cloudflare TURN creds Worker vazhiya (configured-na mattum varum) */
-  return api("/turn-credentials").then(function(j){
-    (j.iceServers||[]).forEach(function(e){_iceCache.unshift(e)});
-    state.turnCf=(j.iceServers||[]).length;return _iceCache
-  }).catch(function(){state.turnCf=0;return _iceCache})})
-   .catch(function(){_iceCache=ICE_SERVERS.slice();return _iceCache})}
- _iceCache=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:stun2.l.google.com:19302"},{urls:"stun:stun3.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}];
- return Promise.resolve(_iceCache)}
-function sendSignal(kind,data){
- if(!state.cfRoom)return Promise.resolve(null);
- if(!state.callId)state.callId="p2p-"+meUsername()+"-"+Date.now().toString(36);
- return api("/rooms/"+encodeURIComponent(state.cfRoom)+"/signals",
-  {method:"POST",body:{kind:kind,call_id:state.callId,payload:data}}).catch(function(){return null})}
-function bindChannel(ch){state.channel=ch;
- ch.onopen=function(){setP2P(true)};ch.onclose=function(){setP2P(false,"channel closed")};
- ch.onerror=function(){setP2P(false,"channel error")};
- ch.onmessage=function(ev){try{var d=JSON.parse(ev.data||"{}");
-  if(d&&d.type==="chat")receive(d.id,d.message,"p2p")}catch(e){}}}
-function newPeer(){var relayOnly=(state.attemptMode%3===1);state.icePolicy=relayOnly?"relay":"all";var pc=new RTCPeerConnection({iceServers:iceServers(),iceTransportPolicy:state.icePolicy,iceCandidatePoolSize:4,bundlePolicy:"max-bundle",rtcpMuxPolicy:"require"});state.pc=pc;state.cand={};state.remoteCand={};state.iceErr=[];pc.onicecandidateerror=function(ev){try{state.iceErr.push((ev.url||"")+" "+(ev.errorCode||"")+" "+(ev.errorText||""));if(state.iceErr.length>6)state.iceErr=state.iceErr.slice(-6)}catch(e){}};state.pcBornAt=Date.now();if(state.connTimer)clearTimeout(state.connTimer);state.connTimer=setTimeout(function(){ if(state.p2p||state.pc!==pc)return; if(["connected","completed"].indexOf(pc.iceConnectionState)>=0)return; /* conn connecting-laye stuck: 12s timeout, mode maathi fresh attempt */ state.attemptMode++;why("ICE timeout retry "+state.attemptMode); try{if(state.channel)state.channel.close()}catch(e){} try{pc.close()}catch(e){} if(state.pc===pc){state.pc=null;state.channel=null} if(state.p2pRole==="offerer"&&state._attempt)state._attempt(); else sendSignal("accept",{p2pReady:true,retry:state.attemptMode});},20000);
- pc.onicecandidate=function(ev){if(ev.candidate){var t=(/ typ (\w+)/.exec(ev.candidate.candidate||"")||[])[1]||"?";state.cand[t]=(state.cand[t]||0)+1;paintPill();
-  sendSignal("ice",ev.candidate.toJSON?ev.candidate.toJSON():ev.candidate)}
-  else if(!state.cand.relay&&!state.cand.srflx)why("no relay/srflx (network)");else if(!state.p2p)why("ICE checking")};
- pc.oniceconnectionstatechange=function(){if(!state.p2p)why("ICE "+pc.iceConnectionState)};
- pc.onconnectionstatechange=function(){if(!state.p2p)why("conn "+pc.connectionState);
-  if(["failed","closed"].indexOf(pc.connectionState)>=0){setP2P(false,"ICE "+pc.connectionState); if(state.p2pRole==="offerer"&&state._attempt)setTimeout(function(){if(!state.p2p)state._attempt()},800); else sendSignal("accept",{p2pReady:true})}};
- pc.ondatachannel=function(ev){bindChannel(ev.channel)};return pc}
 
-function waitIceGather(pc){
- return new Promise(function(res){
-  if(pc.iceGatheringState==="complete")return res();
-  var done=false,finish=function(){if(!done){done=true;res()}};
-  var iv=setInterval(function(){
-   if(pc.iceGatheringState==="complete"){clearInterval(iv);finish()}
-  },120);
-  setTimeout(function(){clearInterval(iv);finish()},9000);
- })}
-function connectP2P(clientRoom,peerKey){
- if(!token()||!clientRoom||typeof RTCPeerConnection==="undefined")return Promise.resolve(false);
- return ensureRoom(clientRoom,peerKey).then(function(info){
-  if(state.room===clientRoom&&state.p2p)return true;
-  if(state.room!==clientRoom||state.cfRoom!==info.cfRoom){disconnectP2P();state.room=clientRoom;state.cfRoom=info.cfRoom;state.peerKey=info.peer}
-  startPoll();
-  var initiator=String(meUsername())<String(info.peer);
-  state.p2pRole=initiator?"offerer":"answerer";
-  if(!initiator){why("waiting offer");
-   if(!state.readyTimer){var ping=function(){if(state.p2p||state.room!==clientRoom){clearInterval(state.readyTimer);state.readyTimer=null;return}sendSignal("accept",{p2pReady:true})};
-    ping();state.readyTimer=setInterval(ping,2000)}
-   return false}
-  if(state.p2pTimer)return false;
-  var attempt=function(){
-   if(state.p2p||state.room!==clientRoom){clearInterval(state.p2pTimer);state.p2pTimer=null;return}
-   if(state.pc&&["failed","closed"].indexOf(state.pc.connectionState)<0&&Date.now()-(state.p2pAttemptAt||0)<20000)return;if(state.pc&&state.p2pAttempt>0)state.attemptMode++;
-   state.p2pAttemptAt=Date.now();
-   state.p2pAttempt++;
-   try{if(state.channel)state.channel.close()}catch(e){}
-   try{if(state.pc)state.pc.close()}catch(e){}
-   state.iceQueue=[];
-   state.callId="p2p-"+[meUsername(),info.peer].sort().join("-")+"-"+Date.now().toString(36)+state.p2pAttempt;
-   var pc=newPeer();bindChannel(pc.createDataChannel("moontalk-chat"));
-   pc.createOffer().then(function(o){return pc.setLocalDescription(o)})
-    .then(function(){return waitIceGather(pc)})
-    .then(function(){why("offer sent");return sendSignal("offer",{type:pc.localDescription.type,sdp:pc.localDescription.sdp,mode:state.attemptMode})})
-    .catch(function(){})};
-  state._attempt=attempt;prepareIceServers().then(attempt);state.p2pTimer=setInterval(attempt,4000);return true
- }).catch(function(){setP2P(false);return false})}
-function countRemoteCand(c){try{var str=typeof c==="string"?c:(c&&c.candidate)||"";var t=(/ typ (\w+)/.exec(str)||[])[1];if(t){state.remoteCand=state.remoteCand||{};state.remoteCand[t]=(state.remoteCand[t]||0)+1;paintPill()}}catch(e){}}
-function countSdpCand(sdp){try{state.remoteCand={};String(sdp||"").split("\n").forEach(function(l){if(l.indexOf("a=candidate:")===0)countRemoteCand(l.slice(2))})}catch(e){}}
-function flushIce(pc){var q=state.iceQueue.filter(function(c){return !c._call||!state.callId||c._call===state.callId});state.iceQueue=[];var chain=Promise.resolve();
- q.forEach(function(c){var cc=Object.assign({},c);delete cc._call;chain=chain.then(function(){return pc.addIceCandidate(cc).then(function(){countRemoteCand(cc)}).catch(function(){})})});return chain}
-function handleSignal(sig){
- var kind=sig.kind||sig.type,payload=sig.payload||sig.data;
- if(kind==="accept"&&payload&&payload.p2pReady){state.lastSigAt=Date.now();
-   if(state.p2pRole==="offerer"&&!state.p2p&&state._attempt&&(!state.pc||["failed","closed","disconnected"].indexOf(state.pc.connectionState)>=0||Date.now()-(state.p2pAttemptAt||0)>20000))state._attempt();
-   return Promise.resolve(true)}
- if(!kind||["offer","answer","ice"].indexOf(kind)<0)return Promise.resolve(false);
- if(sig.created_at&&Date.now()-sig.created_at>55000)return Promise.resolve(false); /* stale offer replay venda */
- if(sig.room_id&&!state.cfRoom)state.cfRoom=sig.room_id;
- if(kind==="offer"){
-  if(sig.call_id&&sig.call_id===state.callId&&state.pc)return Promise.resolve(false);
-  /* pudhu attempt: pazhaya pc close panni fresh-a answer */
-  try{if(state.channel)state.channel.close()}catch(e){}
-  try{if(state.pc)state.pc.close()}catch(e){}
-  state.callId=sig.call_id||state.callId;state.iceQueue=state.iceQueue.filter(function(c){return c._call===sig.call_id});
-  state.attemptMode=(payload&&payload.mode)||0;why("answering");return prepareIceServers().then(function(){var pc=newPeer();
-  countSdpCand(payload&&payload.sdp);return pc.setRemoteDescription(payload).then(function(){return flushIce(pc)})
-   .then(function(){return pc.createAnswer()})
-   .then(function(a){return pc.setLocalDescription(a)})
-   .then(function(){return waitIceGather(pc)})
-   .then(function(){return sendSignal("answer",{type:pc.localDescription.type,sdp:pc.localDescription.sdp})})
-   .then(function(){return true})}).catch(function(){return false})}
- if(kind==="ice"&&payload&&(!state.pc||(sig.call_id&&state.callId&&sig.call_id!==state.callId))){
-  /* trickle ICE offer/answer-ku munnaadiye varalaam: drop pannaama queue */
-  var qc=Object.assign({},payload);qc._call=sig.call_id;state.iceQueue.push(qc);
-  if(state.iceQueue.length>60)state.iceQueue=state.iceQueue.slice(-60);
-  return Promise.resolve(true)}
- if(sig.call_id&&state.callId&&sig.call_id!==state.callId)return Promise.resolve(false);
- var pc2=state.pc;if(!pc2)return Promise.resolve(false);
- if(kind==="answer"){if(pc2.signalingState!=="have-local-offer")return Promise.resolve(false);
-  countSdpCand(payload&&payload.sdp);return pc2.setRemoteDescription(payload).then(function(){return flushIce(pc2)})
-   .then(function(){return true}).catch(function(){return false})}
- if(payload){if(!pc2.remoteDescription){payload._call=sig.call_id;state.iceQueue.push(payload);return Promise.resolve(true)}
-  return pc2.addIceCandidate(payload).then(function(){countRemoteCand(payload);return true}).catch(function(){return false})}
- return Promise.resolve(false)}
-function disconnectP2P(){if(state.connTimer){clearTimeout(state.connTimer);state.connTimer=null}if(state.p2pTimer){clearInterval(state.p2pTimer);state.p2pTimer=null}
- if(state.readyTimer){clearInterval(state.readyTimer);state.readyTimer=null}state._attempt=null;why("waiting")
- try{if(state.channel)state.channel.close()}catch(e){}
- try{if(state.pc)state.pc.close()}catch(e){}
- state.channel=null;state.pc=null;state.iceQueue=[];setP2P(false)}
+/* Appwrite: profile/badge/read/notification pointers (settings table).
+   Chats Cloudflare, website Firebase, media Appwrite Storage. */
+function awRowId(k){return String(k).replace(/[^A-Za-z0-9._-]/g,"-").replace(/^[^A-Za-z0-9]+/,"").slice(0,36)}
+function awSet(key,owner,value){
+ var rid=awRowId(key),base=cfg.mediaEndpoint+"/tablesdb/moontalk/tables/settings/rows";
+ var hdr={"X-Appwrite-Project":cfg.mediaProject,"Content-Type":"application/json"};
+ var data={setting_key:key,owner_key:String(owner||"").slice(0,128),value_json:JSON.stringify(value).slice(0,8000),updated_at:Date.now()};
+ return fetch(base,{method:"POST",headers:hdr,body:JSON.stringify({rowId:rid,data:data})})
+  .then(function(r){if(r.status===409)return fetch(base+"/"+encodeURIComponent(rid),{method:"PATCH",headers:hdr,body:JSON.stringify({data:data})});return r})
+  .then(function(r){return !!(r&&r.ok)}).catch(function(){return false})}
+function awGet(key){
+ var rid=awRowId(key);
+ return fetch(cfg.mediaEndpoint+"/tablesdb/moontalk/tables/settings/rows/"+encodeURIComponent(rid),
+  {headers:{"X-Appwrite-Project":cfg.mediaProject}})
+  .then(function(r){return r.ok?r.json():null})
+  .then(function(j){try{return j?JSON.parse(j.value_json||"null"):null}catch(e){return null}})
+  .catch(function(){return null})}
+function awSyncProfiles(){
+ if(!token()||Date.now()-state.awProfileAt<60000)return Promise.resolve(false);
+ state.awProfileAt=Date.now();
+ return directory().then(function(users){
+  (users||[]).forEach(function(u){
+   awSet("profile:"+u.userId,u.userId,{username:u.userId,displayName:u.userName,bio:u.bio||"",badge:u.rewardBadge||"",isAdmin:!!u.isAdmin,dp:u.dp&&String(u.dp).length<6000?u.dp:"",at:Date.now()})});
+  return true}).catch(function(){return false})}
+function awNotifyPeer(msg){
+ try{var peer=msg.dmPeerKey||state.peerKey;if(!peer||peer===meUsername())return;
+  awSet("notify:"+peer,peer,{from:meUsername(),name:window.myName||"",room:msg.room||"",kind:msg.kind||"text",
+   text:String(msg.text||"").slice(0,200),at:Date.now(),id:String(msg._docId||Date.now())})}catch(e){}}
+function awCheckNotify(){
+ if(!token())return;
+ awGet("notify:"+meUsername()).then(function(n){
+  if(!n||!n.at||n.from===meUsername())return;
+  var key=n.id+"|"+n.at;if(state.awNotifySeen===key)return;state.awNotifySeen=key;
+  if(Date.now()-n.at>180000)return;
+  if(window.currentRoom&&n.room===window.currentRoom)return;
+  if(typeof notifyIncoming==="function")notifyIncoming("aw-"+key,
+   {room:n.room,kind:n.kind||"text",text:n.text||"New message",name:n.name||n.from,
+    senderKey:n.from,ts:n.at})})}
 function applyPeerRead(){try{if(typeof allMsgs==="undefined")return;
  allMsgs.forEach(function(m,id){if(!m||m.room!==state.room||!m.seq)return;
   var mine=m.senderKey===meUsername();if(!mine)return;
@@ -2034,9 +1929,12 @@ function syncReadState(info,clientRoom){
    if(me&&r.user_id!==me.id){state.peerReadSeq=Math.max(state.peerReadSeq,r.last_read_seq||0);
     state.peerDeliveredSeq=Math.max(state.peerDeliveredSeq,r.last_delivered_seq||0,r.last_read_seq||0)}});
   applyPeerRead();
-  /* naan indha chat active-a paakuren-na read pointer server-ku */
+  awGet("read:"+clientRoom+":"+info.peer).then(function(r){
+   if(r&&r.seq>state.peerReadSeq){state.peerReadSeq=r.seq;state.peerDeliveredSeq=Math.max(state.peerDeliveredSeq,r.seq);applyPeerRead()}});
+  /* naan indha chat active-a paakuren-na read pointer Appwrite + Cloudflare */
   if(window.currentRoom===clientRoom&&document.visibilityState==="visible"&&state.lastSeq>state.lastReadPosted){
    state.lastReadPosted=state.lastSeq;
+   awSet("read:"+clientRoom+":"+meUsername(),meUsername(),{seq:state.lastSeq,at:Date.now()});
    return api("/rooms/"+encodeURIComponent(info.cfRoom)+"/read",{method:"POST",body:{seq:state.lastSeq}}).catch(function(){state.lastReadPosted=0})}
  }).catch(function(){})}
 
@@ -2090,7 +1988,7 @@ function listSync(){
  }).catch(function(){state.listBusy=false;return 0})}
 function pollOnce(){
  if(!token()||state.pollBusy)return Promise.resolve({messages:0,signals:0});
- state.pollBusy=true;state.pollTick++;
+ state.pollBusy=true;state.pollTick++;awCheckNotify();if(state.pollTick%60===0)awSyncProfiles();
  var done=function(r){state.pollBusy=false;return r};
  var counts={messages:0,signals:0},jobs=[];
  var clientRoom=window.currentRoom||"";
@@ -2116,36 +2014,17 @@ function pollOnce(){
     });return syncReadState(info,clientRoom)})}).catch(function(){}));
  return Promise.all(jobs).then(function(){return done(counts)},function(){return done(counts)})}
 
-function pollSignals(){
- if(!token()||state.sigBusy)return Promise.resolve(0);
- state.sigBusy=true;
- return api("/signals?since="+state.lastSignalId).then(function(j){
-  var sigs=(j.signals||[]).filter(function(sig){return !state.signalSeen[sig.id]});
-  sigs.forEach(function(sig){state.signalSeen[sig.id]=1;
-   if(sig.id>state.lastSignalId)state.lastSignalId=sig.id});
-  try{localStorage.setItem("mtSigCursorV147",String(state.lastSignalId))}catch(e){}
-  var offers=sigs.filter(function(x){return x.kind==="offer"});
-  var keepCall=offers.length?offers[offers.length-1].call_id:null;
-  if(keepCall)sigs=sigs.filter(function(x){
-   return x.kind==="accept"||x.call_id===keepCall||x.id>offers[offers.length-1].id});
-  var chain=Promise.resolve();
-  sigs.forEach(function(sig){chain=chain.then(function(){return handleSignal(sig)})});
-  return chain.then(function(){state.sigBusy=false;return sigs.length});
- }).catch(function(){state.sigBusy=false;return 0})}
 function startPoll(){if(state.pollTimer||!token())return false;
- if(!state.lastSignalId){try{state.lastSignalId=Number(localStorage.getItem("mtSigCursorV147")||0)||0}catch(e){}}
  flushOutbox();listSync();pollOnce();
  state.pollTimer=setInterval(function(){
   if(document.visibilityState==="hidden")return;pollOnce()},500);
- if(!state.sigTimer)state.sigTimer=setInterval(function(){
-  if(document.visibilityState==="hidden")return;pollSignals()},400);
  return true}
-function stopPoll(){if(state.pollTimer)clearInterval(state.pollTimer);state.pollTimer=null;if(state.sigTimer)clearInterval(state.sigTimer);state.sigTimer=null}
-function onRoomOpen(clientRoom,peerKey){paintPill();
+function stopPoll(){if(state.pollTimer)clearInterval(state.pollTimer);state.pollTimer=null;}
+function onRoomOpen(clientRoom,peerKey){
  if(!token()||!clientRoom)return false;
- if(state.room!==clientRoom){state.lastSeq=0;state.peerReadSeq=0;state.peerDeliveredSeq=0;state.lastReadPosted=0;disconnectP2P()}
+ if(state.room!==clientRoom){state.lastSeq=0;state.peerReadSeq=0;state.peerDeliveredSeq=0;state.lastReadPosted=0}
  state.room=clientRoom;state.peerKey=peerUsernameFor(clientRoom,peerKey);
- startPoll();pollOnce();connectP2P(clientRoom,peerKey);return true}
+ startPoll();pollOnce();return true}
 
 function mtAskNotifyPerm(){
  try{
@@ -2157,27 +2036,7 @@ function mtAskNotifyPerm(){
   b.onclick=function(){Notification.requestPermission().then(function(){b.remove()}).catch(function(){b.remove()})};
   document.body.appendChild(b);
  }catch(e){}}
-function preConnectP2P(){
- /* login panna udane P2P activate: chat open panna vara wait venda.
-    Recent/active peer (last message room) oda pre-connect; chat open
-    panna adhe connection continue aagum. */
- if(!token()||state.p2p||state.preBusy)return Promise.resolve(false);
- state.preBusy=true;
- return api("/rooms").then(function(j){
-  var rooms=(j.rooms||[]).filter(function(r){return r.peer&&r.peer.username});
-  rooms.sort(function(a,b){return ((b.last_message_at||b.updated_at||b.last_seq||0)-(a.last_message_at||a.updated_at||a.last_seq||0))});
-  var peer=rooms.length?rooms[0].peer.username:"";
-  if(!peer){var me=null;try{me=JSON.parse(lsGet("mtCfUserV147")||"null")}catch(e){}
-   if(me&&me.role!=="admin")peer="admin";else{state.preBusy=false;return false}}
-  var clientRoom=clientRoomFor(peer);
-  if(state.room&&state.room!==clientRoom&&window.currentRoom){state.preBusy=false;return false}
-  why("pre-connecting");
-  return connectP2P(clientRoom,peer).then(function(r){state.preBusy=false;return r});
- }).catch(function(){state.preBusy=false;return false})}
-function startPrivateSync(){startPoll();mtAskNotifyPerm();preConnectP2P();
- if(!state.preTimer)state.preTimer=setInterval(function(){
-  if(document.visibilityState==="hidden"||!token()||state.p2p)return;
-  if(!window.currentRoom)preConnectP2P()},15000);
+function startPrivateSync(){startPoll();mtAskNotifyPerm();awSyncProfiles();
  api("/presence",{method:"POST",body:{status:"online"}}).catch(function(){});
  if(!state.syncTimer)state.syncTimer=setInterval(function(){
   if(document.visibilityState==="hidden"||!token())return;
@@ -2204,9 +2063,8 @@ window.MT_SPLIT={routes:ROUTES,configure:configure,routeFor:routeFor,
  shouldRouteChat:shouldRouteChat,serverConfigured:serverConfigured,
  mediaConfigured:mediaConfigured,sendChat:sendChat,sendChatFromPostDoc:sendChatFromPostDoc,
  queueOffline:queueOffline,flushOutbox:flushOutbox,receive:receive,notifyOnce:notifyOnce,
- connectP2P:connectP2P,disconnectP2P:disconnectP2P,handleSignal:handleSignal,preConnectP2P:preConnectP2P,
  pollOnce:pollOnce,listSync:listSync,startPoll:startPoll,stopPoll:stopPoll,onRoomOpen:onRoomOpen,
- mediaUpload:mediaUpload,mediaUrl:mediaUrl,paintPill:paintPill,setP2P:setP2P,
+ mediaUpload:mediaUpload,mediaUrl:mediaUrl,awSyncProfiles:awSyncProfiles,
  state:state,config:function(){return Object.assign({},cfg)}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",paintPill);
 else paintPill();
@@ -3388,7 +3246,7 @@ function refreshPresenceUI(){
     $("members").classList.toggle("typing",!!typing);paintPeerUserLine();
   }
 }
-function logOff(){try{MT_CF.logout();MT_SPLIT.stopPoll();MT_SPLIT.disconnectP2P()}catch(e){}
+function logOff(){try{MT_CF.logout();MT_SPLIT.stopPoll()}catch(e){}
   $("adminMenu").classList.remove("show");closeAlDrawer();document.body.classList.remove("adminListMode");document.body.classList.remove("userListMode");
   if(!entered)return;
   if(!isAdmin&&typeof mtSaveUserListCache==="function"&&mtLastUserItems)try{mtSaveUserListCache(mtLastUserItems,true)}catch(e){} /* v120 log off munnadi cache save */
@@ -4694,7 +4552,7 @@ var MSG_KINDS=["text","gif-url","image","video","gif","audio","file","emotion"];
 
 /* ===== v147 STAGED split (web, NOT live) =====
    ROUTES config dhaan route mudivu: website Firebase permanent,
-   private chat server configure aana P2P/server-queue, media Appwrite
+   private chat server configure aana server, media Appwrite
    Storage. Placeholder irukum varai private send pazhaya v146 path:
    Firebase primary + ore Appwrite row (source "web" / outage-la
    "web-fallback", merge-back apdiye). Admin visitor/website popup+sound:
@@ -5508,7 +5366,7 @@ async function startListening(){
         else applyTurnConfig(m);});
     }).catch(function(){});
   });
-  if(window.MT_CF&&MT_CF.token()){MT_CF.startPrivateSync();return} /* v147 private=Cloudflare+P2P, website=Firebase */
+  if(window.MT_CF&&MT_CF.token()){MT_CF.startPrivateSync();return} /* v147 private=Cloudflare, website=Firebase */
   var q=FB.query(msgsCol,FB.orderBy("ts"),FB.limitToLast(300)); /* v102: 600->300, initial download/process paadhi */
   var _mtSnapBusy=false,_mtSnapQueue=[];
   setTimeout(function(){FB.onSnapshot(q,function _mtMainSnap(snap){
@@ -5948,7 +5806,7 @@ document.addEventListener("click",function(e){
   mtQueueSend(row.dataset.mid);
 },true);
 async function postDoc(obj){
-  /* v147 split: server configure aana private chat P2P/server-queue dhaan,
+  /* v147 split: server configure aana private chat server dhaan,
      Firebase+Appwrite dual row illa. Placeholder-na pazhaya v146 path. */
   if(window.MT_SPLIT&&MT_SPLIT.shouldRouteChat(obj))return MT_SPLIT.sendChatFromPostDoc(obj);
   var _docId=obj._docId,ref,_fbErr=null,_awOnly=false,_isMsg=mtAwAllowed(obj);
@@ -8408,7 +8266,7 @@ var notifySeen=new Set();
 window.__mtLastIncoming={room:"",at:0};
 function notifyIncoming(id,m){
   if(!entered||!m||notifySeen.has(id))return;
-  if(window.MT_SPLIT&&!MT_SPLIT.notifyOnce("chat:"+id))return; /* v147 ore gate: Firebase/P2P/server duplicate alert illa */
+  if(window.MT_SPLIT&&!MT_SPLIT.notifyOnce("chat:"+id))return; /* v147 ore gate: Firebase/server duplicate alert illa */
   notifySeen.add(id);
   if(!isReceiverOf(m))return;
   if(m.albumId&&m.albumIdx>0)return;
