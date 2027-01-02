@@ -1859,7 +1859,7 @@ function flushOutbox(){var box=outboxRead();if(!box.length||!token())return Prom
   Promise.resolve()).then(function(){return sent})}
 function sendChat(id,obj){var msg=enrich(obj);
  return queueOffline(id,msg).then(function(r){try{if(r.message&&typeof allMsgs!=="undefined"){var mm=allMsgs.get(String(id));if(mm){mm.seq=r.message.seq;mm.cfId=r.message.id;applyPeerRead()}}}catch(e){}
-  awNotifyPeer(msg);return r})}
+  awNotifyPeer(msg,id);return r})}
 function sendChatFromPostDoc(obj){
  var id=obj._docId||("mt"+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
  /* optimistic: spinner wait venda, single tick udane; fail-na outbox retry */
@@ -1901,18 +1901,19 @@ function awSyncProfiles(){
   (users||[]).forEach(function(u){
    awSet("profile:"+u.userId,u.userId,{username:u.userId,displayName:u.userName,bio:u.bio||"",badge:u.rewardBadge||"",isAdmin:!!u.isAdmin,dp:u.dp&&String(u.dp).length<6000?u.dp:"",at:Date.now()})});
   return true}).catch(function(){return false})}
-function awNotifyPeer(msg){
+function awNotifyPeer(msg,msgId){
  try{var peer=msg.dmPeerKey||state.peerKey;if(!peer||peer===meUsername())return;
   awSet("notify:"+peer,peer,{from:meUsername(),name:window.myName||"",room:msg.room||"",kind:msg.kind||"text",
-   text:String(msg.text||"").slice(0,200),at:Date.now(),id:String(msg._docId||Date.now())})}catch(e){}}
+   text:String(msg.text||msg.caption||"").slice(0,200),at:Date.now(),id:String(msgId||msg._docId||Date.now())})}catch(e){}}
 function awCheckNotify(){
- if(!token())return;
+ if(!token()||Date.now()-(state.awNotifyAt||0)<900)return;state.awNotifyAt=Date.now();
  awGet("notify:"+meUsername()).then(function(n){
   if(!n||!n.at||n.from===meUsername())return;
-  var key=n.id+"|"+n.at;if(state.awNotifySeen===key)return;state.awNotifySeen=key;
-  if(Date.now()-n.at>180000)return;
-  if(window.currentRoom&&n.room===window.currentRoom)return;
-  if(typeof notifyIncoming==="function")notifyIncoming("aw-"+key,
+  var key=n.id+"|"+n.at;if(state.awNotifySeen===key)return;
+  if(Date.now()-n.at>180000){state.awNotifySeen=key;return}
+  if(window.currentRoom&&n.room===window.currentRoom&&document.visibilityState==="visible")return;
+  state.awNotifySeen=key;
+  if(typeof notifyIncoming==="function")notifyIncoming(String(n.id||key),
    {room:n.room,kind:n.kind||"text",text:n.text||"New message",name:n.name||n.from,
     senderKey:n.from,ts:n.at})})}
 function applyPeerRead(){try{if(typeof allMsgs==="undefined")return;
@@ -2036,7 +2037,7 @@ function mtAskNotifyPerm(){
   var b=document.createElement("button");b.id="mtNotifyPermBtn";
   b.textContent="Enable notifications";
   b.style.cssText="position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:99998;background:#0aa;color:#fff;border:0;padding:11px 20px;border-radius:999px;font:700 14px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.4)";
-  b.onclick=function(){Notification.requestPermission().then(function(){b.remove()}).catch(function(){b.remove()})};
+  b.onclick=function(){Notification.requestPermission().then(function(p){try{if(p==="granted"&&typeof notifyPrefs!=="undefined"){notifyPrefs.on=true;notifyPrefs.browserAlerts=true;if(typeof saveNotifyPrefs==="function")saveNotifyPrefs()}}catch(e){}b.remove()}).catch(function(){b.remove()})};
   document.body.appendChild(b);
  }catch(e){}}
 function startPrivateSync(){startPoll();mtAskNotifyPerm();awSyncProfiles();
@@ -8273,8 +8274,8 @@ function notifyIncoming(id,m){
   notifySeen.add(id);
   if(!isReceiverOf(m))return;
   if(m.albumId&&m.albumIdx>0)return;
-  var ts=m.ts&&m.ts.toDate?m.ts.toDate().getTime():0;
-  if(!ts||ts<enteredAt-3000||Date.now()-ts>180000)return; /* pazhaya messages-ku alert venda */
+  var ts=m.ts&&m.ts.toDate?m.ts.toDate().getTime():(typeof m.ts==="number"?m.ts:(m.ts?new Date(m.ts).getTime():0));
+  if(!ts||Date.now()-ts>180000||ts>Date.now()+60000)return; /* v16 CF numeric ts; pazhaya-ku alert venda */
   var viewing=document.visibilityState==="visible"&&currentRoom===m.room&&!window.__mtLocked; /* v79 visible podhum, hasFocus venda */
   if(m.kind==="emotion"){
     if(!notifyPrefs.on)return; /* v90 user alert OFF */
